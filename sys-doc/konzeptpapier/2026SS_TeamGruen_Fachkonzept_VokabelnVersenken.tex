@@ -26,7 +26,7 @@
 %\cstechrepType{Concept Paper}
 \cstechrepType{Konzeptpapier} % DE
 \cstechrepYear{2026}
-\cstechrepMonth{4}
+\cstechrepMonth{5}
 \cstechrepNumber{CL-CP-\cstechrepYear{}-42}
 %\cstechrepLang{english}  % en-US
 \cstechrepLang{ngerman} % DE
@@ -144,18 +144,26 @@ template; lorem ipsum.
 
 \section{Introduction \textbar{} Background and Motivation \textbar{} Mission Statement \textbar{} Elevator Pitch}
 
-The cs-techrep formatting is adopted both from \textsmaller{IEEE} \cite{ieee2018formattingrules} and \textsmaller{IARIA} \cite{iaria2014formattingrules} styles.
-The cs-techrep \LaTeX\ class is based on \textsmaller{IEEE}tran class \cite{ieee2015howto}.
-In addition, be aware of the supplementary \textsmaller{IARIA} editorial rules \cite{iaria2009editorialrules} \faWarning{} that provide a beginner-friendly set of further advices.
-It is recommended to use a grammar tool, e.\,g., the \texttt{LanguageTool} \cite{languagetool} browser plugin in combination with \texttt{Overleaf} \cite{overleaf}.
+Das erlernen einer neuen Sprache erfordert viel Disziplin und Durchhaltevermögen. Besonders für jüngere Sprachenlerner kann das erlernen einer neuen Sprache ein sehr langwieriger und frustrierender Prozess sein. Abhilfe schafft hier das Erlernen der Sprache mit etwas Unterhaltsamen, zum Beispiel einem Spiel, zu kombinieren um Motivation und Engagement zu fördern. Dieser Prozess wird auch als \emph{Gamification} bezeichnet.
 
-The title of your paper should not exceed two lines \faWarning{}. In exceptional cases, three lines might be allowed. A four-line-title is absolutely forbidden (hint: use the longer form in the abstract).
+Ein bekanntes Beispiel hierfür ist die Sprachenlernapp Duolingo. Durch Features wie Erfahrungspunkte, Scores und einer Rangliste werden Nutzer dazu animiert die App weiter zu verwenden und die eigenen Sprachfertigkeiten auszubauen um gegeneinander anzutreten.
 
-For capitalization of titles and section headings, use a web tool like \href{https://capitalizemytitle.com/style/Chicago/}{\texttt{Capitalize My Title}} \faWarning{} with the option \texttt{Chicago} for capitalization rules by Chicago Manual of Style (\textsmaller{CMOS}).
+Während Duolingo jedoch nur spielerische Elemente verwendet gibt es andere Lösungsansätze die das Sprachenlernen direkt mit einem ganze Spiel kombinieren. Viele dieser Applikationen fallen dann in den Bereich der sogenannten Lernspiele und haben dementsprechend Kinder als ihre primäre Zielgruppe.
 
-The pipe symbol \textquote{\textbar{}} in the section headings represents alternatives! Choose one and remove the others \faWarning{}. The selectively provided quoted terms are special German alternatives. You may deviate from the structure of this example document and its exemplary section headings.
+Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenlernen jeden alters beinhaltet. Durch die Kombination aus Vokabelabfragen und dem weit verbreiteten Spiel \emph{Schiffe versenken} kann Vokabeln versenken einer breiten Zielgruppe Freude beim Sprachenlernen bereiten. Die Ausführung als Browser-App erlaubt es Spieler ohne Installation online gegen Freunde anzutreten.
 
-The introduction needs to be written from perspective of a subject-matter expert \faWarning{} and NOT from a technical perspective. Provide the USPs of your intended software product (in German: \textquote{fachliche Alleinstellungsmerkmale}).
+%The cs-techrep formatting is adopted both from \textsmaller{IEEE} \cite{ieee2018formattingrules} and \textsmaller{IARIA} \cite{iaria2014formattingrules} styles.
+%The cs-techrep \LaTeX\ class is based on \textsmaller{IEEE}tran class \cite{ieee2015howto}.
+%In addition, be aware of the supplementary \textsmaller{IARIA} editorial rules \cite{iaria2009editorialrules} \faWarning{} that provide a beginner-friendly set of further advices.
+%It is recommended to use a grammar tool, e.\,g., the \texttt{LanguageTool} \cite{languagetool} browser plugin in combination with \texttt{Overleaf} \cite{overleaf}.
+
+%The title of your paper should not exceed two lines \faWarning{}. In exceptional cases, three lines might be allowed. A four-line-title is absolutely forbidden (hint: use the longer form in the abstract).
+
+%For capitalization of titles and section headings, use a web tool like \href{https://capitalizemytitle.com/style/Chicago/}{\texttt{Capitalize My Title}} \faWarning{} with the option \texttt{Chicago} for capitalization rules by Chicago Manual of Style (\textsmaller{CMOS}).
+
+%The pipe symbol \textquote{\textbar{}} in the section headings represents alternatives! Choose one and remove the others \faWarning{}. The selectively provided quoted terms are special German alternatives. You may deviate from the structure of this example document and its exemplary section headings.
+
+%The introduction needs to be written from perspective of a subject-matter expert \faWarning{} and NOT from a technical perspective. Provide the USPs of your intended software product (in German: \textquote{fachliche Alleinstellungsmerkmale}).
 
 \section{Optional: Related Work}
 \lipsum[2]
@@ -202,13 +210,47 @@ The user story format \faWarning{} is: As a [type of user], I want [an action] s
 
 \begin{enumerate}[{US}1]
 
-\item \textbf{Display Available Drivers}: As a passenger, I want several available drivers to be displayed so that I can choose the most suitable option for me.
+\item \textbf{Spiel erstellen}: Als Spieler möchte ich eine neue Spielpartie erstellen können, damit ich auf einen zweiten Spieler warten und anschließend gegen diesen antreten kann, weil ohne eine erstellte Partie kein Multiplayer-Spiel zustande kommen kann.
 	\begin{enumerate}
-	\item Given the app has the passenger's location as GPS coordinates, accessed from the mobile phone sensors
-	\item When the passenger clicks the button to display available drivers
-	\item And there are drivers that were online within the last 20 minutes and don’t have an ongoing ride
-	\item Then a HTML list of available drivers is presented to the passenger
-	\item And the app shows only 5 drivers that are closest to the passenger
+	\item Eingabe: Der Spieler ruft die Startseite der Anwendung auf und klickt die Schaltfläche Neue Partie erstellen. Ausgabe: Das System legt serverseitig eine neue Spielsitzung und einen eindeutigen Raumcode an und zeigt dem Spieler den Status \emph{Warte auf Mitspieler} an.
+	\item Eingabe: Zwei Spieler befinden sich in derselben Spielsitzung (Spieler 1 hat erstellt, Spieler 2 ist beigetreten). Ausgabe: Das System wechselt automatisch für beide Spieler in die Schiffsplatzierungsphase; der Wartestatus verschwindet ohne manuellen Reload.
+	\item Eingabe: Spieler 1 erstellt eine Partie und schließt danach den Browser-Tab, bevor Spieler 2 beitritt. Ausgabe: Das System beendet die Sitzung nach spätestens 60 Sekunden Inaktivität und gibt den Raumcode frei.
+	\item Testdaten: Testfall A – normaler Erstellungsvorgang mit zwei realen Browser-Instanzen (Chrome und Firefox) auf localhost. Testfall B – Inaktivitäts-Timeout mit einem einzelnen Browser-Tab. Testdaten werden manuell durch den Tester erzeugt; kein Datenbankimport erforderlich.
+	\item Click-Pfad (Testfall A): Startseite aufrufen → Neue Partie erstellen klicken → im zweiten Browser Partie beitreten → prüfen, ob beide Tabs in die Platzierungsphase wechseln.
+	\end{enumerate}
+
+\item \textbf{Spiel beitreten}: Als Spieler möchte ich einer bestehenden Spielpartie beitreten können, damit ich gegen den Ersteller der Partie antreten kann, weil das Spiel ausschließlich im Multiplayer-Modus angeboten wird und daher beide Spieler aktiv verbunden sein müssen.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler tritt dem Spiel bei. Ausgabe: Das System verbindet den Spieler mit der Sitzung und wechselt beide Teilnehmer in die Schiffsplatzierungsphase.
+	\item Eingabe: Der Spieler versucht, einer Partie beizutreten, die bereits zwei Spieler hat. Ausgabe: Das System öffnet eine neue Sitzung mit dem neuen Spieler.
+	\item Testdaten: Spieler 2 tritt einem Spiel bei; Mehr als 2 Spieler versuchen zu spielen.
+	\end{enumerate}
+
+\item \textbf{Schiffe manuell platzieren}: Als Spieler möchte ich meine Schiffe zu Beginn einer Partie durch Klick auf dem eigenen Spielfeld positionieren können, damit ich eine selbst gewählte Aufstellung verfolgen kann, weil die freie Platzierung ein zentrales strategisches Element des Spiels ist.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler platziert ein Schiff per Klick auf ein freies, regelkonformes Spielfeld-Zielfeld, dieses kann er dann noch rotieren. Ausgabe: Das Schiff wird an der gewählten Position grafisch auf dem Spielfeld dargestellt; die belegten Zellen sind farblich markiert.
+	\item Eingabe: Der Spieler versucht, ein Schiff auf ein bereits belegtes Feld oder außerhalb der Spielfeldgrenzen zu platzieren. Ausgabe: Das Schiff springt zurück in die Ausgangsposition; eine Fehlermeldung Ungültige Platzierung wird angezeigt; das Spielfeld verändert sich nicht.
+	\item Eingabe: Der Spieler platziert alle vorgeschriebenen Schiffe regelkonform und klickt Platzierung bestätigen. Ausgabe: Das System sendet die Platzierung ans Backend zur Validierung; bei erfolgreicher Validierung wechselt die Anzeige in den Wartestatus bis der Gegner ebenfalls bestätigt hat.
+	\item Eingabe: Der Spieler möchte ein bereits platziertes Schiff neu positionieren, bevor er die Platzierung bestätigt. Ausgabe: Das Schiff kann erneut aufgenommen und an einer anderen Position abgelegt werden; die alte Position wird freigegeben.
+	\item Testdaten: Spielfeld 10x10 Felder. Schiffsliste gemäß Spielkonfiguration (vgl. US4). Testfall A – alle Schiffe korrekt platziert. Testfall B – Schiff auf belegtem Feld. Testfall C – Schiff außerhalb der Feldgrenzen. Tester führt alle drei Testfälle manuell in einer Browser-Instanz durch.
+	\end{enumerate}
+
+\item \textbf{Compact Story Title}: As a [type of user], I want [an action] so that [a benefit / a value].
+	\begin{enumerate}
+	\item Acceptance criteria V (input / start data / Given...)
+	\item Acceptance criteria W (key action / When...)
+	\item Acceptance criteria X (business rules / And...)
+	\item Acceptance criteria Y (output / Then...)
+	\item Acceptance criteria Z (result verification / And...)
+	\end{enumerate}
+
+\item \textbf{Compact Story Title}: As a [type of user], I want [an action] so that [a benefit / a value].
+	\begin{enumerate}
+	\item Acceptance criteria V (input / start data / Given...)
+	\item Acceptance criteria W (key action / When...)
+	\item Acceptance criteria X (business rules / And...)
+	\item Acceptance criteria Y (output / Then...)
+	\item Acceptance criteria Z (result verification / And...)
 	\end{enumerate}
 
 \item \textbf{Compact Story Title}: As a [type of user], I want [an action] so that [a benefit / a value].
