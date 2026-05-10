@@ -127,7 +127,7 @@
 
 7.2. Eingabe: Der Spieler klickt auf eine Antwort. Ausgabe: Das System registriert die Auswahl und wertet sie aus; die Antwortmöglichkeiten werden gesperrt.
 
-7.3. Eingabe: Der Spieler versucht, während der Vokabelphase auf das Spielfeld zu klicken. Ausgabe: Der Klick wird ignoriert; optional visuelles Feedback (z. B. gesperrter Cursor).
+7.3. Eingabe: Der Spieler versucht, während der Vokabelphase auf das Spielfeld zu klicken. Ausgabe: Der Klick wird ignoriert; optional visuelles Feedback (z. B. gesperrter Cursor).
 
 7.4. Testdaten: Zwei Browserinstanzen. Testfall A – Spieler beantwortet 10 Vokabeln; nach jeder Antwort wird geprüft, ob das Spielfeld gesperrt bleibt. Testfall B – Klick auf Spielfeld während der Vokabelphase.
 
@@ -141,7 +141,7 @@
 
 8.1. Eingabe: Der Spieler hat eine falsche Antwort gewählt. Ausgabe: Die falsche Antwort wird rot markiert; die richtige Antwort wird grün markiert; ein Hinweistext zeigt „Falsch – Gegner ist am Zug“.
 
-8.2. Eingabe: Die Anzeige bleibt für eine definierte Zeit sichtbar (z. B. 2–3 Sekunden). Ausgabe: Der Zug endet automatisch; das gegnerische Spielfeld wird für den Gegner freigegeben.
+8.2. Eingabe: Die Anzeige bleibt für eine definierte Zeit sichtbar (z. B. 2–3 Sekunden). Ausgabe: Der Zug endet automatisch; das gegnerische Spielfeld wird für den Gegner freigegeben.
 
 8.3. Eingabe: Der Spieler versucht während des gegnerischen Zuges auf ein Feld zu klicken. Ausgabe: Der Klick wird ignoriert; optional visuelles Feedback.
 
@@ -433,7 +433,7 @@
 
 25.3. Eingabe: Der Spieler möchte die Soundeffekte deaktivieren. Ausgabe: Ein Schalter in der Benutzeroberfläche ermöglicht das Stummschalten aller Sounds; der Schalterstand wird für die Dauer der Sitzung beibehalten.
 
-25.4. Testdaten: Testfall A – Schuss auf ein Wasserfeld; manuelle Prüfung ob der Wasser-Effekt abgespielt wird . Testfall B – Schuss auf ein Schiff; Prüfung des Treffer-Effekts. Testfall C – Sounds deaktivieren, dann Schuss abgeben; Prüfung ob kein Ton abgespielt wird. Alle Tests auf einem Gerät mit funktionierender Audioausgabe durchführen.
+25.4. Testdaten: Testfall A – Schuss auf ein Wasserfeld; manuelle Prüfung ob der Wasser-Effekt abgespielt wird. Testfall B – Schuss auf ein Schiff; Prüfung des Treffer-Effekts. Testfall C – Sounds deaktivieren, dann Schuss abgeben; Prüfung ob kein Ton abgespielt wird. Alle Tests auf einem Gerät mit funktionierender Audioausgabe durchführen.
 
 ---
 
