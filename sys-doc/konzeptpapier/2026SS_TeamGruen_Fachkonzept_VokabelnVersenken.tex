@@ -14,7 +14,7 @@
 \cstechrepAuthorListBib{Martina Dotzler and Lukas Heberl and Franziska Kugler and Niklas Schmitt and Christoph P. Neumann}
 
 % Capitalization: https://capitalizemytitle.com/style/Chicago/
-\cstechrepTitleTex{Vokabeln versenken: A MEVN-based Cloud Application for Incidence Figures and Vaccination Progress}
+\cstechrepTitleTex{Vokabeln versenken: Ein Webbasierte Vokabeltrainer auf Basis von Schiffe versenken}
  % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
 \cstechrepTitleBib{{\cstechrepTitleTex}}
 
@@ -129,20 +129,22 @@
 \maketitle
 
 \begin{abstract}
-\lipsum[1][3-10]
-\{\,\faWarning{}The abstract does neither mention a teaching module nor a team/project,
-it is a summary of the content, thus, the functional objective -- and maybe the intended technology stack.
-Do NOT remove the abstract \faWarning{}, this section is mandatory.
-You should consider comparing your self-written abstract with the result of a generative AI that summarizes your content after you have written a nearly stable draft version. However, do not use a verbatim copy to replace your abstract, just use generative AI for inspirational purposes.\}
+Vokabeln versenken ist ein webbasiertes online multiplayer Spiel zum Erlernen von Vokabel auf Basis des Spieleklassikers Schiffe versenken. In Vokabeln versenken treten zwei Spiel gegeneinander an, indem sie zuerst Vokabel üben und danach versuchen die Schiffe des Gegners anbzuschießen. Verwendete Technologien sind Svelte, .NET und SQL.
+%\lipsum[1][3-10]
+%\{\,\faWarning{}The abstract does neither mention a teaching module nor a team/project,
+%it is a summary of the content, thus, the functional objective -- and maybe the intended technology stack.
+%Do NOT remove the abstract \faWarning{}, this section is mandatory.
+%You should consider comparing your self-written abstract with the result of a generative AI that summarizes your content after you have written a nearly stable draft version. However, do not use a verbatim copy to replace your abstract, just use generative AI for inspirational purposes.\}
 \end{abstract}
 
 % A list of IEEE Computer Society appoved keywords can be obtained at
 % http://www.computer.org/mc/keywords/keywords.htm
 \begin{IEEEkeywords}
-template; lorem ipsum.
+%template; lorem ipsum.
+Svelte; .NET; C\#; JavaScript; HTML; CSS
 \end{IEEEkeywords}
 
-\section{Introduction \textbar{} Background and Motivation \textbar{} Mission Statement \textbar{} Elevator Pitch}
+\section{Einleitung}
 
 Das erlernen einer neuen Sprache erfordert viel Disziplin und Durchhaltevermögen. Besonders für jüngere Sprachenlerner kann das erlernen einer neuen Sprache ein sehr langwieriger und frustrierender Prozess sein. Abhilfe schafft hier das Erlernen der Sprache mit etwas Unterhaltsamen, zum Beispiel einem Spiel, zu kombinieren um Motivation und Engagement zu fördern. Dieser Prozess wird auch als \emph{Gamification} bezeichnet.
 
@@ -165,8 +167,11 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 
 %The introduction needs to be written from perspective of a subject-matter expert \faWarning{} and NOT from a technical perspective. Provide the USPs of your intended software product (in German: \textquote{fachliche Alleinstellungsmerkmale}).
 
-\section{Optional: Related Work}
-\lipsum[2]
+\section{Ähnliche Werke}
+\begin{itemize}
+	\item \url{https://duolingo.com}
+	\item \url{https://apps.kde.org/knavalbattle/}
+\end{itemize}
 
 \section{Optional: Functional Design}
 Before diving into a list of requirements, you might provide a narrative of your functional goals and context, if an adequate description exceeds the introduction section.
@@ -197,14 +202,14 @@ You might present your own UI prototypes, if these are not covered by screenshot
 You might provide a glossary, in DDD known as ubiquitous language.
 
 
-\section{Functional Requirements \textbar{}\\User Stories \textbar{} Use Cases}
+\section{Funktionale Anforderungen \textbar{}\\User Stories}
 
-In case of user stories (agile) use the definition of ready (DoR) \faWarning{} that I provided you in the exercise sheet as checklist for the quality of your user stories. In case of use cases (traditional) use at least the elementary business process (EBP) test and the boss test as quality checks.
+%In case of user stories (agile) use the definition of ready (DoR) \faWarning{} that I provided you in the exercise sheet as checklist for the quality of your user stories. In case of use cases (traditional) use at least the elementary business process (EBP) test and the boss test as quality checks.
 
-You might group the user stories or use cases by the MuSCoW \faWarning{} method.
-For both styles, each functional requirement should have a compact title that represents an action.
+%You might group the user stories or use cases by the MuSCoW \faWarning{} method.
+%For both styles, each functional requirement should have a compact title that represents an action.
 
-The user story format \faWarning{} is: As a [type of user], I want [an action] so that [a benefit / a value]. However, the user story is incomplete without a list of acceptance criteria \faWarning{}, which could be specified in a semi-structured Given-When-Then format. Apply user story splitting \faWarning{} method for right sizing your user stories.
+%The user story format \faWarning{} is: As a [type of user], I want [an action] so that [a benefit / a value]. However, the user story is incomplete without a list of acceptance criteria \faWarning{}, which could be specified in a semi-structured Given-When-Then format. Apply user story splitting \faWarning{} method for right sizing your user stories.
 
 \subsection{MUST}
 
@@ -235,39 +240,216 @@ The user story format \faWarning{} is: As a [type of user], I want [an action] s
 	\item Testdaten: Spielfeld 10x10 Felder. Schiffsliste gemäß Spielkonfiguration (vgl. US4). Testfall A – alle Schiffe korrekt platziert. Testfall B – Schiff auf belegtem Feld. Testfall C – Schiff außerhalb der Feldgrenzen. Tester führt alle drei Testfälle manuell in einer Browser-Instanz durch.
 	\end{enumerate}
 
-\item \textbf{Compact Story Title}: As a [type of user], I want [an action] so that [a benefit / a value].
+\item \textbf{Platzierung auf Regelkonformität prüfen lassen}: Als Spieler möchte ich unmittelbar nach dem Platzieren eines Schiffes eine Rückmeldung erhalten, ob die Platzierung regelkonform ist, damit ich Fehler sofort korrigieren kann ohne auf eine Serverantwort warten zu müssen, weil eine verzögerte Fehlermeldung den Spielaufbau unnötig verlangsamt.
 	\begin{enumerate}
-	\item Acceptance criteria V (input / start data / Given...)
-	\item Acceptance criteria W (key action / When...)
-	\item Acceptance criteria X (business rules / And...)
-	\item Acceptance criteria Y (output / Then...)
+	\item Eingabe: Der Spieler platziert ein Schiff so, dass es ein bereits belegtes Feld überlappt. Ausgabe: Das Frontend markiert die betroffenen Felder rot und zeigt den Text Schiffe dürfen sich nicht überlappen innerhalb von 200 ms an, ohne eine Server-Anfrage zu senden.
+	\item Eingabe: Der Spieler platziert ein Schiff teilweise außerhalb der Spielfeldgrenzen. Ausgabe: Das Frontend verhindert das Ablegen und zeigt den Text Schiff liegt außerhalb des Spielfelds an.
+	\item Eingabe: Der Spieler bestätigt eine korrekte Gesamtplatzierung. Ausgabe: Das Backend validiert die Platzierung erneut serverseitig und gibt bei Erfolg HTTP 200 zurück; bei Abweichung (manipulierte Anfrage) gibt das Backend HTTP 400 mit einer Fehlerbeschreibung zurück und die Platzierung wird abgelehnt.
+	\item Testdaten: Testfall A – Überlappung: Schiff A auf Felder A1–A3, Schiff B auf Felder A2–A4. Testfall B – Grenzüberschreitung: Schiff der Länge 4 ab Feld J8 horizontal. Testfall C – manipulierte HTTP-Anfrage mit ungültigen Koordinaten, gesendet via Postman an den Platzierungs-Endpunkt. Alle Koordinaten folgen dem Schema Buchstabe (A–J) + Zahl (1–10).
+	\end{enumerate}
+
+\item \textbf{Vorgeschriebene Schiffsanzahl einhalten}: Als Spieler möchte ich jederzeit sehen, wie viele und welche Schiffe ich noch platzieren muss, damit ich die Platzierungsphase vollständig abschließen kann, weil das Spiel erst beginnen darf wenn beide Spieler alle vorgeschriebenen Schiffe regelkonform positioniert haben.
+	\begin{enumerate}
+	\item Eingabe: Die Platzierungsphase beginnt. Ausgabe: Das System zeigt eine nummerierte Liste der zu platzierenden Schiffe mit Name, Größe und aktuellem Status (noch zu platzieren / platziert) an. Die Liste enthält: 1 Schiff der Größe 5 (Destroyer), 1 Schiff der Größe 4, 2 Schiffe der Größe 3, 1 Schiff der Größe 2.
+	\item Eingabe: Der Spieler platziert ein Schiff erfolgreich. Ausgabe: Das entsprechende Schiff in der Liste wechselt den Status von noch zu platzieren auf platziert; die Schaltfläche Platzierung bestätigen bleibt deaktiviert solange noch Schiffe den Status noch zu platzieren haben.
+	\item Eingabe: Alle Schiffe sind platziert. Ausgabe: Die Schaltfläche Platzierung bestätigen wird aktiv; alle Listeneinträge zeigen den Status platziert.
+	\item Testdaten: Schiffsliste gemäß 7.1. Testfall A – schrittweises Platzieren aller 6 Schiffe; nach jedem Schritt wird der Listenstatus geprüft. Testfall B – Versuch, Platzierung bestätigen zu klicken während noch ein Schiff fehlt (Button muss inaktiv sein).
+	\end{enumerate}
+
+\item \textbf{Eigene Schiffe grafisch auf dem Spielfeld sehen}: Als Spieler möchte ich meine platzierten Schiffe als grafische Darstellung auf meinem Spielfeld sehen, damit ich den aktuellen Stand meiner Aufstellung auf einen Blick erfassen kann, weil eine rein textuelle Darstellung die räumliche Orientierung auf dem Spielfeld wesentlich erschwert.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler platziert ein Schiff auf dem Spielfeld. Ausgabe: Das Schiff wird als zusammenhängendes grafisches Element (z. B. farbige Zellen oder Icon) auf den belegten Feldern dargestellt; die Darstellung unterscheidet sich visuell je nach Schiffstyp.
+	\item Eingabe: Der Gegner trifft eines der Schiffe des Spielers. Ausgabe: Das getroffene Feld des Schiffs wird mit einem Treffer-Symbol (z. B. rotem X) markiert; nicht getroffene Felder desselben Schiffs bleiben unverändert.
+	\item Eingabe: Ein Schiff des Spielers wird vollständig versenkt. Ausgabe: Alle Felder des versenkten Schiffs werden mit einem Versenkt-Symbol markiert; der Schiffstyp bleibt erkennbar.
+	\item Testdaten: Testfall A – Platzierung eines Schiffs der Größe 5 auf A1–A5; visuelle Prüfung der Darstellung. Testfall B – Simulierter Treffer auf A3; Prüfung der Treffer-Markierung. Testfall C – Alle Felder A1–A5 werden als getroffen markiert; Prüfung der Versenkt-Darstellung. Soll-Darstellung wird vorab im UI-Design festgelegt und dient als visuelle Referenz.
+	\end{enumerate}
+
+\item \textbf{Vokabel anzeigen und beantworten}: Als Spieler möchte ich zu Beginn meines Zuges eine Vokabel mit drei Antwortmöglichkeiten sehen damit ich durch das Lernen von Vokabeln einen Spielzug im Schiffe‑versenken verdienen kann weil das Vokabellernen ein zentraler Bestandteil des Spiels ist.
+	\begin{enumerate}
+	\item Eingabe: Es ist der Zug des Spielers. Ausgabe: Das System zeigt eine Vokabel mit genau drei Antwortmöglichkeiten (eine korrekt, zwei falsch) an; das gegnerische Spielfeld ist nicht klickbar; ein Hinweistext zeigt \emph{Du bist am Zug}.
+	\item Eingabe: Der Spieler klickt auf eine Antwort. Ausgabe: Das System registriert die Auswahl und wertet sie aus; die Antwortmöglichkeiten werden gesperrt.
+	\item Eingabe: Der Spieler versucht, während der Vokabelphase auf das Spielfeld zu klicken. Ausgabe: Der Klick wird ignoriert; optional visuelles Feedback (z. B. gesperrter Cursor).
+	\item Testdaten: Zwei Browserinstanzen. Testfall A – Spieler beantwortet 10 Vokabeln; nach jeder Antwort wird geprüft, ob das Spielfeld gesperrt bleibt. Testfall B – Klick auf Spielfeld während der Vokabelphase.
+	\end{enumerate}
+
+\item \textbf{Falsche Vokabelantwort}: Als Spieler möchte ich nach einer falschen Antwort klar erkennen, was richtig gewesen wäre damit ich aus meinen Fehlern lernen kann weil Korrektur das Vokabellernen unterstützt.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler hat eine falsche Antwort gewählt. Ausgabe: Die falsche Antwort wird rot markiert; die richtige Antwort wird grün markiert; ein Hinweistext zeigt \emph{Falsch – Gegner ist am Zug}.
+	\item Eingabe: Die Anzeige bleibt für eine definierte Zeit sichtbar (z. B. 2–3 Sekunden). Ausgabe: Der Zug endet automatisch; das gegnerische Spielfeld wird für den Gegner freigegeben.
+	\item Eingabe: Der Spieler versucht während des gegnerischen Zuges auf ein Feld zu klicken. Ausgabe: Der Klick wird ignoriert; optional visuelles Feedback.
+	\item Testdaten: Testfall A – Spieler wählt falsche Antwort; Markierungen werden korrekt angezeigt. Testfall B – Spieler klickt während Gegnerzug auf Spielfeld.
+	\end{enumerate}
+
+\item \textbf{Richtige Vokabelantwort}: Als Spieler möchte ich nach einer richtigen Antwort einen Schuss auf das gegnerische Spielfeld abgeben können damit ich das Schiffe‑versenken‑Spiel aktiv beeinflussen kann weil richtige Vokabeln die Voraussetzung für einen Schuss sind.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler hat die richtige Antwort gewählt. Ausgabe: Die richtige Antwort wird grün markiert; ein Hinweistext zeigt „Richtig – Du darfst schießen“; das gegnerische Spielfeld wird klickbar.
+	\item Eingabe: Der Spieler versucht, während des gegnerischen Zuges zu schießen. Ausgabe: Der Klick wird ignoriert; optional visuelles Feedback.
+	\item Testdaten: Testfall A – Spieler wählt richtige Antwort; Spielfeld wird klickbar. Testfall B – Spieler versucht während Gegnerzug zu schießen.
+	\end{enumerate}
+
+\item \textbf{Schuss auf das gegnerische Spielfeld}: Als Spieler möchte ich nach einer richtigen Vokabelantwort genau ein Feld auf dem gegnerischen Spielfeld beschießen damit ich das Spiel nach den klassischen Regeln von Schiffe versenken spielen kann weil Treffer und Fehlschüsse den Spielverlauf bestimmen.
+	\begin{enumerate}
+	\item Eingabe: Es ist der Schuss des Spielers freigegeben. Ausgabe: Das gegnerische Spielfeld ist klickbar; ein Hinweistext zeigt \emph{Du bist am Zug}.
+	\item Eingabe: Der Spieler klickt auf ein unbeschossenes Feld. Ausgabe: Das System markiert das Feld als Treffer oder Wasser; der Zug endet; Hinweistext wechselt zu \emph{Gegner ist am Zug}.
+	\item Eingabe: Der Spieler klickt auf ein bereits beschossenes Feld. Ausgabe: Der Klick wird ignoriert; das Feld bleibt unverändert markiert.
+	\item Eingabe: Der Spieler versucht während des gegnerischen Zuges zu schießen. Ausgabe: Der Klick wird ignoriert.
+	\item Testdaten: Testfall A – 10 Züge mit Treffer/Wasser; nach jedem Zug wird geprüft, ob das richtige Spielfeld klickbar ist. Testfall B – Klick auf bereits beschossenes Feld. Testfall C – Klick während Gegnerzug.
+	\end{enumerate}
+
+\item \textbf{Schussergebnis angezeigt bekommen}: Als Spieler möchte ich nach jedem abgegebenen Schuss unmittelbar das Ergebnis (Wasser, Treffer oder Versenkt) angezeigt bekommen, damit ich meinen Spielfortschritt nachvollziehen und meine nächste Aktion strategisch planen kann, weil das unmittelbare Feedback ein wesentliches Element des Spielerlebnisses ist.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler schießt auf ein Feld ohne Schiff. Ausgabe: Das Feld wird mit dem Symbol für Wasser (z. B. blaues W oder Kreis) markiert; eine Statusmeldung zeigt \emph{Wasser!} an.
+	\item Eingabe: Der Spieler schießt auf ein Feld mit einem Schiff ohne es zu versenken. Ausgabe: Das Feld wird mit dem Symbol für Treffer (z. B. rotes X) markiert; eine Statusmeldung zeigt \emph{Treffer!} an.
+	\item Eingabe: Der Spieler schießt auf das letzte verbleibende Feld eines gegnerischen Schiffs. Ausgabe: Alle Felder des Schiffs werden als versenkt markiert; eine Statusmeldung zeigt \emph{Versenkt – [Schiffsname]!} an.
+	\item Eingabe: Das System liefert ein Schussergebnis zurück. Ausgabe: Die Darstellung des Ergebnisses auf dem Spielfeld erscheint innerhalb von 500 ms nach dem Klick des Spielers.
+	\item Testdaten: Vordefinierte Schiffsaufstellung des Gegners (fest codiert für Testzwecke): Destroyer auf B1–B5, weiteres Schiff auf D3–D6. Testfall A – Schuss auf A1 (Wasser). Testfall B – Schuss auf B2 (Treffer). Testfall C – Schüsse auf B1, B3, B4, B5 (bereits eingetragen als getroffen), dann B2 (Versenkt).
+	\end{enumerate}
+
+\item \textbf{Versenkten Schiffstyp angezeigt bekommen}: Als Spieler möchte ich nach dem Versenken eines gegnerischen Schiffs den Namen und die Größe des versenkten Schiffs angezeigt bekommen, damit ich weiß welche Schiffe des Gegners noch übrig sind, weil diese Information für die strategische Planung der weiteren Züge entscheidend ist.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler versenkt ein Schiff des Gegners. Ausgabe: Eine Meldung erscheint mit dem Text \emph{Versenkt: [Schiffsname] (Größe [n])}; die Meldung ist für mindestens 3 Sekunden sichtbar.
+	\item Eingabe: Ein Schiff wird versenkt. Ausgabe: Das versenkende Spielfeld markiert alle Felder des Schiffs vollständig als versenkt und zeigt den Schiffstyp grafisch erkennbar an (unterscheidbar von lediglich getroffenen Feldern).
+	\item Testdaten: Vordefinierte Testaufstellung mit allen Schiffstypen (gemäß US5). Jedes Schiff wird in einem separaten Testfall vollständig versenkt; für jeden Testfall wird geprüft ob Name und Größe weitere Zuordnungen laut Systemspezifikation.
+	\end{enumerate}
+
+\item \textbf{Gegnerisches Spielfeld mit Schusshistorie einsehen}: Als Spieler möchte ich das gegnerische Spielfeld mit allen meinen bisherigen Schüssen und deren Ergebnissen sehen, damit ich bereits beschossene Felder nicht erneut auswähle, weil eine fehlende Übersicht zu unnötigen Fehlzügen führt und das Spielerlebnis beeinträchtigt.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler hat in der aktuellen Partie 10 Schüsse abgegeben. Ausgabe: Alle 10 beschossenen Felder sind auf dem gegnerischen Spielfeld mit dem korrekten Ergebnis-Symbol (Wasser, Treffer, Versenkt) markiert; unbeschossene Felder sind neutral dargestellt.
+	\item Eingabe: Der Spieler ist nicht am Zug und betrachtet das gegnerische Spielfeld. Ausgabe: Das Spielfeld zeigt denselben Stand wie zu Beginn des gegnerischen Zuges; Felder, die der Gegner in seinem Zug getroffen hat, werden auf dem eigenen Spielfeld (nicht dem gegnerischen) aktualisiert.
+	\item Eingabe: Die Partie wird fortgesetzt. Ausgabe: Zu keinem Zeitpunkt werden die Positionen gegnerischer Schiffe angezeigt, die nicht getroffen wurden; nur Treffer, Wasser und Versenkt-Markierungen sind sichtbar.
+	\item Testdaten: Skriptgesteuerte Simulation von 20 Zügen auf beiden Seiten mit bekannter Schiffsaufstellung; nach jedem Zug wird der angezeigte Spielfeldstatus mit dem erwarteten Soll-Zustand verglichen. Soll-Zustand wird vor dem Test tabellarisch dokumentiert.
 	\item Acceptance criteria Z (result verification / And...)
 	\end{enumerate}
 
-\item \textbf{Compact Story Title}: As a [type of user], I want [an action] so that [a benefit / a value].
+\item \textbf{Eigenes Spielfeld mit gegnerischen Treffern verfolgen}: Als Spieler möchte ich meinen aktuellen Spielfeldstatus inklusive aller Treffer des Gegners auf meinen Schiffen sehen, damit ich den Zustand meiner Flotte beurteilen kann, weil das Verfolgen der eigenen Verluste für die strategische Einschätzung der Spielsituation notwendig ist.
 	\begin{enumerate}
-	\item Acceptance criteria V (input / start data / Given...)
-	\item Acceptance criteria W (key action / When...)
-	\item Acceptance criteria X (business rules / And...)
-	\item Acceptance criteria Y (output / Then...)
-	\item Acceptance criteria Z (result verification / And...)
+	\item Eingabe: Der Gegner trifft ein Feld des Spielers. Ausgabe: Das getroffene Feld auf dem eigenen Spielfeld wird innerhalb von 500 ms nach dem Schuss des Gegners mit dem Treffer-Symbol aktualisiert, ohne dass der Spieler die Seite neu laden muss.
+	\item Eingabe: Der Gegner versenkt eines der Schiffe des Spielers vollständig. Ausgabe: Alle Felder des versenkten Schiffs werden auf dem eigenen Spielfeld mit dem Versenkt-Symbol markiert; eine Statusmeldung zeigt \emph{Dein [Schiffsname] wurde versenkt} an.
+	\item Eingabe: Der Spieler betrachtet sein eigenes Spielfeld. Ausgabe: Nicht getroffene Schiffsfelder sind für den Spieler selbst weiterhin sichtbar (da er seine eigene Aufstellung kennt); Wasser-Felder des Gegners sind als Wasser-Treffer auf dem eigenen Feld markiert.
+	\item Testdaten: Zwei Browser-Instanzen; Spieler 2 schießt gezielt auf bekannte Schiffspositionen von Spieler 1 (Aufstellung aus US-08 Testfall A). Nach jedem Schuss wird auf dem Tab von Spieler 1 geprüft, ob die Markierung korrekt und zeitnah erscheint.
 	\end{enumerate}
 
-\item \textbf{Compact Story Title}: As a [type of user], I want [an action] so that [a benefit / a value].
+\item \textbf{Feldstatus visuell unterscheiden}: Als Spieler möchte ich den Status jedes Feldes (unbekannt, Wasser, Treffer, versenkt) auf beiden Spielfeldern eindeutig anhand unterschiedlicher visueller Darstellungen erkennen können, damit ich die Spielsituation ohne verbale Erklärung auf einen Blick erfassen kann, weil eine einheitliche oder unklare Farbgebung die Spielbarkeit erheblich einschränkt.
 	\begin{enumerate}
-	\item Acceptance criteria V (input / start data / Given...)
-	\item Acceptance criteria W (key action / When...)
-	\item Acceptance criteria X (business rules / And...)
-	\item Acceptance criteria Y (output / Then...)
-	\item Acceptance criteria Z (result verification / And...)
+	\item Eingabe: Das Spielfeld wird dargestellt. Ausgabe: Die vier Feldzustände (unbekannt, Wasser, Treffer, versenkt) werden durch vier visuell eindeutig unterscheidbare Darstellungen (unterschiedliche Farben oder Symbole) angezeigt; die Darstellung ist in einer UI-Referenz dokumentiert.
+	\item Eingabe: Eine farbenblinde Person (Rot-Grün-Sehschwäche) betrachtet das Spielfeld. Ausgabe: Die vier Zustände sind auch ohne Rot-Grün-Unterscheidung durch zusätzliche Symbole erkennbar.
+	\item Eingabe: Der Spieler möchte einen Feldstatus nachschlagen. Ausgabe: Eine Legende auf der Spielseite erklärt alle vier Feldzustände mit Symbol und Bezeichnung.
+	\item Testdaten: Visueller Test mit einem Tester ohne Farbsehschwäche und einem Simulator für Rot-Grün-Sehschwäche. Alle vier Zustände werden auf einem Testspielfeld manuell gesetzt und gegen die UI-Referenz geprüft.
+	\end{enumerate}
+
+\item \textbf{Spielergebnis angezeigt bekommen}: Als Spieler möchte ich am Ende einer Partie eindeutig angezeigt bekommen, ob ich gewonnen oder verloren habe, damit ich das Spielergebnis ohne Interpretation selbst ablesen kann, weil ein unklares oder ausbleibendes Spielende-Signal das Spielerlebnis unvollständig wirken lässt.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler versenkt das letzte Schiff des Gegners. Ausgabe: Das System zeigt innerhalb von 500 ms ein Spielende-Overlay mit der Aufschrift Du hast gewonnen an; das Spielfeld ist nicht mehr klickbar.
+	\item Eingabe: Der Gegner versenkt das letzte Schiff des Spielers. Ausgabe: Das System zeigt innerhalb von 500 ms ein Spielende-Overlay mit der Aufschrift Du hast verloren an; das Spielfeld ist nicht mehr klickbar.
+	\item Eingabe: Das Spielende-Overlay erscheint. Ausgabe: Das Overlay zeigt zusätzlich die Gesamtanzahl der Züge beider Spieler sowie die Dauer der Partie in Minuten und Sekunden an und mit wie viel Prozent das richtige Vokabel ausgewählt wurde.
+	\item Testdaten: Zwei Browser-Instanzen mit vordefinierten Aufstellungen (alle Schiffe auf bekannten Feldern). Spieler 1 versenkt nacheinander alle Schiffe von Spieler 2 in vorher dokumentierter Reihenfolge. Anschließend wird der Test mit vertauschten Rollen wiederholt (Spieler 2 gewinnt).
+	\end{enumerate}
+
+\item \textbf{Neue Partie starten}: Als Spieler möchte ich nach Spielende direkt eine neue Partie starten können, damit ich ohne Umwege über die Startseite erneut spielen kann, weil ein fehlender Neustart-Weg den Spielfluss für Spieler mit Wiederholungsabsicht unterbricht.
+	\begin{enumerate}
+	\item Eingabe: Das Spielende-Overlay wird angezeigt. Ausgabe: Das Overlay enthält zwei Schaltflächen: Neue Partie erstellen und Zurück zur Startseite.
+	\item Eingabe: Der Spieler klickt Neue Partie erstellen. Ausgabe: Das System erstellt eine neue Spielsitzung (analog US-01); der vorherige Spielstand wird vollständig verworfen.
+	\item Eingabe: Beide Spieler klicken nach Spielende auf Neue Partie erstellen (unabhängig voneinander). Ausgabe: Jeder Spieler erhält eine eigene neue Sitzung; die Sitzungen werden nicht automatisch miteinander verknüpft.
+	\item Testdaten: Testfall A – Spielende herbeiführen (vgl. US-15), dann Neue Partie erstellen klicken; prüfen ob ein neuer Raumcode generiert wird und das Spielfeld geleert ist. Testfall B – Zurück zur Startseite klicken; prüfen ob die Startseite angezeigt wird.
+	\end{enumerate}
+
+\item \textbf{Schiffstypen grafisch unterscheiden}: Als Spieler möchte ich die verschiedenen Schiffstypen auf dem Spielfeld grafisch voneinander unterscheiden können, damit ich auf einen Blick erkennen kann welche Schiffe des Gegners bereits versenkt wurden, weil identisch dargestellte Schiffe die Auswertung des Spielfeldes unnötig erschweren.
+	\begin{enumerate}
+	\item Eingabe: Mehrere Schiffstypen sind auf dem Spielfeld platziert oder versenkt. Ausgabe: Jeder Schiffstyp wird durch eine eindeutige grafische Darstellung (unterschiedliche Farbe, Form oder Bezeichnung) repräsentiert; die Darstellungen sind in der UI-Referenz dokumentiert.
+	\item Eingabe: Ein Schiff wird versenkt. Ausgabe: Die grafische Darstellung des versenkten Schiffs bleibt dem Schiffstyp zuordenbar.
+	\item Eingabe: Der Spieler betrachtet die Schiffsübersicht (vgl. US-11 AK 11.3). Ausgabe: Jeder Schiffstyp ist namentlich und grafisch aufgeführt mit Angabe von Name und Länge; die Reihenfolge ist nach Länge absteigend sortiert.
+	\item Testdaten: Alle 6 Schiffstypen (gemäß US-07) werden nacheinander auf einem Testspielfeld platziert und visuell gegen die UI-Referenz geprüft. Anschließend werden alle Schiffe versenkt und die Darstellung erneut geprüft.
+	\end{enumerate}
+
+\item \textbf{Versenkte Schiffe auf dem Spielfeld markiert sehen}: Als Spieler möchte ich versenkte Schiffe auf beiden Spielfeldern deutlich als versenkt markiert sehen, damit ich den Spielverlauf und den verbleibenden Flottenstand beider Seiten nachvollziehen kann, weil eine fehlende oder unklare Versenkt-Markierung den Überblick über den Spielstand erschwert.
+	\begin{enumerate}
+	\item Eingabe: Ein Schiff des Mitspielers wird versenkt. Ausgabe: Alle Felder des Schiffs werden mit einem Versenkt-Symbol markiert, das sich visuell von der Treffer-Markierung unterscheidet.
+	\item Eingabe: Der Spieler betrachtet das gegnerische Spielfeld nach mehreren Versenkungen. Ausgabe: Alle versenkten Schiffe sind vollständig markiert; nicht versenkte, nur getroffene Felder zeigen weiterhin die Treffer-Markierung.
+	\item Eingabe: Das eigene Schiff wird versenkt. Ausgabe: Das Spielfeld des Spielers markiert alle Felder des eigenen versenkten Schiffs entsprechend; die Darstellung ist konsistent mit der Darstellung versenkter gegnerischer Schiffe.
+	\item Testdaten: Zwei Browser-Instanzen; Spieler 2 versenkt nacheinander zwei Schiffe von Spieler 1. Nach jeder Versenkung wird auf beiden Tabs geprüft ob die Markierungen korrekt gesetzt sind und die Treffer-Markierung der verbleibenden getroffenen Felder erhalten bleibt.
+	\end{enumerate}
+
+\item \textbf{Intuitive Benutzeroberfläche bedienen}: Als Spieler möchte ich eine klar strukturierte Benutzeroberfläche vorfinden, damit ich alle Funktionen ohne Anleitung sofort finden und nutzen kann, weil eine unübersichtliche  Oberfläche die Zugänglichkeit des Spiels einschränkt.
+	\begin{enumerate}
+	\item Eingabe: Die Anwendung wird erstmalig geöffnet. Ausgabe: Alle sichtbaren Texte (Schaltflächen, Labels, Statusmeldungen, Fehlertexte) sind auf Deutsch; kein englischsprachiger Text ist sichtbar (Ausnahme: Eigennamen, Fachbegriffe ohne deutsches Äquivalent).
+	\item Eingabe: Ein neuer, ungeschulter Spieler mit Sprachkenntnisse B2 soll eine Partie bis zum Spielende durchspielen. Ausgabe: Der Spieler schafft dies ohne externe Hilfe innerhalb von 5 Minuten; gemessen in einem Usability-Test mit 3 Testpersonen.
+	\item Eingabe: Der Spieler befindet sich in einer beliebigen Phase des Spiels. Ausgabe: Es ist immer ersichtlich in welcher Phase sich das Spiel befindet (Platzierung, Mein Zug, Gegner ist am Zug, Spielende); die aktuelle Phase ist durch einen Statustext oder eine Hervorhebung kenntlich gemacht.
+	\item Testdaten: Usability-Test mit 3 Testpersonen mit Sprachkenntnisse B2 ohne Vorkenntnisse der App; Aufgabe: Eine Partie von Beginn bis Spielende durchführen. Gemessen werden: Benötigte Zeit, Anzahl der Fehlerklicks und subjektives Verständnis per 5-Punkte-Skala. Ziel: Alle Testpersonen erreichen das Spielende in unter 5 Minuten.
+	\end{enumerate}
+
+\item \textbf{Spielregeln serverseitig durchsetzen lassen}: Als Spieler möchte ich sicher sein, dass alle Spielregeln vom Server geprüft und durchgesetzt werden, damit ich nicht durch einen Mitspieler benachteiligt werde, der die Client-Logik manipuliert, weil clientseitige Validierung allein keinen zuverlässigen Schutz gegen Manipulation bietet.
+	\begin{enumerate}
+	\item Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage mit einer ungültigen Schiffsplatzierung direkt an den Platzierungs-Endpunkt (z. B. überlappende Schiffe, falsche Koordinaten). Ausgabe: Das Backend antwortet mit HTTP 400 und einer Fehlerbeschreibung; die Platzierung wird nicht gespeichert.
+	\item Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage für einen Schuss auf ein bereits beschossenes Feld oder während des gegnerischen Zuges. Ausgabe: Das Backend antwortet mit HTTP 400 und einer Fehlerbeschreibung; der Spielstand ändert sich nicht.
+	\item Eingabe: Ein Spieler sendet eine HTTP-Anfrage mit Koordinaten außerhalb des gültigen Bereichs (z. B. Zeile K oder Spalte 11). Ausgabe: Das Backend antwortet mit HTTP 400; der Spielstand ändert sich nicht.
+	\item Testdaten: Alle manipulierten Anfragen werden an die Endpunkte /api/place und /api/shoot gesendet. Testfall A – überlappende Platzierung (Koordinaten A1–A3 und A2–A4). Testfall B – Doppelschuss auf B5. Testfall C – Schuss auf Koordinate K11. Für jeden Testfall wird HTTP-Statuscode und Response-Body dokumentiert.
+	\end{enumerate}
+
+\item \textbf{Platzierungsfehler sofort im Frontend gemeldet bekommen}: Als Spieler möchte ich bei einer ungültigen Schiffsplatzierung eine sofortige Rückmeldung erhalten, damit ich den Fehler ohne Wartezeit auf eine Serverantwort korrigieren kann, weil eine rein serverseitige Fehlermeldung die Reaktionszeit und damit die Benutzerfreundlichkeit unnötig verschlechtert.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler versucht, ein Schiff auf ein bereits belegtes Feld zu platzieren. Ausgabe: Das Frontend zeigt die Fehlermeldung Überlappung nicht erlaubt innerhalb von 500 ms an ohne eine Netzwerkanfrage zu senden.
+	\item Eingabe: Der Spieler versucht, ein Schiff außerhalb der Spielfeldgrenzen zu platzieren. Ausgabe: Das Frontend verhindert das platzieren und zeigt die Fehlermeldung Außerhalb des Spielfelds innerhalb von 500 ms an; keine Netzwerkanfrage wird gesendet.
+	\item Eingabe: Der Spieler korrigiert eine fehlerhafte Platzierung und platziert das Schiff regelkonform. Ausgabe: Die Fehlermeldung verschwindet sofort; das Schiff wird an der korrekten Position dargestellt.
+	\item Testdaten: Testfall A – Schiff A auf A1–A3 platzieren, dann Schiff B auf A2–A4 ziehen (Überlappung). Testfall B – Schiff der Größe 4 ab Feld J8 horizontal ziehen (Grenzüberschreitung). Browser-Entwicklertools sind während des Tests geöffnet; im Netzwerk-Tab darf bei den Fehlerfällen kein ausgehender Request erscheinen.
 	\end{enumerate}
 
 \end{enumerate}
 
-$\ldots$
-
 \subsection{SHOULD}
-$\ldots$
+
+\begin{enumerate}[{US}23]
+
+\item \textbf{Einer bestimmten Partie gezielt beitreten}: Als Spieler möchte ich einer bestimmten Spielpartie über einen vom Ersteller mitgeteilten Raumcode beitreten können, damit ich gezielt mit einer mir bekannten Person spielen kann, weil ein zufälliges Matching für Spieler, die gegeneinander spielen möchten, keine geeignete Alternative ist.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler gibt auf der Startseite einen gültigen Raumcode im Eingabefeld ein und klickt Beitreten. Ausgabe: Das System verbindet den Spieler mit der zugehörigen offenen Partie (analog US-02 AK 2.1).
+	\item Eingabe: Der Spieler gibt einen Raumcode ein, der keiner offenen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Partie nicht gefunden oder bereits beendet an.
+	\item Eingabe: Der Spieler gibt einen Raumcode ein, der einer bereits vollen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Diese Partie ist bereits voll an (analog US-02 AK 2.3).
+	\item Testdaten: Testfall A – gültiger Code einer offenen Partie. Testfall B – zufällig generierter, nicht existierender Code (z. B. ZZZZZZ). Testfall C – Code einer Partie mit zwei bereits verbundenen Spielern. Alle Codes werden für jeden Testlauf manuell erzeugt.
+	\end{enumerate}
+
+\item \textbf{Feldgröße und Schiffanzahl anpassen}: Als Spieler möchte ich vor Spielbeginn die Größe des Spielfelds sowie die Anzahl und Art der Schiffe konfigurieren können, damit ich das Spielerlebnis nach meinen Wünschen anpassen kann, weil ein starres Spielfeld die Variabilität und den Langzeitspaß des Spiels einschränkt.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler öffnet die Spieleinstellungen vor dem Erstellen einer Partie und wählt eine Feldgröße von 8x8. Ausgabe: Das Spielfeld wird in beiden Browser-Instanzen mit 8x8 Feldern dargestellt; die Spiellogik passt sich an die neue Feldgröße an.
+	\item Eingabe: Der Spieler erhöht die Anzahl der Schiffe der Größe 2 von 1 auf 3. Ausgabe: Beide Spieler müssen in der Platzierungsphase 3 Schiffe der Größe 2 platzieren; die Platzierungsübersicht (vgl. US-07) zeigt die aktualisierte Schiffsliste.
+	\item Eingabe: Der Spieler wählt eine Feldgröße von 5x5 bei einer Schiffskonfiguration, die mehr Felder benötigt als das Spielfeld bietet. Ausgabe: Das System zeigt eine Warnung Schiffskonfiguration passt nicht auf das gewählte Spielfeld und verhindert das Erstellen der Partie.
+	\item Testdaten: Testfall A – Feldgröße 8x8, Standardschiffskonfiguration. Testfall B – Feldgröße 10x10, erhöhte Schiffanzahl (3 Schiffe der Größe 2). Testfall C – Feldgröße 5x5, Standardschiffskonfiguration (Konfliktfall). Für jeden Testfall wird geprüft ob Spielfeld, Platzierungslogik und Sieg-Bedingung korrekt angepasst werden.
+	\end{enumerate}
+
+\item \textbf{Soundeffekte und Musik erleben}: Als Spieler möchte ich während des Spiels akustisches Feedback in Form von Soundeffekten und Hintergrundmusik erhalten, damit ich ein lebendigeres Spielerlebnis genießen kann, weil visuelle Rückmeldung allein das Spielerlebnis weniger immersiv gestaltet.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler gibt einen Schuss ab, der Wasser trifft. Ausgabe: Ein Wasser-Soundeffekt wird für den Spieler und den Gegenspieler abgespielt; der Effekt ist innerhalb von 500 ms nach dem Klick hörbar.
+	\item Eingabe: Der Spieler gibt einen Schuss ab, der ein Schiff trifft. Ausgabe: Ein Treffer-Soundeffekt wird für den Spieler und den Gegenspieler abgespielt.
+	\item Eingabe: Der Spieler möchte die Soundeffekte deaktivieren. Ausgabe: Ein Schalter in der Benutzeroberfläche ermöglicht das Stummschalten aller Sounds; der Schalterstand wird für die Dauer der Sitzung beibehalten.
+	\item Testdaten: Testfall A – Schuss auf ein Wasserfeld; manuelle Prüfung ob der Wasser-Effekt abgespielt wird. Testfall B – Schuss auf ein Schiff; Prüfung des Treffer-Effekts. Testfall C – Sounds deaktivieren, dann Schuss abgeben; Prüfung ob kein Ton abgespielt wird. Alle Tests auf einem Gerät mit funktionierender Audioausgabe durchführen.
+	\end{enumerate}
+
+\item \textbf{Gegen einen computergesteuerten Gegner spielen}: Als Spieler möchte ich optional gegen einen computergesteuerten Gegner spielen können, damit ich auch ohne einen zweiten menschlichen Mitspieler eine vollständige Partie spielen kann, weil das ausschließliche Angebot des Multiplayer-Modus Spieler ohne verfügbaren Mitspieler vom Spielen ausschließt.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler wählt auf der Startseite die Option gegen Bot spielen. Ausgabe: Das System startet eine Partie gegen einen computergesteuerten Gegner; die Platzierungsphase beginnt ohne Wartezeit auf einen zweiten menschlichen Spieler.
+	\item Eingabe: Der Bot ist am Zug. Ausgabe: Der Bot gibt innerhalb von 2 Sekunden einen Schuss ab; der Schuss trifft ein noch nicht beschossenes Feld; der Zug wird anschließend an den Spieler zurückgegeben.
+	\item Eingabe: Der Bot spielt eine vollständige Partie. Ausgabe: Der Bot schießt niemals auf ein bereits beschossenes Feld; die Partie wird korrekt beendet wenn alle Schiffe einer Seite versenkt sind.
+	\item Testdaten: 10 vollständige Partien Spieler gegen Bot mit zufälligen Schiffsaufstellungen des Spielers; in keiner Partie darf der Bot ein Feld doppelt beschießen. Prüfung durch Protokollierung aller Bot-Schüsse je Partie und anschließende Auswertung auf Duplikate.
+	\end{enumerate}
+
+\item \textbf{Sprachauswahl}: Als Spieler möchte ich die Sprache der Benutzeroberfläche zwischen verschieden Sprachen umschalten können, damit ich das Spiel vollständig in meiner bevorzugten Sprache verstehen und bedienen kann, weil eine unverständliche Oberfläche die Spielbarkeit für nicht deutschsprachige Spieler verhindert.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler klickt auf der Startseite die Schaltfläche EN (Englisch). Ausgabe: Sämtliche sichtbaren UI-Texte (Schaltflächen, Statusmeldungen, Fehlertexte, Überschriften) wechseln vollständig ins Englische; kein deutschsprachiges Element bleibt sichtbar.
+	\item Eingabe: Der Spieler wechselt während einer laufenden Partie von Deutsch auf Englisch. Ausgabe: Die Sprachumschaltung wirkt sofort ohne Seitenneuladung; Spielstand und Spielfeldstatus bleiben unverändert erhalten.
+	\item Eingabe: Der Spieler öffnet die Anwendung ohne vorherige Spracheinstellung. Ausgabe: Die Standardsprache ist Deutsch; alle Texte erscheinen auf Deutsch.
+	\item Testdaten: Vollständige Liste aller UI-Texte (Schaltflächen, Meldungen, Labels) in einer Referenztabelle mit deutscher und englischer Entsprechung; die Tabelle wird vom Team gepflegt und dient als Soll-Wert beim Test. Testumfang: alle Texte der Referenztabelle werden in beiden Sprachen manuell gegengeprüft.
+	\item Click-Pfad: Startseite aufrufen → Sprache auf EN stellen → jeden UI-Text gegen die Referenztabelle prüfen → Sprache auf DE zurückstellen → erneut prüfen.
+	\end{enumerate}
+
+\item \textbf{Platzierungsvorschläge erhalten}: Als Spieler möchte ich aus drei automatisch generierten Vorschlägen für die Schiffsplatzierung auswählen können, damit ich schnell in das Spiel einsteigen kann ohne die Platzierung manuell vorzunehmen, weil nicht alle Spieler die strategische Positionierung als primären Spielspaß empfinden.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler klickt in der Platzierungsphase auf die Schaltfläche Vorschläge anzeigen. Ausgabe: Das System zeigt genau drei unterschiedliche, regelkonforme Schiffsplatzierungen als Vorschau an (z. B. als drei nummerierte Miniatur-Spielfelder).
+	\item Eingabe: Der Spieler wählt einen der drei Vorschläge per Klick aus. Ausgabe: Die Schiffe des gewählten Vorschlags werden auf dem Spielfeld übernommen und grafisch dargestellt; der Spieler kann die Platzierung anschließend noch manuell anpassen oder direkt bestätigen.
+	\item Eingabe: Das System generiert die drei Vorschläge. Ausgabe: Alle drei Vorschläge sind untereinander verschieden (keine identischen Aufstellungen); jeder Vorschlag erfüllt alle Platzierungsregeln (keine Überlappungen, alle Schiffe innerhalb der Grenzen, korrekte Anzahl).
+	\item Testdaten: Automatisch durch das System generiert. Prüfung durch 10 aufeinanderfolgende Klicks auf Vorschläge anzeigen; in keinem der 10 Durchläufe dürfen zwei der drei angezeigten Vorschläge identisch sein. Regelkonformität jedes Vorschlags wird per Backend-Validator-Unit-Test geprüft.
+	\end{enumerate}
+
+\end{enumerate}
+
 \subsection{COULD}
 $\ldots$
 \subsection{WONT}
@@ -277,7 +459,8 @@ $\ldots$
 \lipsum[3]
 
 \section{Optional: Technical Key Components \textbar{} Technology Stack \textbar{} Technical Outline}
-\lipsum[4]
+
+Für das Webbasierte Frontend wird Svelte verwendet. Diese kommuniziert mit dem ASP.NET Backend über eine REST-API. Das Backend kommuniziert mittels SQL mit der Datenbank. Die Spiellogik läuft primär im Backend, jedoch werden einige Check auch im Frontend vorgenommen um das Spielerlebnis reaktionsschnell zu halten.
 
 
 %%% Previous TechReps
