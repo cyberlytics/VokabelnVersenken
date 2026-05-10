@@ -39,7 +39,7 @@
 
 2.2. Eingabe: Der Spieler versucht, einer Partie beizutreten, die bereits zwei Spieler hat. Ausgabe: Das System öffnet eine neue Sitzung mit dem neuen Spieler.
 
-2.3. Testdaten: Spieler 2 tritt einem Spiel bei; Mehr als 2 Spieler versuchen zu spielen
+2.3. Testdaten: Spieler 2 tritt einem Spiel bei; Mehr als 2 Spieler versuchen zu spielen.
 
 ---
 
@@ -61,7 +61,7 @@
 
 3.4. Eingabe: Der Spieler möchte ein bereits platziertes Schiff neu positionieren, bevor er die Platzierung bestätigt. Ausgabe: Das Schiff kann erneut aufgenommen und an einer anderen Position abgelegt werden; die alte Position wird freigegeben.
 
-3.5. Testdaten: Spielfeld 10x10 Felder. Schiffsliste gemäß Spielkonfiguration (vgl. US-07). Testfall A – alle Schiffe korrekt platziert. Testfall B – Schiff auf belegtem Feld. Testfall C – Schiff außerhalb der Feldgrenzen. Tester führt alle drei Testfälle manuell in einer Browser-Instanz durch.
+3.5. Testdaten: Spielfeld 10x10 Felder. Schiffsliste gemäß Spielkonfiguration (vgl. US-04). Testfall A – alle Schiffe korrekt platziert. Testfall B – Schiff auf belegtem Feld. Testfall C – Schiff außerhalb der Feldgrenzen. Tester führt alle drei Testfälle manuell in einer Browser-Instanz durch.
 
 ---
 
