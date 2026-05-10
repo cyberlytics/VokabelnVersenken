@@ -208,15 +208,15 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\item Eingabe: Der Spieler versucht, ein Schiff auf ein bereits belegtes Feld oder außerhalb der Spielfeldgrenzen zu platzieren. Ausgabe: Das Schiff springt zurück in die Ausgangsposition; eine Fehlermeldung Ungültige Platzierung wird angezeigt; das Spielfeld verändert sich nicht.
 	\item Eingabe: Der Spieler platziert alle vorgeschriebenen Schiffe regelkonform und klickt Platzierung bestätigen. Ausgabe: Das System sendet die Platzierung ans Backend zur Validierung; bei erfolgreicher Validierung wechselt die Anzeige in den Wartestatus bis der Gegner ebenfalls bestätigt hat.
 	\item Eingabe: Der Spieler möchte ein bereits platziertes Schiff neu positionieren, bevor er die Platzierung bestätigt. Ausgabe: Das Schiff kann erneut aufgenommen und an einer anderen Position abgelegt werden; die alte Position wird freigegeben.
-	\item Testdaten: Spielfeld 10x10 Felder. Schiffsliste gemäß Spielkonfiguration (vgl. US4). Testfall A – alle Schiffe korrekt platziert. Testfall B – Schiff auf belegtem Feld. Testfall C – Schiff außerhalb der Feldgrenzen. Tester führt alle drei Testfälle manuell in einer Browser-Instanz durch.
+	\item Testdaten: Spielfeld 10x10 Felder. Schiffsliste gemäß Spielkonfiguration. Testfall A – alle Schiffe korrekt platziert. Testfall B – Schiff auf belegtem Feld. Testfall C – Schiff außerhalb der Feldgrenzen. Tester führt alle drei Testfälle manuell in einer Browser-Instanz durch.
 	\end{enumerate}
 
 \item \textbf{Platzierung auf Regelkonformität prüfen lassen}: Als Spieler möchte ich unmittelbar nach dem Platzieren eines Schiffes eine Rückmeldung erhalten, ob die Platzierung regelkonform ist, damit ich Fehler sofort korrigieren kann ohne auf eine Serverantwort warten zu müssen, weil eine verzögerte Fehlermeldung den Spielaufbau unnötig verlangsamt.
 	\begin{enumerate}
 	\item Eingabe: Der Spieler platziert ein Schiff so, dass es ein bereits belegtes Feld überlappt. Ausgabe: Das Frontend markiert die betroffenen Felder rot und zeigt den Text Schiffe dürfen sich nicht überlappen innerhalb von 200 ms an, ohne eine Server-Anfrage zu senden.
 	\item Eingabe: Der Spieler platziert ein Schiff teilweise außerhalb der Spielfeldgrenzen. Ausgabe: Das Frontend verhindert das Ablegen und zeigt den Text Schiff liegt außerhalb des Spielfelds an.
-	\item Eingabe: Der Spieler bestätigt eine korrekte Gesamtplatzierung. Ausgabe: Das Backend validiert die Platzierung erneut serverseitig und gibt bei Erfolg HTTP 200 zurück; bei Abweichung (manipulierte Anfrage) gibt das Backend HTTP 400 mit einer Fehlerbeschreibung zurück und die Platzierung wird abgelehnt.
-	\item Testdaten: Testfall A – Überlappung: Schiff A auf Felder A1–A3, Schiff B auf Felder A2–A4. Testfall B – Grenzüberschreitung: Schiff der Länge 4 ab Feld J8 horizontal. Testfall C – manipulierte HTTP-Anfrage mit ungültigen Koordinaten, gesendet via Postman an den Platzierungs-Endpunkt. Alle Koordinaten folgen dem Schema Buchstabe (A–J) + Zahl (1–10).
+	\item Eingabe: Der Spieler bestätigt eine korrekte Gesamtplatzierung. Ausgabe: Das Backend validiert die Platzierung erneut serverseitig und gibt bei Erfolg eine Meldung zurück zurück; bei Abweichung (manipulierte Anfrage) gibt das Backend eine Fehlermeldung zurück und die Platzierung wird abgelehnt.
+	\item Testdaten: Testfall A – Überlappung: Schiff A auf Felder A1–A3, Schiff B auf Felder A2–A4. Testfall B – Grenzüberschreitung: Schiff der Länge 4 ab Feld J8 horizontal. Testfall C – manipulierte HTTP-Anfrage mit ungültigen Koordinaten an den Platzierungs-Endpunkt. Alle Koordinaten folgen dem Schema Buchstabe (A–J) + Zahl (1–10).
 	\end{enumerate}
 
 \item \textbf{Vorgeschriebene Schiffsanzahl einhalten}: Als Spieler möchte ich jederzeit sehen, wie viele und welche Schiffe ich noch platzieren muss, damit ich die Platzierungsphase vollständig abschließen kann, weil das Spiel erst beginnen darf wenn beide Spieler alle vorgeschriebenen Schiffe regelkonform positioniert haben.
@@ -224,7 +224,7 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\item Eingabe: Die Platzierungsphase beginnt. Ausgabe: Das System zeigt eine nummerierte Liste der zu platzierenden Schiffe mit Name, Größe und aktuellem Status (noch zu platzieren / platziert) an. Die Liste enthält: 1 Schiff der Größe 5 (Destroyer), 1 Schiff der Größe 4, 2 Schiffe der Größe 3, 1 Schiff der Größe 2.
 	\item Eingabe: Der Spieler platziert ein Schiff erfolgreich. Ausgabe: Das entsprechende Schiff in der Liste wechselt den Status von noch zu platzieren auf platziert; die Schaltfläche Platzierung bestätigen bleibt deaktiviert solange noch Schiffe den Status noch zu platzieren haben.
 	\item Eingabe: Alle Schiffe sind platziert. Ausgabe: Die Schaltfläche Platzierung bestätigen wird aktiv; alle Listeneinträge zeigen den Status platziert.
-	\item Testdaten: Schiffsliste gemäß 7.1. Testfall A – schrittweises Platzieren aller 6 Schiffe; nach jedem Schritt wird der Listenstatus geprüft. Testfall B – Versuch, Platzierung bestätigen zu klicken während noch ein Schiff fehlt (Button muss inaktiv sein).
+	\item Testdaten: Testfall A – schrittweises Platzieren aller 6 Schiffe; nach jedem Schritt wird der Listenstatus geprüft. Testfall B – Versuch, Platzierung bestätigen zu klicken während noch ein Schiff fehlt (Button muss inaktiv sein).
 	\end{enumerate}
 
 \item \textbf{Eigene Schiffe grafisch auf dem Spielfeld sehen}: Als Spieler möchte ich meine platzierten Schiffe als grafische Darstellung auf meinem Spielfeld sehen, damit ich den aktuellen Stand meiner Aufstellung auf einen Blick erfassen kann, weil eine rein textuelle Darstellung die räumliche Orientierung auf dem Spielfeld wesentlich erschwert.
@@ -280,7 +280,7 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\begin{enumerate}
 	\item Eingabe: Der Spieler versenkt ein Schiff des Gegners. Ausgabe: Eine Meldung erscheint mit dem Text \emph{Versenkt: [Schiffsname] (Größe [n])}; die Meldung ist für mindestens 3 Sekunden sichtbar.
 	\item Eingabe: Ein Schiff wird versenkt. Ausgabe: Das versenkende Spielfeld markiert alle Felder des Schiffs vollständig als versenkt und zeigt den Schiffstyp grafisch erkennbar an (unterscheidbar von lediglich getroffenen Feldern).
-	\item Testdaten: Vordefinierte Testaufstellung mit allen Schiffstypen (gemäß US5). Jedes Schiff wird in einem separaten Testfall vollständig versenkt; für jeden Testfall wird geprüft ob Name und Größe weitere Zuordnungen laut Systemspezifikation.
+	\item Testdaten: Vordefinierte Testaufstellung mit allen Schiffstypen. Jedes Schiff wird in einem separaten Testfall vollständig versenkt; für jeden Testfall wird geprüft ob Name und Größe weitere Zuordnungen laut Systemspezifikation.
 	\end{enumerate}
 
 \item \textbf{Gegnerisches Spielfeld mit Schusshistorie einsehen}: Als Spieler möchte ich das gegnerische Spielfeld mit allen meinen bisherigen Schüssen und deren Ergebnissen sehen, damit ich bereits beschossene Felder nicht erneut auswähle, weil eine fehlende Übersicht zu unnötigen Fehlzügen führt und das Spielerlebnis beeinträchtigt.
@@ -297,7 +297,7 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\item Eingabe: Der Gegner trifft ein Feld des Spielers. Ausgabe: Das getroffene Feld auf dem eigenen Spielfeld wird innerhalb von 500 ms nach dem Schuss des Gegners mit dem Treffer-Symbol aktualisiert, ohne dass der Spieler die Seite neu laden muss.
 	\item Eingabe: Der Gegner versenkt eines der Schiffe des Spielers vollständig. Ausgabe: Alle Felder des versenkten Schiffs werden auf dem eigenen Spielfeld mit dem Versenkt-Symbol markiert; eine Statusmeldung zeigt \emph{Dein [Schiffsname] wurde versenkt} an.
 	\item Eingabe: Der Spieler betrachtet sein eigenes Spielfeld. Ausgabe: Nicht getroffene Schiffsfelder sind für den Spieler selbst weiterhin sichtbar (da er seine eigene Aufstellung kennt); Wasser-Felder des Gegners sind als Wasser-Treffer auf dem eigenen Feld markiert.
-	\item Testdaten: Zwei Browser-Instanzen; Spieler 2 schießt gezielt auf bekannte Schiffspositionen von Spieler 1 (Aufstellung aus US-08 Testfall A). Nach jedem Schuss wird auf dem Tab von Spieler 1 geprüft, ob die Markierung korrekt und zeitnah erscheint.
+	\item Testdaten: Zwei Browser-Instanzen; Spieler 2 schießt gezielt auf bekannte Schiffspositionen von Spieler 1. Nach jedem Schuss wird auf dem Tab von Spieler 1 geprüft, ob die Markierung korrekt und zeitnah erscheint.
 	\end{enumerate}
 
 \item \textbf{Feldstatus visuell unterscheiden}: Als Spieler möchte ich den Status jedes Feldes (unbekannt, Wasser, Treffer, versenkt) auf beiden Spielfeldern eindeutig anhand unterschiedlicher visueller Darstellungen erkennen können, damit ich die Spielsituation ohne verbale Erklärung auf einen Blick erfassen kann, weil eine einheitliche oder unklare Farbgebung die Spielbarkeit erheblich einschränkt.
@@ -319,17 +319,17 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 \item \textbf{Neue Partie starten}: Als Spieler möchte ich nach Spielende direkt eine neue Partie starten können, damit ich ohne Umwege über die Startseite erneut spielen kann, weil ein fehlender Neustart-Weg den Spielfluss für Spieler mit Wiederholungsabsicht unterbricht.
 	\begin{enumerate}
 	\item Eingabe: Das Spielende-Overlay wird angezeigt. Ausgabe: Das Overlay enthält zwei Schaltflächen: Neue Partie erstellen und Zurück zur Startseite.
-	\item Eingabe: Der Spieler klickt Neue Partie erstellen. Ausgabe: Das System erstellt eine neue Spielsitzung (analog US-01); der vorherige Spielstand wird vollständig verworfen.
+	\item Eingabe: Der Spieler klickt Neue Partie erstellen. Ausgabe: Das System erstellt eine neue Spielsitzung; der vorherige Spielstand wird vollständig verworfen.
 	\item Eingabe: Beide Spieler klicken nach Spielende auf Neue Partie erstellen (unabhängig voneinander). Ausgabe: Jeder Spieler erhält eine eigene neue Sitzung; die Sitzungen werden nicht automatisch miteinander verknüpft.
-	\item Testdaten: Testfall A – Spielende herbeiführen (vgl. US-15), dann Neue Partie erstellen klicken; prüfen ob ein neuer Raumcode generiert wird und das Spielfeld geleert ist. Testfall B – Zurück zur Startseite klicken; prüfen ob die Startseite angezeigt wird.
+	\item Testdaten: Testfall A – Spielende herbeiführen, dann Neue Partie erstellen klicken; prüfen ob ein neuer Raumcode generiert wird und das Spielfeld geleert ist. Testfall B – Zurück zur Startseite klicken; prüfen ob die Startseite angezeigt wird.
 	\end{enumerate}
 
 \item \textbf{Schiffstypen grafisch unterscheiden}: Als Spieler möchte ich die verschiedenen Schiffstypen auf dem Spielfeld grafisch voneinander unterscheiden können, damit ich auf einen Blick erkennen kann welche Schiffe des Gegners bereits versenkt wurden, weil identisch dargestellte Schiffe die Auswertung des Spielfeldes unnötig erschweren.
 	\begin{enumerate}
 	\item Eingabe: Mehrere Schiffstypen sind auf dem Spielfeld platziert oder versenkt. Ausgabe: Jeder Schiffstyp wird durch eine eindeutige grafische Darstellung (unterschiedliche Farbe, Form oder Bezeichnung) repräsentiert; die Darstellungen sind in der UI-Referenz dokumentiert.
 	\item Eingabe: Ein Schiff wird versenkt. Ausgabe: Die grafische Darstellung des versenkten Schiffs bleibt dem Schiffstyp zuordenbar.
-	\item Eingabe: Der Spieler betrachtet die Schiffsübersicht (vgl. US-11 AK 11.3). Ausgabe: Jeder Schiffstyp ist namentlich und grafisch aufgeführt mit Angabe von Name und Länge; die Reihenfolge ist nach Länge absteigend sortiert.
-	\item Testdaten: Alle 6 Schiffstypen (gemäß US-07) werden nacheinander auf einem Testspielfeld platziert und visuell gegen die UI-Referenz geprüft. Anschließend werden alle Schiffe versenkt und die Darstellung erneut geprüft.
+	\item Eingabe: Der Spieler betrachtet die Schiffsübersicht. Ausgabe: Jeder Schiffstyp ist namentlich und grafisch aufgeführt mit Angabe von Name und Länge; die Reihenfolge ist nach Länge absteigend sortiert.
+	\item Testdaten: Alle 6 Schiffstypen werden nacheinander auf einem Testspielfeld platziert und visuell gegen die UI-Referenz geprüft. Anschließend werden alle Schiffe versenkt und die Darstellung erneut geprüft.
 	\end{enumerate}
 
 \item \textbf{Versenkte Schiffe auf dem Spielfeld markiert sehen}: Als Spieler möchte ich versenkte Schiffe auf beiden Spielfeldern deutlich als versenkt markiert sehen, damit ich den Spielverlauf und den verbleibenden Flottenstand beider Seiten nachvollziehen kann, weil eine fehlende oder unklare Versenkt-Markierung den Überblick über den Spielstand erschwert.
@@ -350,9 +350,9 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 
 \item \textbf{Spielregeln serverseitig durchsetzen lassen}: Als Spieler möchte ich sicher sein, dass alle Spielregeln vom Server geprüft und durchgesetzt werden, damit ich nicht durch einen Mitspieler benachteiligt werde, der die Client-Logik manipuliert, weil clientseitige Validierung allein keinen zuverlässigen Schutz gegen Manipulation bietet.
 	\begin{enumerate}
-	\item Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage mit einer ungültigen Schiffsplatzierung direkt an den Platzierungs-Endpunkt (z. B. überlappende Schiffe, falsche Koordinaten). Ausgabe: Das Backend antwortet mit HTTP 400 und einer Fehlerbeschreibung; die Platzierung wird nicht gespeichert.
-	\item Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage für einen Schuss auf ein bereits beschossenes Feld oder während des gegnerischen Zuges. Ausgabe: Das Backend antwortet mit HTTP 400 und einer Fehlerbeschreibung; der Spielstand ändert sich nicht.
-	\item Eingabe: Ein Spieler sendet eine HTTP-Anfrage mit Koordinaten außerhalb des gültigen Bereichs (z. B. Zeile K oder Spalte 11). Ausgabe: Das Backend antwortet mit HTTP 400; der Spielstand ändert sich nicht.
+	\item Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage mit einer ungültigen Schiffsplatzierung direkt an den Platzierungs-Endpunkt (z. B. überlappende Schiffe, falsche Koordinaten). Ausgabe: Das Backend antwortet mit einer Fehlermeldung; die Platzierung wird nicht gespeichert.
+	\item Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage für einen Schuss auf ein bereits beschossenes Feld oder während des gegnerischen Zuges. Ausgabe: Das Backend antwortet mit einer Fehlermeldung; der Spielstand ändert sich nicht.
+	\item Eingabe: Ein Spieler sendet eine HTTP-Anfrage mit Koordinaten außerhalb des gültigen Bereichs (z. B. Zeile K oder Spalte 11). Ausgabe: Das Backend antwortet mit einer Fehlermeldung; der Spielstand ändert sich nicht.
 	\item Testdaten: Alle manipulierten Anfragen werden an die Endpunkte /api/place und /api/shoot gesendet. Testfall A – überlappende Platzierung (Koordinaten A1–A3 und A2–A4). Testfall B – Doppelschuss auf B5. Testfall C – Schuss auf Koordinate K11. Für jeden Testfall wird HTTP-Statuscode und Response-Body dokumentiert.
 	\end{enumerate}
 
@@ -372,9 +372,9 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 
 \item \textbf{Einer bestimmten Partie gezielt beitreten}: Als Spieler möchte ich einer bestimmten Spielpartie über einen vom Ersteller mitgeteilten Raumcode beitreten können, damit ich gezielt mit einer mir bekannten Person spielen kann, weil ein zufälliges Matching für Spieler, die gegeneinander spielen möchten, keine geeignete Alternative ist.
 	\begin{enumerate}
-	\item Eingabe: Der Spieler gibt auf der Startseite einen gültigen Raumcode im Eingabefeld ein und klickt Beitreten. Ausgabe: Das System verbindet den Spieler mit der zugehörigen offenen Partie (analog US-02 AK 2.1).
+	\item Eingabe: Der Spieler gibt auf der Startseite einen gültigen Raumcode im Eingabefeld ein und klickt Beitreten. Ausgabe: Das System verbindet den Spieler mit der zugehörigen offenen Partie.
 	\item Eingabe: Der Spieler gibt einen Raumcode ein, der keiner offenen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Partie nicht gefunden oder bereits beendet an.
-	\item Eingabe: Der Spieler gibt einen Raumcode ein, der einer bereits vollen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Diese Partie ist bereits voll an (analog US-02 AK 2.3).
+	\item Eingabe: Der Spieler gibt einen Raumcode ein, der einer bereits vollen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Diese Partie ist bereits voll an.
 	\item Testdaten: Testfall A – gültiger Code einer offenen Partie. Testfall B – zufällig generierter, nicht existierender Code (z. B. ZZZZZZ). Testfall C – Code einer Partie mit zwei bereits verbundenen Spielern. Alle Codes werden für jeden Testlauf manuell erzeugt.
 	\end{enumerate}
 
@@ -404,7 +404,7 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 \item \textbf{Feldgröße und Schiffanzahl anpassen}: Als Spieler möchte ich vor Spielbeginn die Größe des Spielfelds sowie die Anzahl und Art der Schiffe konfigurieren können, damit ich das Spielerlebnis nach meinen Wünschen anpassen kann, weil ein starres Spielfeld die Variabilität und den Langzeitspaß des Spiels einschränkt.
 	\begin{enumerate}
 	\item Eingabe: Der Spieler öffnet die Spieleinstellungen vor dem Erstellen einer Partie und wählt eine Feldgröße von 8x8. Ausgabe: Das Spielfeld wird in beiden Browser-Instanzen mit 8x8 Feldern dargestellt; die Spiellogik passt sich an die neue Feldgröße an.
-	\item Eingabe: Der Spieler erhöht die Anzahl der Schiffe der Größe 2 von 1 auf 3. Ausgabe: Beide Spieler müssen in der Platzierungsphase 3 Schiffe der Größe 2 platzieren; die Platzierungsübersicht (vgl. US-07) zeigt die aktualisierte Schiffsliste.
+	\item Eingabe: Der Spieler erhöht die Anzahl der Schiffe der Größe 2 von 1 auf 3. Ausgabe: Beide Spieler müssen in der Platzierungsphase 3 Schiffe der Größe 2 platzieren; die Platzierungsübersicht zeigt die aktualisierte Schiffsliste.
 	\item Eingabe: Der Spieler wählt eine Feldgröße von 5x5 bei einer Schiffskonfiguration, die mehr Felder benötigt als das Spielfeld bietet. Ausgabe: Das System zeigt eine Warnung Schiffskonfiguration passt nicht auf das gewählte Spielfeld und verhindert das Erstellen der Partie.
 	\item Testdaten: Testfall A – Feldgröße 8x8, Standardschiffskonfiguration. Testfall B – Feldgröße 10x10, erhöhte Schiffanzahl (3 Schiffe der Größe 2). Testfall C – Feldgröße 5x5, Standardschiffskonfiguration (Konfliktfall). Für jeden Testfall wird geprüft ob Spielfeld, Platzierungslogik und Sieg-Bedingung korrekt angepasst werden.
 	\end{enumerate}

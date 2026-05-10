@@ -61,7 +61,7 @@
 
 3.4. Eingabe: Der Spieler möchte ein bereits platziertes Schiff neu positionieren, bevor er die Platzierung bestätigt. Ausgabe: Das Schiff kann erneut aufgenommen und an einer anderen Position abgelegt werden; die alte Position wird freigegeben.
 
-3.5. Testdaten: Spielfeld 10x10 Felder. Schiffsliste gemäß Spielkonfiguration (vgl. US-04). Testfall A – alle Schiffe korrekt platziert. Testfall B – Schiff auf belegtem Feld. Testfall C – Schiff außerhalb der Feldgrenzen. Tester führt alle drei Testfälle manuell in einer Browser-Instanz durch.
+3.5. Testdaten: Spielfeld 10x10 Felder. Schiffsliste gemäß Spielkonfiguration. Testfall A – alle Schiffe korrekt platziert. Testfall B – Schiff auf belegtem Feld. Testfall C – Schiff außerhalb der Feldgrenzen. Tester führt alle drei Testfälle manuell in einer Browser-Instanz durch.
 
 ---
 
@@ -75,9 +75,9 @@
 
 4.2. Eingabe: Der Spieler platziert ein Schiff teilweise außerhalb der Spielfeldgrenzen. Ausgabe: Das Frontend verhindert das Ablegen und zeigt den Text Schiff liegt außerhalb des Spielfelds an.
 
-4.3. Eingabe: Der Spieler bestätigt eine korrekte Gesamtplatzierung. Ausgabe: Das Backend validiert die Platzierung erneut serverseitig und gibt bei Erfolg HTTP 200 zurück; bei Abweichung (manipulierte Anfrage) gibt das Backend HTTP 400 mit einer Fehlerbeschreibung zurück und die Platzierung wird abgelehnt.
+4.3. Eingabe: Der Spieler bestätigt eine korrekte Gesamtplatzierung. Ausgabe: Das Backend validiert die Platzierung erneut serverseitig und gibt bei Erfolg eine Meldung zurück; bei Abweichung (manipulierte Anfrage) gibt das Backend eine Fehlerbeschreibung zurück und die Platzierung wird abgelehnt.
 
-4.4. Testdaten: Testfall A – Überlappung: Schiff A auf Felder A1–A3, Schiff B auf Felder A2–A4. Testfall B – Grenzüberschreitung: Schiff der Länge 4 ab Feld J8 horizontal. Testfall C – manipulierte HTTP-Anfrage mit ungültigen Koordinaten, gesendet via Postman an den Platzierungs-Endpunkt. Alle Koordinaten folgen dem Schema Buchstabe (A–J) + Zahl (1–10).
+4.4. Testdaten: Testfall A – Überlappung: Schiff A auf Felder A1–A3, Schiff B auf Felder A2–A4. Testfall B – Grenzüberschreitung: Schiff der Länge 4 ab Feld J8 horizontal. Testfall C – manipulierte HTTP-Anfrage mit ungültigen Koordinaten an den Platzierungs-Endpunkt. Alle Koordinaten folgen dem Schema Buchstabe (A–J) + Zahl (1–10).
 
 ---
 
@@ -93,7 +93,7 @@
 
 5.3. Eingabe: Alle Schiffe sind platziert. Ausgabe: Die Schaltfläche Platzierung bestätigen wird aktiv; alle Listeneinträge zeigen den Status platziert.
 
-5.4. Testdaten: Schiffsliste gemäß 7.1. Testfall A – schrittweises Platzieren aller 6 Schiffe; nach jedem Schritt wird der Listenstatus geprüft. Testfall B – Versuch, Platzierung bestätigen zu klicken während noch ein Schiff fehlt (Button muss inaktiv sein).
+5.4. Testdaten: Testfall A – schrittweises Platzieren aller 6 Schiffe; nach jedem Schritt wird der Listenstatus geprüft. Testfall B – Versuch, Platzierung bestätigen zu klicken während noch ein Schiff fehlt (Button muss inaktiv sein).
 
 ---
 
@@ -133,7 +133,7 @@
 
 ---
 
-### US‑8: Falsche Vokabelantwort
+### US‑08: Falsche Vokabelantwort
 
 **Als** Spieler **möchte ich** nach einer falschen Antwort klar erkennen, was richtig gewesen wäre **damit ich** aus meinen Fehlern lernen kann **weil** Korrektur das Vokabellernen unterstützt.
 
@@ -149,7 +149,7 @@
 
 ---
 
-### US‑9: Richtige Vokabelantwort
+### US‑09: Richtige Vokabelantwort
 
 **Als** Spieler **möchte ich** nach einer richtigen Antwort einen Schuss auf das gegnerische Spielfeld abgeben können **damit ich** das Schiffe‑versenken‑Spiel aktiv beeinflussen kann **weil** richtige Vokabeln die Voraussetzung für einen Schuss sind.
 
@@ -209,7 +209,7 @@
 
 12.2. Eingabe: Ein Schiff wird versenkt. Ausgabe: Das versenkende Spielfeld markiert alle Felder des Schiffs vollständig als versenkt und zeigt den Schiffstyp grafisch erkennbar an (unterscheidbar von lediglich getroffenen Feldern).
 
-12.3. Testdaten: Vordefinierte Testaufstellung mit allen Schiffstypen (gemäß US-07). Jedes Schiff wird in einem separaten Testfall vollständig versenkt; für jeden Testfall wird geprüft ob Name und Größe weitere Zuordnungen laut Systemspezifikation.
+12.3. Testdaten: Vordefinierte Testaufstellung mit allen Schiffstypen. Jedes Schiff wird in einem separaten Testfall vollständig versenkt; für jeden Testfall wird geprüft ob Name und Größe weitere Zuordnungen laut Systemspezifikation.
 
 ---
 
@@ -241,7 +241,7 @@
 
 14.3. Eingabe: Der Spieler betrachtet sein eigenes Spielfeld. Ausgabe: Nicht getroffene Schiffsfelder sind für den Spieler selbst weiterhin sichtbar (da er seine eigene Aufstellung kennt); Wasser-Felder des Gegners sind als Wasser-Treffer auf dem eigenen Feld markiert.
 
-14.4. Testdaten: Zwei Browser-Instanzen; Spieler 2 schießt gezielt auf bekannte Schiffspositionen von Spieler 1 (Aufstellung aus US-08 Testfall A). Nach jedem Schuss wird auf dem Tab von Spieler 1 geprüft, ob die Markierung korrekt und zeitnah erscheint.
+14.4. Testdaten: Zwei Browser-Instanzen; Spieler 2 schießt gezielt auf bekannte Schiffspositionen von Spieler 1. Nach jedem Schuss wird auf dem Tab von Spieler 1 geprüft, ob die Markierung korrekt und zeitnah erscheint.
 
 ---
 
@@ -289,11 +289,11 @@
 
 17.1. Eingabe: Das Spielende-Overlay wird angezeigt. Ausgabe: Das Overlay enthält zwei Schaltflächen: Neue Partie erstellen und Zurück zur Startseite.
 
-17.2. Eingabe: Der Spieler klickt Neue Partie erstellen. Ausgabe: Das System erstellt eine neue Spielsitzung (analog US-01); der vorherige Spielstand wird vollständig verworfen.
+17.2. Eingabe: Der Spieler klickt Neue Partie erstellen. Ausgabe: Das System erstellt eine neue Spielsitzung; der vorherige Spielstand wird vollständig verworfen.
 
 17.3. Eingabe: Beide Spieler klicken nach Spielende auf Neue Partie erstellen (unabhängig voneinander). Ausgabe: Jeder Spieler erhält eine eigene neue Sitzung; die Sitzungen werden nicht automatisch miteinander verknüpft.
 
-17.4. Testdaten: Testfall A – Spielende herbeiführen (vgl. US-15), dann Neue Partie erstellen klicken; prüfen ob ein neuer Raumcode generiert wird und das Spielfeld geleert ist. Testfall B – Zurück zur Startseite klicken; prüfen ob die Startseite angezeigt wird.
+17.4. Testdaten: Testfall A – Spielende herbeiführen, dann Neue Partie erstellen klicken; prüfen ob ein neuer Raumcode generiert wird und das Spielfeld geleert ist. Testfall B – Zurück zur Startseite klicken; prüfen ob die Startseite angezeigt wird.
 
 ---
 
@@ -311,9 +311,9 @@
 
 18.2. Eingabe: Ein Schiff wird versenkt. Ausgabe: Die grafische Darstellung des versenkten Schiffs bleibt dem Schiffstyp zuordenbar.
 
-18.3. Eingabe: Der Spieler betrachtet die Schiffsübersicht (vgl. US-11 AK 11.3). Ausgabe: Jeder Schiffstyp ist namentlich und grafisch aufgeführt mit Angabe von Name und Länge; die Reihenfolge ist nach Länge absteigend sortiert.
+18.3. Eingabe: Der Spieler betrachtet die Schiffsübersicht. Ausgabe: Jeder Schiffstyp ist namentlich und grafisch aufgeführt mit Angabe von Name und Länge; die Reihenfolge ist nach Länge absteigend sortiert.
 
-18.4. Testdaten: Alle 6 Schiffstypen (gemäß US-07) werden nacheinander auf einem Testspielfeld platziert und visuell gegen die UI-Referenz geprüft. Anschließend werden alle Schiffe versenkt und die Darstellung erneut geprüft.
+18.4. Testdaten: Alle 6 Schiffstypen werden nacheinander auf einem Testspielfeld platziert und visuell gegen die UI-Referenz geprüft. Anschließend werden alle Schiffe versenkt und die Darstellung erneut geprüft.
 
 ---
 
@@ -359,11 +359,11 @@
 
 **Akzeptanzkriterien:**
 
-21.1. Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage mit einer ungültigen Schiffsplatzierung direkt an den Platzierungs-Endpunkt (z. B. überlappende Schiffe, falsche Koordinaten). Ausgabe: Das Backend antwortet mit HTTP 400 und einer Fehlerbeschreibung; die Platzierung wird nicht gespeichert.
+21.1. Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage mit einer ungültigen Schiffsplatzierung direkt an den Platzierungs-Endpunkt (z. B. überlappende Schiffe, falsche Koordinaten). Ausgabe: Das Backend antwortet mit einer Fehlermeldung; die Platzierung wird nicht gespeichert.
 
-21.2. Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage für einen Schuss auf ein bereits beschossenes Feld oder während des gegnerischen Zuges. Ausgabe: Das Backend antwortet mit HTTP 400 und einer Fehlerbeschreibung; der Spielstand ändert sich nicht.
+21.2. Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage für einen Schuss auf ein bereits beschossenes Feld oder während des gegnerischen Zuges. Ausgabe: Das Backend antwortet mit einer Fehlermeldung; der Spielstand ändert sich nicht.
 
-21.3. Eingabe: Ein Spieler sendet eine HTTP-Anfrage mit Koordinaten außerhalb des gültigen Bereichs (z. B. Zeile K oder Spalte 11). Ausgabe: Das Backend antwortet mit HTTP 400; der Spielstand ändert sich nicht.
+21.3. Eingabe: Ein Spieler sendet eine HTTP-Anfrage mit Koordinaten außerhalb des gültigen Bereichs (z. B. Zeile K oder Spalte 11). Ausgabe: Das Backend antwortet mit einer Fehlermeldung; der Spielstand ändert sich nicht.
 
 21.4. Testdaten: Alle manipulierten Anfragen werden an die Endpunkte /api/place und /api/shoot gesendet. Testfall A – überlappende Platzierung (Koordinaten A1–A3 und A2–A4). Testfall B – Doppelschuss auf B5. Testfall C – Schuss auf Koordinate K11. Für jeden Testfall wird HTTP-Statuscode und Response-Body dokumentiert.
 
@@ -395,11 +395,11 @@
 
 **Akzeptanzkriterien:**
 
-23.1. Eingabe: Der Spieler gibt auf der Startseite einen gültigen Raumcode im Eingabefeld ein und klickt Beitreten. Ausgabe: Das System verbindet den Spieler mit der zugehörigen offenen Partie (analog US-02 AK 2.1).
+23.1. Eingabe: Der Spieler gibt auf der Startseite einen gültigen Raumcode im Eingabefeld ein und klickt Beitreten. Ausgabe: Das System verbindet den Spieler mit der zugehörigen offenen Partie.
 
 23.2. Eingabe: Der Spieler gibt einen Raumcode ein, der keiner offenen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Partie nicht gefunden oder bereits beendet an.
 
-23.3. Eingabe: Der Spieler gibt einen Raumcode ein, der einer bereits vollen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Diese Partie ist bereits voll an (analog US-02 AK 2.3).
+23.3. Eingabe: Der Spieler gibt einen Raumcode ein, der einer bereits vollen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Diese Partie ist bereits voll an.
 
 23.4. Testdaten: Testfall A – gültiger Code einer offenen Partie. Testfall B – zufällig generierter, nicht existierender Code (z. B. ZZZZZZ). Testfall C – Code einer Partie mit zwei bereits verbundenen Spielern. Alle Codes werden für jeden Testlauf manuell erzeugt.
 
@@ -413,7 +413,7 @@
 
 24.1. Eingabe: Der Spieler öffnet die Spieleinstellungen vor dem Erstellen einer Partie und wählt eine Feldgröße von 8x8. Ausgabe: Das Spielfeld wird in beiden Browser-Instanzen mit 8x8 Feldern dargestellt; die Spiellogik passt sich an die neue Feldgröße an.
 
-24.2. Eingabe: Der Spieler erhöht die Anzahl der Schiffe der Größe 2 von 1 auf 3. Ausgabe: Beide Spieler müssen in der Platzierungsphase 3 Schiffe der Größe 2 platzieren; die Platzierungsübersicht (vgl. US-07) zeigt die aktualisierte Schiffsliste.
+24.2. Eingabe: Der Spieler erhöht die Anzahl der Schiffe der Größe 2 von 1 auf 3. Ausgabe: Beide Spieler müssen in der Platzierungsphase 3 Schiffe der Größe 2 platzieren; die Platzierungsübersicht zeigt die aktualisierte Schiffsliste.
 
 24.3. Eingabe: Der Spieler wählt eine Feldgröße von 5x5 bei einer Schiffskonfiguration, die mehr Felder benötigt als das Spielfeld bietet. Ausgabe: Das System zeigt eine Warnung Schiffskonfiguration passt nicht auf das gewählte Spielfeld und verhindert das Erstellen der Partie.
 
