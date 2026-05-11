@@ -221,8 +221,8 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 
 \item \textbf{Eigene Schiffe grafisch auf dem Spielfeld sehen}: Als Spieler möchte ich meine platzierten Schiffe als grafische Darstellung auf meinem Spielfeld sehen, damit ich den aktuellen Stand meiner Aufstellung auf einen Blick erfassen kann, weil eine rein textuelle Darstellung die räumliche Orientierung auf dem Spielfeld wesentlich erschwert.
 	\begin{enumerate}
-	\item Eingabe: Der Spieler platziert ein Schiff auf dem Spielfeld. Ausgabe: Das Schiff wird als zusammenhängendes grafisches Element (z. B. farbige Zellen oder Icon) auf den belegten Feldern dargestellt; die Darstellung unterscheidet sich visuell je nach Schiffstyp.
-	\item Eingabe: Der Gegner trifft eines der Schiffe des Spielers. Ausgabe: Das getroffene Feld des Schiffs wird mit einem Treffer-Symbol (z. B. rotem X) markiert; nicht getroffene Felder desselben Schiffs bleiben unverändert.
+	\item Eingabe: Der Spieler platziert ein Schiff auf dem Spielfeld. Ausgabe: Das Schiff wird als zusammenhängendes grafisches Element auf den belegten Feldern dargestellt; die Darstellung unterscheidet sich visuell je nach Schiffstyp.
+	\item Eingabe: Der Gegner trifft eines der Schiffe des Spielers. Ausgabe: Das getroffene Feld des Schiffs wird mit einem Treffer-Symbol markiert; nicht getroffene Felder desselben Schiffs bleiben unverändert.
 	\item Eingabe: Ein Schiff des Spielers wird vollständig versenkt. Ausgabe: Alle Felder des versenkten Schiffs werden mit einem Versenkt-Symbol markiert; der Schiffstyp bleibt erkennbar.
 	\item Testdaten: Testfall A – Platzierung eines Schiffs der Größe 5 auf A1–A5; visuelle Prüfung der Darstellung. Testfall B – Simulierter Treffer auf A3; Prüfung der Treffer-Markierung. Testfall C – Alle Felder A1–A5 werden als getroffen markiert; Prüfung der Versenkt-Darstellung. Soll-Darstellung wird vorab im UI-Design festgelegt und dient als visuelle Referenz.
 	\end{enumerate}
@@ -231,14 +231,14 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\begin{enumerate}
 	\item Eingabe: Es ist der Zug des Spielers. Ausgabe: Das System zeigt eine Vokabel mit genau drei Antwortmöglichkeiten (eine korrekt, zwei falsch) an; das gegnerische Spielfeld ist nicht klickbar; ein Hinweistext zeigt \emph{Du bist am Zug}.
 	\item Eingabe: Der Spieler klickt auf eine Antwort. Ausgabe: Das System registriert die Auswahl und wertet sie aus; die Antwortmöglichkeiten werden gesperrt.
-	\item Eingabe: Der Spieler versucht, während der Vokabelphase auf das Spielfeld zu klicken. Ausgabe: Der Klick wird ignoriert; optional visuelles Feedback (z. B. gesperrter Cursor).
+	\item Eingabe: Der Spieler versucht, während der Vokabelphase auf das Spielfeld zu klicken. Ausgabe: Der Klick wird ignoriert; optional visuelles Feedback.
 	\item Testdaten: Zwei Browserinstanzen. Testfall A – Spieler beantwortet 10 Vokabeln; nach jeder Antwort wird geprüft, ob das Spielfeld gesperrt bleibt. Testfall B – Klick auf Spielfeld während der Vokabelphase.
 	\end{enumerate}
 
 \item \textbf{Falsche Vokabelantwort}: Als Spieler möchte ich nach einer falschen Antwort klar erkennen, was richtig gewesen wäre damit ich aus meinen Fehlern lernen kann weil Korrektur das Vokabellernen unterstützt.
 	\begin{enumerate}
 	\item Eingabe: Der Spieler hat eine falsche Antwort gewählt. Ausgabe: Die falsche Antwort wird rot markiert; die richtige Antwort wird grün markiert; ein Hinweistext zeigt \emph{Falsch – Gegner ist am Zug}.
-	\item Eingabe: Die Anzeige bleibt für eine definierte Zeit sichtbar (z. B. 2–3 Sekunden). Ausgabe: Der Zug endet automatisch; das gegnerische Spielfeld wird für den Gegner freigegeben.
+	\item Eingabe: Die Anzeige bleibt für eine definierte Zeit sichtbar. Ausgabe: Der Zug endet automatisch; das gegnerische Spielfeld wird für den Gegner freigegeben.
 	\item Eingabe: Der Spieler versucht während des gegnerischen Zuges auf ein Feld zu klicken. Ausgabe: Der Klick wird ignoriert; optional visuelles Feedback.
 	\item Testdaten: Testfall A – Spieler wählt falsche Antwort; Markierungen werden korrekt angezeigt. Testfall B – Spieler klickt während Gegnerzug auf Spielfeld.
 	\end{enumerate}
@@ -261,8 +261,8 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 
 \item \textbf{Schussergebnis angezeigt bekommen}: Als Spieler möchte ich nach jedem abgegebenen Schuss unmittelbar das Ergebnis (Wasser, Treffer oder Versenkt) angezeigt bekommen, damit ich meinen Spielfortschritt nachvollziehen und meine nächste Aktion strategisch planen kann, weil das unmittelbare Feedback ein wesentliches Element des Spielerlebnisses ist.
 	\begin{enumerate}
-	\item Eingabe: Der Spieler schießt auf ein Feld ohne Schiff. Ausgabe: Das Feld wird mit dem Symbol für Wasser (z. B. blaues W oder Kreis) markiert; eine Statusmeldung zeigt \emph{Wasser!} an.
-	\item Eingabe: Der Spieler schießt auf ein Feld mit einem Schiff ohne es zu versenken. Ausgabe: Das Feld wird mit dem Symbol für Treffer (z. B. rotes X) markiert; eine Statusmeldung zeigt \emph{Treffer!} an.
+	\item Eingabe: Der Spieler schießt auf ein Feld ohne Schiff. Ausgabe: Das Feld wird mit dem Symbol für Wasser markiert; eine Statusmeldung zeigt \emph{Wasser!} an.
+	\item Eingabe: Der Spieler schießt auf ein Feld mit einem Schiff ohne es zu versenken. Ausgabe: Das Feld wird mit dem Symbol für Treffer markiert; eine Statusmeldung zeigt \emph{Treffer!} an.
 	\item Eingabe: Der Spieler schießt auf das letzte verbleibende Feld eines gegnerischen Schiffs. Ausgabe: Alle Felder des Schiffs werden als versenkt markiert; eine Statusmeldung zeigt \emph{Versenkt – [Schiffsname]!} an.
 	\item Eingabe: Das System liefert ein Schussergebnis zurück. Ausgabe: Die Darstellung des Ergebnisses auf dem Spielfeld erscheint innerhalb von 500 ms nach dem Klick des Spielers.
 	\item Testdaten: Vordefinierte Schiffsaufstellung des Gegners (fest codiert für Testzwecke): Destroyer auf B1–B5, weiteres Schiff auf D3–D6. Testfall A – Schuss auf A1 (Wasser). Testfall B – Schuss auf B2 (Treffer). Testfall C – Schüsse auf B1, B3, B4, B5 (bereits eingetragen als getroffen), dann B2 (Versenkt).
@@ -326,9 +326,9 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 
 \item \textbf{Spielregeln serverseitig durchsetzen lassen}: Als Spieler möchte ich sicher sein, dass alle Spielregeln vom Server geprüft und durchgesetzt werden, damit ich nicht durch einen Mitspieler benachteiligt werde, der die Client-Logik manipuliert, weil clientseitige Validierung allein keinen zuverlässigen Schutz gegen Manipulation bietet.
 	\begin{enumerate}
-	\item Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage mit einer ungültigen Schiffsplatzierung direkt an den Platzierungs-Endpunkt (z. B. überlappende Schiffe, falsche Koordinaten). Ausgabe: Das Backend antwortet mit einer Fehlermeldung; die Platzierung wird nicht gespeichert.
+	\item Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage mit einer ungültigen Schiffsplatzierung direkt an den Platzierungs-Endpunkt. Ausgabe: Das Backend antwortet mit einer Fehlermeldung; die Platzierung wird nicht gespeichert.
 	\item Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage für einen Schuss auf ein bereits beschossenes Feld oder während des gegnerischen Zuges. Ausgabe: Das Backend antwortet mit einer Fehlermeldung; der Spielstand ändert sich nicht.
-	\item Eingabe: Ein Spieler sendet eine HTTP-Anfrage mit Koordinaten außerhalb des gültigen Bereichs (z. B. Zeile K oder Spalte 11). Ausgabe: Das Backend antwortet mit einer Fehlermeldung; der Spielstand ändert sich nicht.
+	\item Eingabe: Ein Spieler sendet eine HTTP-Anfrage mit Koordinaten außerhalb des gültigen Bereichs. Ausgabe: Das Backend antwortet mit einer Fehlermeldung; der Spielstand ändert sich nicht.
 	\item Testdaten: Alle manipulierten Anfragen werden an die Endpunkte /api/place und /api/shoot gesendet. Testfall A – überlappende Platzierung (Koordinaten A1–A3 und A2–A4). Testfall B – Doppelschuss auf B5. Testfall C – Schuss auf Koordinate K11. Für jeden Testfall wird HTTP-Statuscode und Response-Body dokumentiert.
 	\end{enumerate}
 
@@ -376,7 +376,7 @@ Für das Webbasierte Frontend wird Svelte verwendet. Diese kommuniziert mit dem 
 	\item Eingabe: Der Spieler gibt auf der Startseite einen gültigen Raumcode im Eingabefeld ein und klickt Beitreten. Ausgabe: Das System verbindet den Spieler mit der zugehörigen offenen Partie.
 	\item Eingabe: Der Spieler gibt einen Raumcode ein, der keiner offenen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Partie nicht gefunden oder bereits beendet an.
 	\item Eingabe: Der Spieler gibt einen Raumcode ein, der einer bereits vollen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Diese Partie ist bereits voll an.
-	\item Testdaten: Testfall A – gültiger Code einer offenen Partie. Testfall B – zufällig generierter, nicht existierender Code (z. B. ZZZZZZ). Testfall C – Code einer Partie mit zwei bereits verbundenen Spielern. Alle Codes werden für jeden Testlauf manuell erzeugt.
+	\item Testdaten: Testfall A – gültiger Code einer offenen Partie. Testfall B – zufällig generierter, nicht existierender Code. Testfall C – Code einer Partie mit zwei bereits verbundenen Spielern. Alle Codes werden für jeden Testlauf manuell erzeugt.
 	\end{enumerate}
 
 \end{enumerate}
@@ -438,7 +438,7 @@ Für das Webbasierte Frontend wird Svelte verwendet. Diese kommuniziert mit dem 
 
 \item \textbf{Platzierungsvorschläge erhalten}: Als Spieler möchte ich aus drei automatisch generierten Vorschlägen für die Schiffsplatzierung auswählen können, damit ich schnell in das Spiel einsteigen kann ohne die Platzierung manuell vorzunehmen, weil nicht alle Spieler die strategische Positionierung als primären Spielspaß empfinden.
 	\begin{enumerate}
-	\item Eingabe: Der Spieler klickt in der Platzierungsphase auf die Schaltfläche Vorschläge anzeigen. Ausgabe: Das System zeigt genau drei unterschiedliche, regelkonforme Schiffsplatzierungen als Vorschau an (z. B. als drei nummerierte Miniatur-Spielfelder).
+	\item Eingabe: Der Spieler klickt in der Platzierungsphase auf die Schaltfläche Vorschläge anzeigen. Ausgabe: Das System zeigt genau drei unterschiedliche, regelkonforme Schiffsplatzierungen als Vorschau an.
 	\item Eingabe: Der Spieler wählt einen der drei Vorschläge per Klick aus. Ausgabe: Die Schiffe des gewählten Vorschlags werden auf dem Spielfeld übernommen und grafisch dargestellt; der Spieler kann die Platzierung anschließend noch manuell anpassen oder direkt bestätigen.
 	\item Eingabe: Das System generiert die drei Vorschläge. Ausgabe: Alle drei Vorschläge sind untereinander verschieden (keine identischen Aufstellungen); jeder Vorschlag erfüllt alle Platzierungsregeln (keine Überlappungen, alle Schiffe innerhalb der Grenzen, korrekte Anzahl).
 	\item Testdaten: Automatisch durch das System generiert. Prüfung durch 10 aufeinanderfolgende Klicks auf Vorschläge anzeigen; in keinem der 10 Durchläufe dürfen zwei der drei angezeigten Vorschläge identisch sein. Regelkonformität jedes Vorschlags wird per Backend-Validator-Unit-Test geprüft.
