@@ -334,85 +334,6 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 
 \end{enumerate}
 
-\subsection{SHOULD}
-
-\begin{enumerate}[{US}19]
-
-\item \textbf{Einer bestimmten Partie gezielt beitreten}: Als Spieler möchte ich einer bestimmten Spielpartie über einen vom Ersteller mitgeteilten Raumcode beitreten können, damit ich gezielt mit einer mir bekannten Person spielen kann, weil ein zufälliges Matching für Spieler, die gegeneinander spielen möchten, keine geeignete Alternative ist.
-	\begin{enumerate}
-	\item Eingabe: Der Spieler gibt auf der Startseite einen gültigen Raumcode im Eingabefeld ein und klickt Beitreten. Ausgabe: Das System verbindet den Spieler mit der zugehörigen offenen Partie.
-	\item Eingabe: Der Spieler gibt einen Raumcode ein, der keiner offenen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Partie nicht gefunden oder bereits beendet an.
-	\item Eingabe: Der Spieler gibt einen Raumcode ein, der einer bereits vollen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Diese Partie ist bereits voll an.
-	\item Testdaten: Testfall A – gültiger Code einer offenen Partie. Testfall B – zufällig generierter, nicht existierender Code (z. B. ZZZZZZ). Testfall C – Code einer Partie mit zwei bereits verbundenen Spielern. Alle Codes werden für jeden Testlauf manuell erzeugt.
-	\end{enumerate}
-
-\end{enumerate}
-
-\begin{enumerate}[{US}20]
-
-\item \textbf{Soundeffekte und Musik erleben}: Als Spieler möchte ich während des Spiels akustisches Feedback in Form von Soundeffekten und Hintergrundmusik erhalten, damit ich ein lebendigeres Spielerlebnis genießen kann, weil visuelle Rückmeldung allein das Spielerlebnis weniger immersiv gestaltet.
-	\begin{enumerate}
-	\item Eingabe: Der Spieler gibt einen Schuss ab, der Wasser trifft. Ausgabe: Ein Wasser-Soundeffekt wird für den Spieler und den Gegenspieler abgespielt; der Effekt ist innerhalb von 500 ms nach dem Klick hörbar.
-	\item Eingabe: Der Spieler gibt einen Schuss ab, der ein Schiff trifft. Ausgabe: Ein Treffer-Soundeffekt wird für den Spieler und den Gegenspieler abgespielt.
-	\item Eingabe: Der Spieler möchte die Soundeffekte deaktivieren. Ausgabe: Ein Schalter in der Benutzeroberfläche ermöglicht das Stummschalten aller Sounds; der Schalterstand wird für die Dauer der Sitzung beibehalten.
-	\item Testdaten: Testfall A – Schuss auf ein Wasserfeld; manuelle Prüfung ob der Wasser-Effekt abgespielt wird. Testfall B – Schuss auf ein Schiff; Prüfung des Treffer-Effekts. Testfall C – Sounds deaktivieren, dann Schuss abgeben; Prüfung ob kein Ton abgespielt wird. Alle Tests auf einem Gerät mit funktionierender Audioausgabe durchführen.
-	\end{enumerate}
-
-\end{enumerate}
-
-\subsection{COULD}
-
-\begin{enumerate}[{US}21]
-
-\item \textbf{Sprachauswahl}: Als Spieler möchte ich die Sprache der Benutzeroberfläche zwischen verschieden Sprachen umschalten können, damit ich das Spiel vollständig in meiner bevorzugten Sprache verstehen und bedienen kann, weil eine unverständliche Oberfläche die Spielbarkeit für nicht deutschsprachige Spieler verhindert.
-	\begin{enumerate}
-	\item Eingabe: Der Spieler klickt auf der Startseite die Schaltfläche EN (Englisch). Ausgabe: Sämtliche sichtbaren UI-Texte (Schaltflächen, Statusmeldungen, Fehlertexte, Überschriften) wechseln vollständig ins Englische; kein deutschsprachiges Element bleibt sichtbar.
-	\item Eingabe: Der Spieler wechselt während einer laufenden Partie von Deutsch auf Englisch. Ausgabe: Die Sprachumschaltung wirkt sofort ohne Seitenneuladung; Spielstand und Spielfeldstatus bleiben unverändert erhalten.
-	\item Eingabe: Der Spieler öffnet die Anwendung ohne vorherige Spracheinstellung. Ausgabe: Die Standardsprache ist Deutsch; alle Texte erscheinen auf Deutsch.
-	\item Testdaten: Vollständige Liste aller UI-Texte (Schaltflächen, Meldungen, Labels) in einer Referenztabelle mit deutscher und englischer Entsprechung; die Tabelle wird vom Team gepflegt und dient als Soll-Wert beim Test. Testumfang: alle Texte der Referenztabelle werden in beiden Sprachen manuell gegengeprüft.
-	\item Click-Pfad: Startseite aufrufen → Sprache auf EN stellen → jeden UI-Text gegen die Referenztabelle prüfen → Sprache auf DE zurückstellen → erneut prüfen.
-	\end{enumerate}
-
-\end{enumerate}
-
-\begin{enumerate}[{US}22]
-
-\item \textbf{Feldgröße und Schiffanzahl anpassen}: Als Spieler möchte ich vor Spielbeginn die Größe des Spielfelds sowie die Anzahl und Art der Schiffe konfigurieren können, damit ich das Spielerlebnis nach meinen Wünschen anpassen kann, weil ein starres Spielfeld die Variabilität und den Langzeitspaß des Spiels einschränkt.
-	\begin{enumerate}
-	\item Eingabe: Der Spieler öffnet die Spieleinstellungen vor dem Erstellen einer Partie und wählt eine Feldgröße von 8x8. Ausgabe: Das Spielfeld wird in beiden Browser-Instanzen mit 8x8 Feldern dargestellt; die Spiellogik passt sich an die neue Feldgröße an.
-	\item Eingabe: Der Spieler erhöht die Anzahl der Schiffe der Größe 2 von 1 auf 3. Ausgabe: Beide Spieler müssen in der Platzierungsphase 3 Schiffe der Größe 2 platzieren; die Platzierungsübersicht zeigt die aktualisierte Schiffsliste.
-	\item Eingabe: Der Spieler wählt eine Feldgröße von 5x5 bei einer Schiffskonfiguration, die mehr Felder benötigt als das Spielfeld bietet. Ausgabe: Das System zeigt eine Warnung Schiffskonfiguration passt nicht auf das gewählte Spielfeld und verhindert das Erstellen der Partie.
-	\item Testdaten: Testfall A – Feldgröße 8x8, Standardschiffskonfiguration. Testfall B – Feldgröße 10x10, erhöhte Schiffanzahl (3 Schiffe der Größe 2). Testfall C – Feldgröße 5x5, Standardschiffskonfiguration (Konfliktfall). Für jeden Testfall wird geprüft ob Spielfeld, Platzierungslogik und Sieg-Bedingung korrekt angepasst werden.
-	\end{enumerate}
-
-\end{enumerate}
-
-\subsection{WONT}
-
-\begin{enumerate}[{US}23]
-
-\item \textbf{Gegen einen computergesteuerten Gegner spielen}: Als Spieler möchte ich optional gegen einen computergesteuerten Gegner spielen können, damit ich auch ohne einen zweiten menschlichen Mitspieler eine vollständige Partie spielen kann, weil das ausschließliche Angebot des Multiplayer-Modus Spieler ohne verfügbaren Mitspieler vom Spielen ausschließt.
-	\begin{enumerate}
-	\item Eingabe: Der Spieler wählt auf der Startseite die Option gegen Bot spielen. Ausgabe: Das System startet eine Partie gegen einen computergesteuerten Gegner; die Platzierungsphase beginnt ohne Wartezeit auf einen zweiten menschlichen Spieler.
-	\item Eingabe: Der Bot ist am Zug. Ausgabe: Der Bot gibt innerhalb von 2 Sekunden einen Schuss ab; der Schuss trifft ein noch nicht beschossenes Feld; der Zug wird anschließend an den Spieler zurückgegeben.
-	\item Eingabe: Der Bot spielt eine vollständige Partie. Ausgabe: Der Bot schießt niemals auf ein bereits beschossenes Feld; die Partie wird korrekt beendet wenn alle Schiffe einer Seite versenkt sind.
-	\item Testdaten: 10 vollständige Partien Spieler gegen Bot mit zufälligen Schiffsaufstellungen des Spielers; in keiner Partie darf der Bot ein Feld doppelt beschießen. Prüfung durch Protokollierung aller Bot-Schüsse je Partie und anschließende Auswertung auf Duplikate.
-	\end{enumerate}
-
-\end{enumerate}
-
-\begin{enumerate}[{US}24]
-
-\item \textbf{Platzierungsvorschläge erhalten}: Als Spieler möchte ich aus drei automatisch generierten Vorschlägen für die Schiffsplatzierung auswählen können, damit ich schnell in das Spiel einsteigen kann ohne die Platzierung manuell vorzunehmen, weil nicht alle Spieler die strategische Positionierung als primären Spielspaß empfinden.
-	\begin{enumerate}
-	\item Eingabe: Der Spieler klickt in der Platzierungsphase auf die Schaltfläche Vorschläge anzeigen. Ausgabe: Das System zeigt genau drei unterschiedliche, regelkonforme Schiffsplatzierungen als Vorschau an (z. B. als drei nummerierte Miniatur-Spielfelder).
-	\item Eingabe: Der Spieler wählt einen der drei Vorschläge per Klick aus. Ausgabe: Die Schiffe des gewählten Vorschlags werden auf dem Spielfeld übernommen und grafisch dargestellt; der Spieler kann die Platzierung anschließend noch manuell anpassen oder direkt bestätigen.
-	\item Eingabe: Das System generiert die drei Vorschläge. Ausgabe: Alle drei Vorschläge sind untereinander verschieden (keine identischen Aufstellungen); jeder Vorschlag erfüllt alle Platzierungsregeln (keine Überlappungen, alle Schiffe innerhalb der Grenzen, korrekte Anzahl).
-	\item Testdaten: Automatisch durch das System generiert. Prüfung durch 10 aufeinanderfolgende Klicks auf Vorschläge anzeigen; in keinem der 10 Durchläufe dürfen zwei der drei angezeigten Vorschläge identisch sein. Regelkonformität jedes Vorschlags wird per Backend-Validator-Unit-Test geprüft.
-	\end{enumerate}
-
-\end{enumerate}
-
 \section{Technisches Grobkonzept}
 
 Für das Webbasierte Frontend wird Svelte verwendet. Diese kommuniziert mit dem ASP.NET Backend über eine REST-API. Das Backend kommuniziert mittels SQL mit der Datenbank. Die Spiellogik läuft primär im Backend, jedoch werden einige Check auch im Frontend vorgenommen um das Spielerlebnis reaktionsschnell zu halten.
@@ -440,5 +361,89 @@ Für das Webbasierte Frontend wird Svelte verwendet. Diese kommuniziert mit dem 
 % ======== References =========
 \sloppy
 \printbibliography[notcategory=selfref]
+
+\newpage
+\appendix
+
+\subsection{Weitere User Stories}
+
+\subsubsection{SHOULD}
+
+\begin{enumerate}[{US}19]
+
+\item \textbf{Einer bestimmten Partie gezielt beitreten}: Als Spieler möchte ich einer bestimmten Spielpartie über einen vom Ersteller mitgeteilten Raumcode beitreten können, damit ich gezielt mit einer mir bekannten Person spielen kann, weil ein zufälliges Matching für Spieler, die gegeneinander spielen möchten, keine geeignete Alternative ist.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler gibt auf der Startseite einen gültigen Raumcode im Eingabefeld ein und klickt Beitreten. Ausgabe: Das System verbindet den Spieler mit der zugehörigen offenen Partie.
+	\item Eingabe: Der Spieler gibt einen Raumcode ein, der keiner offenen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Partie nicht gefunden oder bereits beendet an.
+	\item Eingabe: Der Spieler gibt einen Raumcode ein, der einer bereits vollen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Diese Partie ist bereits voll an.
+	\item Testdaten: Testfall A – gültiger Code einer offenen Partie. Testfall B – zufällig generierter, nicht existierender Code (z. B. ZZZZZZ). Testfall C – Code einer Partie mit zwei bereits verbundenen Spielern. Alle Codes werden für jeden Testlauf manuell erzeugt.
+	\end{enumerate}
+
+\end{enumerate}
+
+\begin{enumerate}[{US}20]
+
+\item \textbf{Soundeffekte und Musik erleben}: Als Spieler möchte ich während des Spiels akustisches Feedback in Form von Soundeffekten und Hintergrundmusik erhalten, damit ich ein lebendigeres Spielerlebnis genießen kann, weil visuelle Rückmeldung allein das Spielerlebnis weniger immersiv gestaltet.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler gibt einen Schuss ab, der Wasser trifft. Ausgabe: Ein Wasser-Soundeffekt wird für den Spieler und den Gegenspieler abgespielt; der Effekt ist innerhalb von 500 ms nach dem Klick hörbar.
+	\item Eingabe: Der Spieler gibt einen Schuss ab, der ein Schiff trifft. Ausgabe: Ein Treffer-Soundeffekt wird für den Spieler und den Gegenspieler abgespielt.
+	\item Eingabe: Der Spieler möchte die Soundeffekte deaktivieren. Ausgabe: Ein Schalter in der Benutzeroberfläche ermöglicht das Stummschalten aller Sounds; der Schalterstand wird für die Dauer der Sitzung beibehalten.
+	\item Testdaten: Testfall A – Schuss auf ein Wasserfeld; manuelle Prüfung ob der Wasser-Effekt abgespielt wird. Testfall B – Schuss auf ein Schiff; Prüfung des Treffer-Effekts. Testfall C – Sounds deaktivieren, dann Schuss abgeben; Prüfung ob kein Ton abgespielt wird. Alle Tests auf einem Gerät mit funktionierender Audioausgabe durchführen.
+	\end{enumerate}
+
+\end{enumerate}
+
+\subsubsection{COULD}
+
+\begin{enumerate}[{US}21]
+
+\item \textbf{Sprachauswahl}: Als Spieler möchte ich die Sprache der Benutzeroberfläche zwischen verschieden Sprachen umschalten können, damit ich das Spiel vollständig in meiner bevorzugten Sprache verstehen und bedienen kann, weil eine unverständliche Oberfläche die Spielbarkeit für nicht deutschsprachige Spieler verhindert.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler klickt auf der Startseite die Schaltfläche EN (Englisch). Ausgabe: Sämtliche sichtbaren UI-Texte (Schaltflächen, Statusmeldungen, Fehlertexte, Überschriften) wechseln vollständig ins Englische; kein deutschsprachiges Element bleibt sichtbar.
+	\item Eingabe: Der Spieler wechselt während einer laufenden Partie von Deutsch auf Englisch. Ausgabe: Die Sprachumschaltung wirkt sofort ohne Seitenneuladung; Spielstand und Spielfeldstatus bleiben unverändert erhalten.
+	\item Eingabe: Der Spieler öffnet die Anwendung ohne vorherige Spracheinstellung. Ausgabe: Die Standardsprache ist Deutsch; alle Texte erscheinen auf Deutsch.
+	\item Testdaten: Vollständige Liste aller UI-Texte (Schaltflächen, Meldungen, Labels) in einer Referenztabelle mit deutscher und englischer Entsprechung; die Tabelle wird vom Team gepflegt und dient als Soll-Wert beim Test. Testumfang: alle Texte der Referenztabelle werden in beiden Sprachen manuell gegengeprüft.
+	\item Click-Pfad: Startseite aufrufen → Sprache auf EN stellen → jeden UI-Text gegen die Referenztabelle prüfen → Sprache auf DE zurückstellen → erneut prüfen.
+	\end{enumerate}
+
+\end{enumerate}
+
+\begin{enumerate}[{US}22]
+
+\item \textbf{Feldgröße und Schiffanzahl anpassen}: Als Spieler möchte ich vor Spielbeginn die Größe des Spielfelds sowie die Anzahl und Art der Schiffe konfigurieren können, damit ich das Spielerlebnis nach meinen Wünschen anpassen kann, weil ein starres Spielfeld die Variabilität und den Langzeitspaß des Spiels einschränkt.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler öffnet die Spieleinstellungen vor dem Erstellen einer Partie und wählt eine Feldgröße von 8x8. Ausgabe: Das Spielfeld wird in beiden Browser-Instanzen mit 8x8 Feldern dargestellt; die Spiellogik passt sich an die neue Feldgröße an.
+	\item Eingabe: Der Spieler erhöht die Anzahl der Schiffe der Größe 2 von 1 auf 3. Ausgabe: Beide Spieler müssen in der Platzierungsphase 3 Schiffe der Größe 2 platzieren; die Platzierungsübersicht zeigt die aktualisierte Schiffsliste.
+	\item Eingabe: Der Spieler wählt eine Feldgröße von 5x5 bei einer Schiffskonfiguration, die mehr Felder benötigt als das Spielfeld bietet. Ausgabe: Das System zeigt eine Warnung Schiffskonfiguration passt nicht auf das gewählte Spielfeld und verhindert das Erstellen der Partie.
+	\item Testdaten: Testfall A – Feldgröße 8x8, Standardschiffskonfiguration. Testfall B – Feldgröße 10x10, erhöhte Schiffanzahl (3 Schiffe der Größe 2). Testfall C – Feldgröße 5x5, Standardschiffskonfiguration (Konfliktfall). Für jeden Testfall wird geprüft ob Spielfeld, Platzierungslogik und Sieg-Bedingung korrekt angepasst werden.
+	\end{enumerate}
+
+\end{enumerate}
+
+\subsubsection{WONT}
+
+\begin{enumerate}[{US}23]
+
+\item \textbf{Gegen einen computergesteuerten Gegner spielen}: Als Spieler möchte ich optional gegen einen computergesteuerten Gegner spielen können, damit ich auch ohne einen zweiten menschlichen Mitspieler eine vollständige Partie spielen kann, weil das ausschließliche Angebot des Multiplayer-Modus Spieler ohne verfügbaren Mitspieler vom Spielen ausschließt.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler wählt auf der Startseite die Option gegen Bot spielen. Ausgabe: Das System startet eine Partie gegen einen computergesteuerten Gegner; die Platzierungsphase beginnt ohne Wartezeit auf einen zweiten menschlichen Spieler.
+	\item Eingabe: Der Bot ist am Zug. Ausgabe: Der Bot gibt innerhalb von 2 Sekunden einen Schuss ab; der Schuss trifft ein noch nicht beschossenes Feld; der Zug wird anschließend an den Spieler zurückgegeben.
+	\item Eingabe: Der Bot spielt eine vollständige Partie. Ausgabe: Der Bot schießt niemals auf ein bereits beschossenes Feld; die Partie wird korrekt beendet wenn alle Schiffe einer Seite versenkt sind.
+	\item Testdaten: 10 vollständige Partien Spieler gegen Bot mit zufälligen Schiffsaufstellungen des Spielers; in keiner Partie darf der Bot ein Feld doppelt beschießen. Prüfung durch Protokollierung aller Bot-Schüsse je Partie und anschließende Auswertung auf Duplikate.
+	\end{enumerate}
+
+\end{enumerate}
+
+\begin{enumerate}[{US}24]
+
+\item \textbf{Platzierungsvorschläge erhalten}: Als Spieler möchte ich aus drei automatisch generierten Vorschlägen für die Schiffsplatzierung auswählen können, damit ich schnell in das Spiel einsteigen kann ohne die Platzierung manuell vorzunehmen, weil nicht alle Spieler die strategische Positionierung als primären Spielspaß empfinden.
+	\begin{enumerate}
+	\item Eingabe: Der Spieler klickt in der Platzierungsphase auf die Schaltfläche Vorschläge anzeigen. Ausgabe: Das System zeigt genau drei unterschiedliche, regelkonforme Schiffsplatzierungen als Vorschau an (z. B. als drei nummerierte Miniatur-Spielfelder).
+	\item Eingabe: Der Spieler wählt einen der drei Vorschläge per Klick aus. Ausgabe: Die Schiffe des gewählten Vorschlags werden auf dem Spielfeld übernommen und grafisch dargestellt; der Spieler kann die Platzierung anschließend noch manuell anpassen oder direkt bestätigen.
+	\item Eingabe: Das System generiert die drei Vorschläge. Ausgabe: Alle drei Vorschläge sind untereinander verschieden (keine identischen Aufstellungen); jeder Vorschlag erfüllt alle Platzierungsregeln (keine Überlappungen, alle Schiffe innerhalb der Grenzen, korrekte Anzahl).
+	\item Testdaten: Automatisch durch das System generiert. Prüfung durch 10 aufeinanderfolgende Klicks auf Vorschläge anzeigen; in keinem der 10 Durchläufe dürfen zwei der drei angezeigten Vorschläge identisch sein. Regelkonformität jedes Vorschlags wird per Backend-Validator-Unit-Test geprüft.
+	\end{enumerate}
+
+\end{enumerate}
 
 \end{document}
