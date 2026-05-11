@@ -211,14 +211,6 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\item Testdaten: Spielfeld 10x10 Felder. Schiffsliste gemäß Spielkonfiguration. Testfall A – alle Schiffe korrekt platziert. Testfall B – Schiff auf belegtem Feld. Testfall C – Schiff außerhalb der Feldgrenzen. Tester führt alle drei Testfälle manuell in einer Browser-Instanz durch.
 	\end{enumerate}
 
-\item \textbf{Platzierung auf Regelkonformität prüfen lassen}: Als Spieler möchte ich unmittelbar nach dem Platzieren eines Schiffes eine Rückmeldung erhalten, ob die Platzierung regelkonform ist, damit ich Fehler sofort korrigieren kann ohne auf eine Serverantwort warten zu müssen, weil eine verzögerte Fehlermeldung den Spielaufbau unnötig verlangsamt.
-	\begin{enumerate}
-	\item Eingabe: Der Spieler platziert ein Schiff so, dass es ein bereits belegtes Feld überlappt. Ausgabe: Das Frontend markiert die betroffenen Felder rot und zeigt den Text Schiffe dürfen sich nicht überlappen innerhalb von 200 ms an, ohne eine Server-Anfrage zu senden.
-	\item Eingabe: Der Spieler platziert ein Schiff teilweise außerhalb der Spielfeldgrenzen. Ausgabe: Das Frontend verhindert das Ablegen und zeigt den Text Schiff liegt außerhalb des Spielfelds an.
-	\item Eingabe: Der Spieler bestätigt eine korrekte Gesamtplatzierung. Ausgabe: Das Backend validiert die Platzierung erneut serverseitig und gibt bei Erfolg eine Meldung zurück zurück; bei Abweichung (manipulierte Anfrage) gibt das Backend eine Fehlermeldung zurück und die Platzierung wird abgelehnt.
-	\item Testdaten: Testfall A – Überlappung: Schiff A auf Felder A1–A3, Schiff B auf Felder A2–A4. Testfall B – Grenzüberschreitung: Schiff der Länge 4 ab Feld J8 horizontal. Testfall C – manipulierte HTTP-Anfrage mit ungültigen Koordinaten an den Platzierungs-Endpunkt. Alle Koordinaten folgen dem Schema Buchstabe (A–J) + Zahl (1–10).
-	\end{enumerate}
-
 \item \textbf{Vorgeschriebene Schiffsanzahl einhalten}: Als Spieler möchte ich jederzeit sehen, wie viele und welche Schiffe ich noch platzieren muss, damit ich die Platzierungsphase vollständig abschließen kann, weil das Spiel erst beginnen darf wenn beide Spieler alle vorgeschriebenen Schiffe regelkonform positioniert haben.
 	\begin{enumerate}
 	\item Eingabe: Die Platzierungsphase beginnt. Ausgabe: Das System zeigt eine nummerierte Liste der zu platzierenden Schiffe mit Name, Größe und aktuellem Status (noch zu platzieren / platziert) an. Die Liste enthält: 1 Schiff der Größe 5 (Destroyer), 1 Schiff der Größe 4, 2 Schiffe der Größe 3, 1 Schiff der Größe 2.
@@ -332,22 +324,6 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\item Testdaten: Alle 6 Schiffstypen werden nacheinander auf einem Testspielfeld platziert und visuell gegen die UI-Referenz geprüft. Anschließend werden alle Schiffe versenkt und die Darstellung erneut geprüft.
 	\end{enumerate}
 
-\item \textbf{Versenkte Schiffe auf dem Spielfeld markiert sehen}: Als Spieler möchte ich versenkte Schiffe auf beiden Spielfeldern deutlich als versenkt markiert sehen, damit ich den Spielverlauf und den verbleibenden Flottenstand beider Seiten nachvollziehen kann, weil eine fehlende oder unklare Versenkt-Markierung den Überblick über den Spielstand erschwert.
-	\begin{enumerate}
-	\item Eingabe: Ein Schiff des Mitspielers wird versenkt. Ausgabe: Alle Felder des Schiffs werden mit einem Versenkt-Symbol markiert, das sich visuell von der Treffer-Markierung unterscheidet.
-	\item Eingabe: Der Spieler betrachtet das gegnerische Spielfeld nach mehreren Versenkungen. Ausgabe: Alle versenkten Schiffe sind vollständig markiert; nicht versenkte, nur getroffene Felder zeigen weiterhin die Treffer-Markierung.
-	\item Eingabe: Das eigene Schiff wird versenkt. Ausgabe: Das Spielfeld des Spielers markiert alle Felder des eigenen versenkten Schiffs entsprechend; die Darstellung ist konsistent mit der Darstellung versenkter gegnerischer Schiffe.
-	\item Testdaten: Zwei Browser-Instanzen; Spieler 2 versenkt nacheinander zwei Schiffe von Spieler 1. Nach jeder Versenkung wird auf beiden Tabs geprüft ob die Markierungen korrekt gesetzt sind und die Treffer-Markierung der verbleibenden getroffenen Felder erhalten bleibt.
-	\end{enumerate}
-
-\item \textbf{Intuitive Benutzeroberfläche bedienen}: Als Spieler möchte ich eine klar strukturierte Benutzeroberfläche vorfinden, damit ich alle Funktionen ohne Anleitung sofort finden und nutzen kann, weil eine unübersichtliche  Oberfläche die Zugänglichkeit des Spiels einschränkt.
-	\begin{enumerate}
-	\item Eingabe: Die Anwendung wird erstmalig geöffnet. Ausgabe: Alle sichtbaren Texte (Schaltflächen, Labels, Statusmeldungen, Fehlertexte) sind auf Deutsch; kein englischsprachiger Text ist sichtbar (Ausnahme: Eigennamen, Fachbegriffe ohne deutsches Äquivalent).
-	\item Eingabe: Ein neuer, ungeschulter Spieler mit Sprachkenntnisse B2 soll eine Partie bis zum Spielende durchspielen. Ausgabe: Der Spieler schafft dies ohne externe Hilfe innerhalb von 5 Minuten; gemessen in einem Usability-Test mit 3 Testpersonen.
-	\item Eingabe: Der Spieler befindet sich in einer beliebigen Phase des Spiels. Ausgabe: Es ist immer ersichtlich in welcher Phase sich das Spiel befindet (Platzierung, Mein Zug, Gegner ist am Zug, Spielende); die aktuelle Phase ist durch einen Statustext oder eine Hervorhebung kenntlich gemacht.
-	\item Testdaten: Usability-Test mit 3 Testpersonen mit Sprachkenntnisse B2 ohne Vorkenntnisse der App; Aufgabe: Eine Partie von Beginn bis Spielende durchführen. Gemessen werden: Benötigte Zeit, Anzahl der Fehlerklicks und subjektives Verständnis per 5-Punkte-Skala. Ziel: Alle Testpersonen erreichen das Spielende in unter 5 Minuten.
-	\end{enumerate}
-
 \item \textbf{Spielregeln serverseitig durchsetzen lassen}: Als Spieler möchte ich sicher sein, dass alle Spielregeln vom Server geprüft und durchgesetzt werden, damit ich nicht durch einen Mitspieler benachteiligt werde, der die Client-Logik manipuliert, weil clientseitige Validierung allein keinen zuverlässigen Schutz gegen Manipulation bietet.
 	\begin{enumerate}
 	\item Eingabe: Ein Spieler sendet eine manipulierte HTTP-Anfrage mit einer ungültigen Schiffsplatzierung direkt an den Platzierungs-Endpunkt (z. B. überlappende Schiffe, falsche Koordinaten). Ausgabe: Das Backend antwortet mit einer Fehlermeldung; die Platzierung wird nicht gespeichert.
@@ -356,19 +332,11 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\item Testdaten: Alle manipulierten Anfragen werden an die Endpunkte /api/place und /api/shoot gesendet. Testfall A – überlappende Platzierung (Koordinaten A1–A3 und A2–A4). Testfall B – Doppelschuss auf B5. Testfall C – Schuss auf Koordinate K11. Für jeden Testfall wird HTTP-Statuscode und Response-Body dokumentiert.
 	\end{enumerate}
 
-\item \textbf{Platzierungsfehler sofort im Frontend gemeldet bekommen}: Als Spieler möchte ich bei einer ungültigen Schiffsplatzierung eine sofortige Rückmeldung erhalten, damit ich den Fehler ohne Wartezeit auf eine Serverantwort korrigieren kann, weil eine rein serverseitige Fehlermeldung die Reaktionszeit und damit die Benutzerfreundlichkeit unnötig verschlechtert.
-	\begin{enumerate}
-	\item Eingabe: Der Spieler versucht, ein Schiff auf ein bereits belegtes Feld zu platzieren. Ausgabe: Das Frontend zeigt die Fehlermeldung Überlappung nicht erlaubt innerhalb von 500 ms an ohne eine Netzwerkanfrage zu senden.
-	\item Eingabe: Der Spieler versucht, ein Schiff außerhalb der Spielfeldgrenzen zu platzieren. Ausgabe: Das Frontend verhindert das platzieren und zeigt die Fehlermeldung Außerhalb des Spielfelds innerhalb von 500 ms an; keine Netzwerkanfrage wird gesendet.
-	\item Eingabe: Der Spieler korrigiert eine fehlerhafte Platzierung und platziert das Schiff regelkonform. Ausgabe: Die Fehlermeldung verschwindet sofort; das Schiff wird an der korrekten Position dargestellt.
-	\item Testdaten: Testfall A – Schiff A auf A1–A3 platzieren, dann Schiff B auf A2–A4 ziehen (Überlappung). Testfall B – Schiff der Größe 4 ab Feld J8 horizontal ziehen (Grenzüberschreitung). Browser-Entwicklertools sind während des Tests geöffnet; im Netzwerk-Tab darf bei den Fehlerfällen kein ausgehender Request erscheinen.
-	\end{enumerate}
-
 \end{enumerate}
 
 \subsection{SHOULD}
 
-\begin{enumerate}[{US}23]
+\begin{enumerate}[{US}19]
 
 \item \textbf{Einer bestimmten Partie gezielt beitreten}: Als Spieler möchte ich einer bestimmten Spielpartie über einen vom Ersteller mitgeteilten Raumcode beitreten können, damit ich gezielt mit einer mir bekannten Person spielen kann, weil ein zufälliges Matching für Spieler, die gegeneinander spielen möchten, keine geeignete Alternative ist.
 	\begin{enumerate}
@@ -377,6 +345,10 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\item Eingabe: Der Spieler gibt einen Raumcode ein, der einer bereits vollen Partie zugeordnet ist. Ausgabe: Das System zeigt die Fehlermeldung Diese Partie ist bereits voll an.
 	\item Testdaten: Testfall A – gültiger Code einer offenen Partie. Testfall B – zufällig generierter, nicht existierender Code (z. B. ZZZZZZ). Testfall C – Code einer Partie mit zwei bereits verbundenen Spielern. Alle Codes werden für jeden Testlauf manuell erzeugt.
 	\end{enumerate}
+
+\end{enumerate}
+
+\begin{enumerate}[{US}20]
 
 \item \textbf{Soundeffekte und Musik erleben}: Als Spieler möchte ich während des Spiels akustisches Feedback in Form von Soundeffekten und Hintergrundmusik erhalten, damit ich ein lebendigeres Spielerlebnis genießen kann, weil visuelle Rückmeldung allein das Spielerlebnis weniger immersiv gestaltet.
 	\begin{enumerate}
@@ -390,7 +362,7 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 
 \subsection{COULD}
 
-\begin{enumerate}[{US}26]
+\begin{enumerate}[{US}21]
 
 \item \textbf{Sprachauswahl}: Als Spieler möchte ich die Sprache der Benutzeroberfläche zwischen verschieden Sprachen umschalten können, damit ich das Spiel vollständig in meiner bevorzugten Sprache verstehen und bedienen kann, weil eine unverständliche Oberfläche die Spielbarkeit für nicht deutschsprachige Spieler verhindert.
 	\begin{enumerate}
@@ -400,6 +372,10 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\item Testdaten: Vollständige Liste aller UI-Texte (Schaltflächen, Meldungen, Labels) in einer Referenztabelle mit deutscher und englischer Entsprechung; die Tabelle wird vom Team gepflegt und dient als Soll-Wert beim Test. Testumfang: alle Texte der Referenztabelle werden in beiden Sprachen manuell gegengeprüft.
 	\item Click-Pfad: Startseite aufrufen → Sprache auf EN stellen → jeden UI-Text gegen die Referenztabelle prüfen → Sprache auf DE zurückstellen → erneut prüfen.
 	\end{enumerate}
+
+\end{enumerate}
+
+\begin{enumerate}[{US}22]
 
 \item \textbf{Feldgröße und Schiffanzahl anpassen}: Als Spieler möchte ich vor Spielbeginn die Größe des Spielfelds sowie die Anzahl und Art der Schiffe konfigurieren können, damit ich das Spielerlebnis nach meinen Wünschen anpassen kann, weil ein starres Spielfeld die Variabilität und den Langzeitspaß des Spiels einschränkt.
 	\begin{enumerate}
@@ -413,7 +389,7 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 
 \subsection{WONT}
 
-\begin{enumerate}[{US}27]
+\begin{enumerate}[{US}23]
 
 \item \textbf{Gegen einen computergesteuerten Gegner spielen}: Als Spieler möchte ich optional gegen einen computergesteuerten Gegner spielen können, damit ich auch ohne einen zweiten menschlichen Mitspieler eine vollständige Partie spielen kann, weil das ausschließliche Angebot des Multiplayer-Modus Spieler ohne verfügbaren Mitspieler vom Spielen ausschließt.
 	\begin{enumerate}
@@ -422,6 +398,10 @@ Vokabeln versenken zielt dagegen auf eine breitere Zielgruppe ab, die Sprachenle
 	\item Eingabe: Der Bot spielt eine vollständige Partie. Ausgabe: Der Bot schießt niemals auf ein bereits beschossenes Feld; die Partie wird korrekt beendet wenn alle Schiffe einer Seite versenkt sind.
 	\item Testdaten: 10 vollständige Partien Spieler gegen Bot mit zufälligen Schiffsaufstellungen des Spielers; in keiner Partie darf der Bot ein Feld doppelt beschießen. Prüfung durch Protokollierung aller Bot-Schüsse je Partie und anschließende Auswertung auf Duplikate.
 	\end{enumerate}
+
+\end{enumerate}
+
+\begin{enumerate}[{US}24]
 
 \item \textbf{Platzierungsvorschläge erhalten}: Als Spieler möchte ich aus drei automatisch generierten Vorschlägen für die Schiffsplatzierung auswählen können, damit ich schnell in das Spiel einsteigen kann ohne die Platzierung manuell vorzunehmen, weil nicht alle Spieler die strategische Positionierung als primären Spielspaß empfinden.
 	\begin{enumerate}

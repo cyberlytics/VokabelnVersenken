@@ -65,22 +65,6 @@
 
 ---
 
-### US-04: Platzierung auf Regelkonformität prüfen lassen
-
-**Als** Spieler **möchte ich** unmittelbar nach dem Platzieren eines Schiffes eine Rückmeldung erhalten, ob die Platzierung regelkonform ist, **damit ich** Fehler sofort korrigieren kann ohne auf eine Serverantwort warten zu müssen, **weil** eine verzögerte Fehlermeldung den Spielaufbau unnötig verlangsamt.
-
-**Akzeptanzkriterien:**
-
-4.1. Eingabe: Der Spieler platziert ein Schiff so, dass es ein bereits belegtes Feld überlappt. Ausgabe: Das Frontend markiert die betroffenen Felder rot und zeigt den Text Schiffe dürfen sich nicht überlappen innerhalb von 200 ms an, ohne eine Server-Anfrage zu senden.
-
-4.2. Eingabe: Der Spieler platziert ein Schiff teilweise außerhalb der Spielfeldgrenzen. Ausgabe: Das Frontend verhindert das Ablegen und zeigt den Text Schiff liegt außerhalb des Spielfelds an.
-
-4.3. Eingabe: Der Spieler bestätigt eine korrekte Gesamtplatzierung. Ausgabe: Das Backend validiert die Platzierung erneut serverseitig und gibt bei Erfolg eine Meldung zurück; bei Abweichung (manipulierte Anfrage) gibt das Backend eine Fehlerbeschreibung zurück und die Platzierung wird abgelehnt.
-
-4.4. Testdaten: Testfall A – Überlappung: Schiff A auf Felder A1–A3, Schiff B auf Felder A2–A4. Testfall B – Grenzüberschreitung: Schiff der Länge 4 ab Feld J8 horizontal. Testfall C – manipulierte HTTP-Anfrage mit ungültigen Koordinaten an den Platzierungs-Endpunkt. Alle Koordinaten folgen dem Schema Buchstabe (A–J) + Zahl (1–10).
-
----
-
 ### US-05: Vorgeschriebene Schiffsanzahl einhalten
 
 **Als** Spieler **möchte ich** jederzeit sehen, wie viele und welche Schiffe ich noch platzieren muss, **damit ich** die Platzierungsphase vollständig abschließen kann, **weil** das Spiel erst beginnen darf wenn beide Spieler alle vorgeschriebenen Schiffe regelkonform positioniert haben.
@@ -317,38 +301,6 @@
 
 ---
 
-### US-19: Versenkte Schiffe auf dem Spielfeld markiert sehen
-
-**Als** Spieler **möchte ich** versenkte Schiffe auf beiden Spielfeldern deutlich als versenkt markiert sehen, **damit ich** den Spielverlauf und den verbleibenden Flottenstand beider Seiten nachvollziehen kann, **weil** eine fehlende oder unklare Versenkt-Markierung den Überblick über den Spielstand erschwert.
-
-**Akzeptanzkriterien:**
-
-19.1. Eingabe: Ein Schiff des Mitspielers wird versenkt. Ausgabe: Alle Felder des Schiffs werden mit einem Versenkt-Symbol markiert, das sich visuell von der Treffer-Markierung unterscheidet.
-
-19.2. Eingabe: Der Spieler betrachtet das gegnerische Spielfeld nach mehreren Versenkungen. Ausgabe: Alle versenkten Schiffe sind vollständig markiert; nicht versenkte, nur getroffene Felder zeigen weiterhin die Treffer-Markierung.
-
-19.3. Eingabe: Das eigene Schiff wird versenkt. Ausgabe: Das Spielfeld des Spielers markiert alle Felder des eigenen versenkten Schiffs entsprechend; die Darstellung ist konsistent mit der Darstellung versenkter gegnerischer Schiffe.
-
-19.4. Testdaten: Zwei Browser-Instanzen; Spieler 2 versenkt nacheinander zwei Schiffe von Spieler 1. Nach jeder Versenkung wird auf beiden Tabs geprüft ob die Markierungen korrekt gesetzt sind und die Treffer-Markierung der verbleibenden getroffenen Felder erhalten bleibt.
-
----
-
-### US-20: Intuitive Benutzeroberfläche bedienen
-
-**Als** Spieler **möchte ich** eine klar strukturierte Benutzeroberfläche vorfinden, **damit ich** alle Funktionen ohne Anleitung sofort finden und nutzen kann, **weil** eine unübersichtliche  Oberfläche die Zugänglichkeit des Spiels einschränkt.
-
-**Akzeptanzkriterien:**
-
-20.1. Eingabe: Die Anwendung wird erstmalig geöffnet. Ausgabe: Alle sichtbaren Texte (Schaltflächen, Labels, Statusmeldungen, Fehlertexte) sind auf Deutsch; kein englischsprachiger Text ist sichtbar (Ausnahme: Eigennamen, Fachbegriffe ohne deutsches Äquivalent).
-
-20.2. Eingabe: Ein neuer, ungeschulter Spieler mit Sprachkenntnisse B2 soll eine Partie bis zum Spielende durchspielen. Ausgabe: Der Spieler schafft dies ohne externe Hilfe innerhalb von 5 Minuten; gemessen in einem Usability-Test mit 3 Testpersonen.
-
-20.3. Eingabe: Der Spieler befindet sich in einer beliebigen Phase des Spiels. Ausgabe: Es ist immer ersichtlich in welcher Phase sich das Spiel befindet (Platzierung, Mein Zug, Gegner ist am Zug, Spielende); die aktuelle Phase ist durch einen Statustext oder eine Hervorhebung kenntlich gemacht.
-
-20.4. Testdaten: Usability-Test mit 3 Testpersonen mit Sprachkenntnisse B2 ohne Vorkenntnisse der App; Aufgabe: Eine Partie von Beginn bis Spielende durchführen. Gemessen werden: Benötigte Zeit, Anzahl der Fehlerklicks und subjektives Verständnis per 5-Punkte-Skala. Ziel: Alle Testpersonen erreichen das Spielende in unter 5 Minuten.
-
----
-
 ## Kategorie 6: Validierung und Sicherheit
 
 ---
@@ -366,22 +318,6 @@
 21.3. Eingabe: Ein Spieler sendet eine HTTP-Anfrage mit Koordinaten außerhalb des gültigen Bereichs (z. B. Zeile K oder Spalte 11). Ausgabe: Das Backend antwortet mit einer Fehlermeldung; der Spielstand ändert sich nicht.
 
 21.4. Testdaten: Alle manipulierten Anfragen werden an die Endpunkte /api/place und /api/shoot gesendet. Testfall A – überlappende Platzierung (Koordinaten A1–A3 und A2–A4). Testfall B – Doppelschuss auf B5. Testfall C – Schuss auf Koordinate K11. Für jeden Testfall wird HTTP-Statuscode und Response-Body dokumentiert.
-
----
-
-### US-22: Platzierungsfehler sofort im Frontend gemeldet bekommen
-
-**Als** Spieler **möchte ich** bei einer ungültigen Schiffsplatzierung eine sofortige Rückmeldung erhalten, **damit ich** den Fehler ohne Wartezeit auf eine Serverantwort korrigieren kann, **weil** eine rein serverseitige Fehlermeldung die Reaktionszeit und damit die Benutzerfreundlichkeit unnötig verschlechtert.
-
-**Akzeptanzkriterien:**
-
-22.1. Eingabe: Der Spieler versucht, ein Schiff auf ein bereits belegtes Feld zu platzieren. Ausgabe: Das Frontend zeigt die Fehlermeldung Überlappung nicht erlaubt innerhalb von 500 ms an ohne eine Netzwerkanfrage zu senden.
-
-22.2. Eingabe: Der Spieler versucht, ein Schiff außerhalb der Spielfeldgrenzen zu platzieren. Ausgabe: Das Frontend verhindert das platzieren und zeigt die Fehlermeldung Außerhalb des Spielfelds innerhalb von 500 ms an; keine Netzwerkanfrage wird gesendet.
-
-22.3. Eingabe: Der Spieler korrigiert eine fehlerhafte Platzierung und platziert das Schiff regelkonform. Ausgabe: Die Fehlermeldung verschwindet sofort; das Schiff wird an der korrekten Position dargestellt.
-
-22.4. Testdaten: Testfall A – Schiff A auf A1–A3 platzieren, dann Schiff B auf A2–A4 ziehen (Überlappung). Testfall B – Schiff der Größe 4 ab Feld J8 horizontal ziehen (Grenzüberschreitung). Browser-Entwicklertools sind während des Tests geöffnet; im Netzwerk-Tab darf bei den Fehlerfällen kein ausgehender Request erscheinen.
 
 ---
 
