@@ -1,3 +1,5 @@
+using VokabelnVersenkenServer;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -32,6 +34,24 @@ app.MapGet("/weatherforecast", () =>
         return forecast;
     })
     .WithName("GetWeatherForecast");
+
+VokabelnVersenken vokab = new VokabelnVersenken(); //temp
+
+/*
+ * Create a new game
+ */
+app.MapGet("/CreateGame", () =>
+{
+
+    var game = vokab.AddGame();
+    var player = vokab.AddPlayer(game.Id, "Niklas");
+    return game;
+}).WithName("CreateGame"); //temp
+
+/*
+ * Get an error message
+ */
+app.MapGet("/GetError", () => new Error("ERROR_TEST" ,"This is an error.")).WithName("GetError");
 
 app.Run();
 
