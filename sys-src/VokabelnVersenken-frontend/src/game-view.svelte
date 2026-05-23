@@ -28,7 +28,8 @@
   ];
 
   // Timer (wird später serverseitig getrieben)
-  import { onDestroy } from 'svelte';
+  import { createEventDispatcher, onDestroy } from 'svelte';
+  const dispatch = createEventDispatcher();
   let timerSeconds = 20;
   const interval = setInterval(() => {
     if (timerSeconds > 0) timerSeconds--;
@@ -76,6 +77,10 @@
     if (index === selectedAnswer) return 'opt wrong';
     return 'opt';
   }
+
+  function handleBack() {
+    dispatch('back');
+  }
 </script>
 
 <!-- ── Markup ──────────────────────────────────────────────────────────── -->
@@ -83,6 +88,7 @@
 
   <!-- Status-Leiste -->
   <header class="status-bar">
+    <button class="back-btn" on:click={handleBack}>Back</button>
     <span class="badge-turn">Du bist am Zug</span>
     <span class="timer">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -182,54 +188,86 @@
   :global(*) { box-sizing: border-box; margin: 0; padding: 0; }
 
   .game {
+    --right-scale: 1;
     font-family: 'DM Sans', system-ui, sans-serif;
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
-    padding: 1rem;
-    min-height: 100vh;
+    gap: 0.65rem;
+    padding: 0.75rem;
+    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
     background: #0f1923;
     color: #e8edf2;
   }
 
+  @media (min-width: 900px) {
+    .game { --right-scale: 1.2; }
+  }
+  @media (min-width: 1200px) {
+    .game { --right-scale: 1.4; }
+  }
+  @media (min-width: 1500px) {
+    .game { --right-scale: 1.7; }
+  }
+  @media (min-width: 1800px) {
+    .game { --right-scale: 2; }
+  }
+
   /* Status-Leiste */
   .status-bar {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
-    padding: 0.55rem 1rem;
+    padding: 0.38rem 0.85rem;
     background: #1a2a38;
     border-radius: 10px;
     border: 1px solid #2a3d50;
+    gap: 0.5rem;
   }
+  .back-btn {
+    justify-self: start;
+    background: #0b5fff;
+    color: #fff;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+  }
+  .back-btn:hover { opacity: 0.9; }
   .badge-turn {
-    font-size: 13px;
+    justify-self: center;
+    font-size: 12px;
     font-weight: 500;
     color: #5bc8f5;
     background: rgba(91,200,245,0.12);
-    padding: 3px 12px;
+    padding: 2px 10px;
     border-radius: 99px;
     letter-spacing: 0.01em;
   }
   .timer {
+    justify-self: end;
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 13px;
+    font-size: 12px;
     color: #7a9bb5;
   }
 
   /* Layout */
   .layout {
     display: grid;
-    grid-template-columns: 1fr 260px;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr) minmax(calc(200px * var(--right-scale)), calc(220px * var(--right-scale)));
+    gap: 0.6rem;
+    min-height: 0;
+    flex: 1;
   }
 
   /* Spielfeld */
-  .board-section { display: flex; flex-direction: column; gap: 0.5rem; }
+  .board-section { display: flex; flex-direction: column; gap: 0.35rem; min-height: 0; }
   .board-label {
-    font-size: 11px;
+    font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.07em;
     color: #5a7a90;
@@ -238,35 +276,36 @@
   .board-wrap {
     background: #0d4a8a;
     border-radius: 12px;
-    padding: 0.75rem;
+    padding: 0.4rem;
     border: 1px solid #1a5fa8;
+    width: min(100%, 74vh, 78vmin);
   }
   .board-grid {
     display: grid;
-    grid-template-columns: 18px repeat(10, 1fr);
-    gap: 3px;
+    grid-template-columns: 14px repeat(10, minmax(0, 1fr));
+    gap: 1.5px;
   }
   .hdr {
-    font-size: 10px;
+    font-size: 9px;
     color: rgba(255,255,255,0.4);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 500;
-    height: 18px;
+    height: 14px;
   }
   .row-hdr { height: auto; }
 
   .cell {
     aspect-ratio: 1;
-    border-radius: 4px;
+    border-radius: 3px;
     border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: background 0.12s, transform 0.08s;
-    font-size: 10px;
+    font-size: 9px;
     background: rgba(255,255,255,0.10);
     color: white;
   }
@@ -289,26 +328,35 @@
   .card {
     background: #1a2a38;
     border: 1px solid #2a3d50;
-    border-radius: 12px;
-    padding: 1rem 1.125rem;
+    border-radius: calc(12px * var(--right-scale));
+    padding: calc(0.72rem * var(--right-scale)) calc(0.82rem * var(--right-scale));
   }
-  .right-panel { display: flex; flex-direction: column; gap: 0.75rem; }
+  .right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.45rem * var(--right-scale));
+    min-height: 0;
+  }
 
   /* Vokabel */
   .vocab-card {}
-  .vocab-prompt { font-size: 13px; color: #7a9bb5; margin-bottom: 0.75rem; }
-  .options { display: flex; flex-direction: column; gap: 0.45rem; }
+  .vocab-prompt {
+    font-size: calc(12px * var(--right-scale));
+    color: #7a9bb5;
+    margin-bottom: calc(0.6rem * var(--right-scale));
+  }
+  .options { display: flex; flex-direction: column; gap: calc(0.35rem * var(--right-scale)); }
 
   .opt {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 0.55rem 0.875rem;
-    border-radius: 8px;
+    gap: calc(9px * var(--right-scale));
+    padding: calc(0.45rem * var(--right-scale)) calc(0.75rem * var(--right-scale));
+    border-radius: calc(8px * var(--right-scale));
     border: 1px solid #2a3d50;
     background: #102030;
     color: #c8d8e8;
-    font-size: 14px;
+    font-size: calc(13px * var(--right-scale));
     cursor: pointer;
     text-align: left;
     transition: background 0.1s, border-color 0.1s;
@@ -318,14 +366,14 @@
   .opt[disabled] { cursor: default; }
 
   .opt-key {
-    width: 22px;
-    height: 22px;
+    width: calc(22px * var(--right-scale));
+    height: calc(22px * var(--right-scale));
     border-radius: 50%;
     border: 1px solid #2a3d50;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: calc(11px * var(--right-scale));
     color: #5a7a90;
     flex-shrink: 0;
   }
@@ -336,10 +384,10 @@
   .opt.wrong .opt-key   { border-color: #c0392b; color: #e74c3c; }
 
   .feedback {
-    margin-top: 0.75rem;
-    padding: 0.45rem 0.875rem;
-    border-radius: 8px;
-    font-size: 13px;
+    margin-top: calc(0.55rem * var(--right-scale));
+    padding: calc(0.4rem * var(--right-scale)) calc(0.75rem * var(--right-scale));
+    border-radius: calc(8px * var(--right-scale));
+    font-size: calc(12px * var(--right-scale));
     font-weight: 500;
     text-align: center;
     background: #102030;
@@ -350,40 +398,66 @@
 
   /* Schiffe */
   .ships-title {
-    font-size: 11px;
+    font-size: calc(10px * var(--right-scale));
     text-transform: uppercase;
     letter-spacing: 0.07em;
     color: #5a7a90;
     font-weight: 500;
-    margin-bottom: 0.75rem;
+    margin-bottom: calc(0.55rem * var(--right-scale));
   }
   .ship-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 0.55rem;
+    gap: calc(6px * var(--right-scale));
+    margin-bottom: calc(0.4rem * var(--right-scale));
+    position: relative;
   }
   .ship-row:last-child { margin-bottom: 0; }
   .ship-sunk .ship-name,
   .ship-sunk .ship-status { color: #c0392b; }
   .ship-sunk .ship-status { font-style: italic; }
 
-  .ship-name { font-size: 11px; color: #7a9bb5; width: 76px; flex-shrink: 0; }
-  .ship-visual { display: flex; gap: 2px; flex: 1; }
+  .ship-name {
+    font-size: calc(10px * var(--right-scale));
+    color: #7a9bb5;
+    width: calc(58px * var(--right-scale));
+    flex-shrink: 0;
+    margin-right: calc(2px * var(--right-scale));
+  }
+  .ship-visual {
+    display: flex;
+    gap: calc(2px * var(--right-scale));
+    align-items: center;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - (106px * var(--right-scale))); /* reserve space for name + status */
+    overflow: hidden;
+  }
   .ship-cell {
-    height: 12px;
-    flex: 1;
-    border-radius: 2px;
+    width: calc(11px * var(--right-scale));
+    height: calc(11px * var(--right-scale));
+    flex: 0 0 auto;
+    border-radius: calc(2px * var(--right-scale));
     background: #378add;
     transition: background 0.2s;
   }
   .hit-cell { background: #c0392b; }
   .ship-sunk .ship-cell { background: #7b1e1e; }
-  .ship-status { font-size: 11px; color: #5a7a90; width: 52px; text-align: right; flex-shrink: 0; }
+  .ship-status {
+    font-size: calc(10px * var(--right-scale));
+    color: #5a7a90;
+    width: calc(48px * var(--right-scale));
+    text-align: right;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
 
   /* Responsiv */
   @media (max-width: 640px) {
+    .game { height: auto; min-height: 100dvh; overflow: auto; }
     .layout { grid-template-columns: 1fr; }
+    .board-wrap { width: 100%; }
     .right-panel { flex-direction: row; flex-wrap: wrap; }
     .vocab-card, .ships-card { flex: 1 1 260px; }
   }
