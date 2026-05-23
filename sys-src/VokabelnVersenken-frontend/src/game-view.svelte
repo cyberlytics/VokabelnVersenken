@@ -20,11 +20,11 @@
 
   // Gegnerische Flotte (vom Backend befüllen)
   let ships = [
-    { name: 'Zerstörer',    size: 5, hits: 0 },
-    { name: 'Kreuzer',      size: 4, hits: 0 },
-    { name: 'U-Boot I',     size: 3, hits: 3 },  // versenkt
-    { name: 'U-Boot II',    size: 3, hits: 0 },
-    { name: 'Kanonenboot',  size: 2, hits: 0 },
+    { name: 'Carrier',      size: 5, hits: 0 },
+    { name: 'Battleship',   size: 4, hits: 0 },
+    { name: 'Destroyer',    size: 3, hits: 3 },  // versenkt
+    { name: 'Submarine',    size: 3, hits: 0 },
+    { name: 'Patrol Boat',  size: 2, hits: 0 },
   ];
 
   // Timer (wird später serverseitig getrieben)
