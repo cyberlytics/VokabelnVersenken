@@ -23,4 +23,19 @@ public class Game
         BoardSizeX = 10;
         BoardSizeY = 10;
     }
+
+    public int addShip(int playerId, Ship newShip)
+    {
+        if (newShip.X + ((newShip.Orientation == 'h') ? newShip.Length : 0) >= BoardSizeX &&
+            newShip.Y + ((newShip.Orientation == 'h') ? 0 : newShip.Length) >= BoardSizeY)
+            return -1;
+
+        Player actPlayer = (PlayerA.Id == playerId) ? PlayerA : (PlayerB.Id == playerId) ? PlayerB : null;
+
+        if (actPlayer == null) return -1;
+
+        int retAddShip = actPlayer.AddShip(newShip);
+
+        return retAddShip;
+    }
 }

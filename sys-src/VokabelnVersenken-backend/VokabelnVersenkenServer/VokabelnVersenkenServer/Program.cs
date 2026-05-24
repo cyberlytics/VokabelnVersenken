@@ -53,6 +53,33 @@ app.MapGet("/CreateGame", () =>
  */
 app.MapGet("/GetError", () => new Error("ERROR_TEST" ,"This is an error.")).WithName("GetError");
 
+/*
+ * Place a new Ship
+ */
+app.MapPost("/AddShip", (int gameId, int playerId, int type, int x, int y, char orientation, int length) =>
+{
+    Ship newShip = new Ship(type, x, y, orientation, length);
+    int retAddShip = vokab.addShip(gameId, playerId, newShip);
+
+    if (retAddShip == -1)
+    {
+        return Results.Ok(new
+        {
+            status = "error",
+            message = $"Ship '{type}' not added",
+            data = newShip
+        });
+    }
+
+    return Results.Ok(new
+    {
+        status = "success",
+        message = $"Ship '{type}' added",
+        data = newShip
+    });
+})
+.WithName("AddShip");
+
 app.Run();
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)

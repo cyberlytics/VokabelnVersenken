@@ -43,4 +43,15 @@ public class VokabelnVersenken
         }
         return null;
     }
+
+    public int addShip(int gameId, int playerId, Ship newShip)
+    {
+        Game game = Games.Find(g => g.Id == gameId);
+        if (game != null)
+        {
+            int retAddShip = game.addShip(playerId, newShip);
+            return retAddShip;
+        }
+        return -1;
+    }
 }

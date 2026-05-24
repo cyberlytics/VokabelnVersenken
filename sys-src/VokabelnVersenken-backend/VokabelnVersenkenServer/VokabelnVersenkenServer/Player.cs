@@ -16,9 +16,29 @@ public class Player
         Shots = new int[boardSize];
     }
 
-    public int AddShip(int type, int x, int y)
+    public int AddShip(Ship newShip)
     {
-        Ships.Add(new Ship(type, x, y));
-        return 0;
+        if (!IsShipValid(newShip))
+            return -1;
+
+        Ships.Add(newShip);
+
+        return 1;
+    }
+
+    private bool IsShipValid(Ship newShip)
+    {
+        // Type darf nicht doppelt vorkommen
+        if (Ships.Any(s => s.Type == newShip.Type))
+            return false;
+
+        // Schiff darf keine anderen Schiffe berühren
+        foreach (var ship in Ships)
+        {
+            if (newShip.CollidesOrTouches(ship))
+                return false;
+        }
+
+        return true;
     }
 }
