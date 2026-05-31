@@ -21,22 +21,26 @@ public class VokabelnVersenken
         return game;
     }
     
-    public Player AddPlayer(int gameId, string playerName)
+    public Player? AddPlayer(int gameId, string playerName)
     {
-        Game game = Games.Find(g => g.Id == gameId);
+        // find game with correct ID
+        Game? game = Games.Find(g => g.Id == gameId);
+        // check if game was found
         if (game != null)
         {
-            if (game.Status == (int)Status.Initialized)
+            // game is initialized but does not have any players
+            if (game.Status == (int)Game.GameStatus.Initialized)
             {
                 game.PlayerA = new Player(PlayerIdCounter, playerName, game.BoardSizeX *  game.BoardSizeY);
-                game.Status = (int)Status.WaitingForPlayer;
+                game.Status = (int)Game.GameStatus.WaitingForPlayer;
                 PlayerIdCounter++;
                 return game.PlayerA;
             }
-            else if (game.Status == (int)Status.WaitingForPlayer)
+            // game is initialized and waiting for second player
+            else if (game.Status == (int)Game.GameStatus.WaitingForPlayer)
             {
                 game.PlayerB = new Player(PlayerIdCounter, playerName, game.BoardSizeX *  game.BoardSizeY);
-                game.Status = (int)Status.Running;
+                game.Status = (int)Game.GameStatus.Running;
                 PlayerIdCounter++;
                 return game.PlayerB;
             }

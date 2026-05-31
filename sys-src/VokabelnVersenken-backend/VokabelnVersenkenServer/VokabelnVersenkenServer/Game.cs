@@ -1,14 +1,14 @@
 ﻿namespace VokabelnVersenkenServer;
 
-enum Status
-{
-    Initialized,
-    WaitingForPlayer,
-    Running,
-    Finished
-}
 public class Game
 {
+    public enum GameStatus
+    {
+        Initialized,
+        WaitingForPlayer,
+        Running,
+        Finished
+    }
     public int Id { get; set; }
     public int Status { get; set; }
     public int BoardSizeX { get; set; }
@@ -19,7 +19,7 @@ public class Game
     public Game(int id)
     {
         Id = id;
-        Status = (int) VokabelnVersenkenServer.Status.Initialized;
+        Status = (int) VokabelnVersenkenServer.Game.GameStatus.Initialized;
         BoardSizeX = 10;
         BoardSizeY = 10;
     }

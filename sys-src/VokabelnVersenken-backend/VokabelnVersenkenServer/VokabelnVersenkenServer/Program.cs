@@ -38,21 +38,70 @@ app.MapGet("/weatherforecast", () =>
 VokabelnVersenken vokab = new VokabelnVersenken(); //temp
 
 /*
+ * Join an existing game if available, otherwise create a new game
+ */
+app.MapGet("/PlayGame", (string name) =>
+{
+    // find open game
+    Game? game = vokab.Games.Find(g => g.Status ==  (int)Game.GameStatus.WaitingForPlayer);
+    // create new game if there are no open games
+    if (game == null)
+    {
+        game = vokab.AddGame();
+    }
+    // try adding player to game
+    Player? player = vokab.AddPlayer(game.Id, name);
+    if (player == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR", "An Error has occured. Please try again."));
+    }
+    
+    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, status = game.Status.ToString()});
+}).WithName("PlayGame");
+
+/*
+ * Join an existing game
+ */
+app.MapGet("/JoinGame", (int gameId, string name) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The Provided game ID does not exist."));
+    }
+    // try adding player to game
+    Player? player = vokab.AddPlayer(game.Id, name);
+    if (player == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_FULL", "The game is full. No new players can join."));
+    }
+
+    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, status = game.Status.ToString()});
+}).WithName("JoinGame");
+
+/*
  * Create a new game
  */
-app.MapGet("/CreateGame", () =>
+app.MapGet("/CreateGame", (string name) =>
 {
+    // create game
+    Game game = vokab.AddGame();
 
-    var game = vokab.AddGame();
-    var player = vokab.AddPlayer(game.Id, "Niklas");
-    return game;
+    // try adding player to game
+    Player? player = vokab.AddPlayer(game.Id, name);
+    if (player == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR", "An Error has occured. Please try again."));
+    }
+    
+    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, status = game.Status.ToString()});
 }).WithName("CreateGame"); //temp
 
 /*
  * Get an error message
  */
-app.MapGet("/GetError", () => new Error("ERROR_TEST" ,"This is an error.")).WithName("GetError");
-
+app.MapGet("/GetError", () => new Response(Response.ResponseStatus.Error, new Error("ERROR_TEST", "This is a test error."))).WithName("GetError");
 /*
  * Place a new Ship
  */
