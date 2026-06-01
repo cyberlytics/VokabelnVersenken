@@ -105,29 +105,62 @@ app.MapGet("/GetError", () => new Response(Response.ResponseStatus.Error, new Er
 /*
  * Place a new Ship
  */
-app.MapPost("/AddShip", (int gameId, int playerId, int type, int x, int y, char orientation, int length) =>
+app.MapPost("/AddShip", (int gameId, int playerId, int type, int x, int y, char orientation) =>
 {
-    Ship newShip = new Ship(type, x, y, orientation, length);
+    Ship newShip = new Ship(type, x, y, orientation);
     int retAddShip = vokab.addShip(gameId, playerId, newShip);
 
     if (retAddShip == -1)
     {
-        return Results.Ok(new
-        {
-            status = "error",
-            message = $"Ship '{type}' not added",
-            data = newShip
-        });
+        return new Response(
+            Response.ResponseStatus.Error,
+            new Error(
+                "ERROR_INVALID_SHIP",
+                "The ship placement is invalid."
+            )
+        );
     }
 
-    return Results.Ok(new
-    {
-        status = "success",
-        message = $"Ship '{type}' added",
-        data = newShip
-    });
+    return new Response(
+        Response.ResponseStatus.Success,
+        new
+        {
+            game_id = gameId,
+            player_id = playerId,
+            ship = newShip
+        }
+    );
 })
 .WithName("AddShip");
+
+app.MapPost("/ConfirmPlacement", (int gameId, int playerId) =>
+{
+    int result = vokab.ConfirmPlacement(gameId, playerId);
+
+    if (result == -1)
+    {
+        return new Response(
+            Response.ResponseStatus.Error,
+            new Error(
+                "ERROR_PLACEMENT_INCOMPLETE",
+                "Not all required ships have been placed."
+            )
+        );
+    }
+
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+
+    return new Response(
+        Response.ResponseStatus.Success,
+        new
+        {
+            game_id = gameId,
+            player_id = playerId,
+            game_status = game?.Status
+        }
+    );
+})
+.WithName("ConfirmPlacement");
 
 app.Run();
 

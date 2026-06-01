@@ -1,11 +1,23 @@
 ﻿namespace VokabelnVersenkenServer;
 
+public enum FieldStatus
+{
+    Water,
+    Hit,
+    SunkPatrolBoat,
+    SunkSubmarine,
+    SunkDestroyer,
+    SunkBattleship,
+    SunkCarrier
+}
+
 public class Player
 {
     public int Id { get; set; }
     public string Name { get; set; }
     public int Turn { get; set; }
     public List<Ship> Ships { get; set; }
+    public bool Ready { get; set; }
     public int[] Shots { get; set; }
 
     public Player(int id, string name, int boardSize)
@@ -13,7 +25,16 @@ public class Player
         Id = id;
         Name = name;
         Turn = 0;
+
+        Ships = new List<Ship>();
+
+        Ready = false;
+
         Shots = new int[boardSize];
+    }
+    private int GetIndex(int x, int y, int boardWidth)
+    {
+        return y * boardWidth + x;
     }
 
     public int AddShip(Ship newShip)

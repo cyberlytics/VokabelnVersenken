@@ -58,4 +58,14 @@ public class VokabelnVersenken
         }
         return -1;
     }
+
+    public int ConfirmPlacement(int gameId, int playerId)
+    {
+        Game? game = Games.Find(g => g.Id == gameId);
+
+        if (game == null)
+            return -1;
+
+        return game.ConfirmPlacement(playerId);
+    }
 }

@@ -15,14 +15,28 @@ public class Ship
     public int Y { get; set; }
     public int Type { get; set; }
     public char Orientation { get; set; } //v und h
-    public int Length { get; set; }
-    public Ship(int type, int x, int y, char orientation, int length)
+    public int Length
+    {
+        get
+        {
+            return Type switch
+            {
+                (int)ShipType.Carrier => 5,
+                (int)ShipType.Battleship => 4,
+                (int)ShipType.Destroyer => 3,
+                (int)ShipType.Submarine => 3,
+                (int)ShipType.PatrolBoat => 2,
+                _ => throw new Exception()
+            };
+        }
+    }
+
+    public Ship(int type, int x, int y, char orientation)
     {
         Type = type;
         X = x;
         Y = y;
         Orientation = orientation;
-        Length = length;
     }
 
     // Gibt alle Felder zurück, die das Schiff belegt
