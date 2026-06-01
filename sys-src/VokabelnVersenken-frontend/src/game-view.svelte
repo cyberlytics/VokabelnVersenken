@@ -1,48 +1,217 @@
 <script>
-  // ── State ──────────────────────────────────────────────────────────────
+  import { createEventDispatcher, onDestroy } from 'svelte';
+
   const COLS = ['A','B','C','D','E','F','G','H','I','J'];
   const ROWS  = [1,2,3,4,5,6,7,8,9,10];
 
-  // Spielfeld-Status: 'empty' | 'miss' | 'hit' | 'sunk'
-  let cells = {};
-  COLS.forEach(c => ROWS.forEach(r => { cells[c+r] = 'empty'; }));
+  const SHIPS = [
+    { name: 'Carrier',      size: 5 },
+    { name: 'Battleship',   size: 4 },
+    { name: 'Destroyer',    size: 3 },
+    { name: 'Submarine',    size: 3 },
+    { name: 'Patrol Boat',  size: 2 },
+  ];
 
-  // Vokabelfrage (später vom Backend befüllen)
+  let cells = {};
+  let ownCells = {};
+  COLS.forEach(c => ROWS.forEach(r => { cells[c+r] = 'empty'; ownCells[c+r] = 'empty'; }));
+
+  let placementPhase = true;
+  let orientation = 'horizontal';
+  let shipIndex = 0;
+  let placedShips = [];
+  let hoverKey = null;
+  let dragShip = null;
+  let activeListIndex = null;
+
   let vocab = {
     question: 'Übersetze "Baum" ins Englische:',
     options:  ['Car', 'Tree', 'Train'],
-    correct:  1,            // Index der richtigen Antwort
+    correct:  1,
   };
 
-  let selectedAnswer = null;   // null | index
-  let canShoot        = false;
-  let feedback        = '';    // status message
+  let selectedAnswer = null;
+  let canShoot = false;
+  let feedback = '';
+  let placementFeedback = `Platziere ${SHIPS[0].name} (${SHIPS[0].size}) auf deinem Feld.`;
 
-  // Gegnerische Flotte (vom Backend befüllen)
-  let ships = [
-    { name: 'Carrier',      size: 5, hits: 0 },
-    { name: 'Battleship',   size: 4, hits: 0 },
-    { name: 'Destroyer',    size: 3, hits: 3 },  // versenkt
-    { name: 'Submarine',    size: 3, hits: 0 },
-    { name: 'Patrol Boat',  size: 2, hits: 0 },
-  ];
-
-  // Timer (wird später serverseitig getrieben)
-  import { createEventDispatcher, onDestroy } from 'svelte';
   const dispatch = createEventDispatcher();
   let timerSeconds = 20;
   const interval = setInterval(() => {
-    if (timerSeconds > 0) timerSeconds--;
+    if (!placementPhase && timerSeconds > 0) timerSeconds--;
   }, 1000);
   onDestroy(() => clearInterval(interval));
 
-  // ── Helpers ────────────────────────────────────────────────────────────
-  $: timerLabel = '0:' + String(timerSeconds).padStart(2, '0');
+  $: timerLabel = placementPhase ? '--' : '0:' + String(timerSeconds).padStart(2, '0');
+  $: statusLabel = placementPhase ? 'Schiffe platzieren' : 'Du bist am Zug';
+  $: activeListIndex = dragShip?.placedIndex ?? (placementPhase && !allShipsPlaced ? shipIndex : null);
+  $: currentShip = dragShip ? dragShip.ship : SHIPS[shipIndex];
+  $: allShipsPlaced = shipIndex >= SHIPS.length;
+  $: previewPositions = placementPhase && hoverKey && currentShip
+      ? computeCandidatePositions(hoverKey, currentShip.size, orientation)
+      : [];
+  $: previewValid = placementPhase && previewPositions.length > 0 && canPlacePositions(previewPositions, dragShip?.placedIndex);
 
-  function shipSunk(s) { return s.hits >= s.size; }
+  function shipSunk(s) {
+    return s.hits >= s.size;
+  }
 
-  // ── Event Handlers ─────────────────────────────────────────────────────
+  function computeCandidatePositions(startKey, size, orientation) {
+    const col = startKey[0];
+    const row = Number(startKey.slice(1));
+    const startIndex = COLS.indexOf(col);
+    const positions = [];
+
+    for (let i = 0; i < size; i += 1) {
+      const c = orientation === 'horizontal' ? COLS[startIndex + i] : col;
+      const r = orientation === 'vertical' ? row + i : row;
+      if (!c || r < 1 || r > ROWS.length) return [];
+      positions.push(`${c}${r}`);
+    }
+
+    return positions;
+  }
+
+  function getNeighbors(key) {
+    const col = key[0];
+    const row = Number(key.slice(1));
+    const colIndex = COLS.indexOf(col);
+    const result = [];
+
+    for (let dc = -1; dc <= 1; dc += 1) {
+      for (let dr = -1; dr <= 1; dr += 1) {
+        if (dc === 0 && dr === 0) continue;
+        const nc = COLS[colIndex + dc];
+        const nr = row + dr;
+        if (nc && nr >= 1 && nr <= ROWS.length) {
+          result.push(`${nc}${nr}`);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  function findPlacedShipIndex(key) {
+    return placedShips.findIndex(ship => ship.positions.includes(key));
+  }
+
+  function beginDrag(event, key) {
+    const placedIndex = findPlacedShipIndex(key);
+    if (placedIndex === -1) return;
+    dragShip = { placedIndex, ship: placedShips[placedIndex] };
+    activeListIndex = placedIndex;
+    event.dataTransfer?.setData('text/plain', key);
+    event.dataTransfer?.setData('application/x-ship', String(placedIndex));
+    event.dataTransfer.effectAllowed = 'move';
+    placementFeedback = `Du hast ${placedShips[placedIndex].name} in der Hand. Ziehe es auf ein neues Feld.`;
+  }
+
+  function handleDragOver(event, key) {
+    if (!placementPhase || !dragShip) return;
+    event.preventDefault();
+    hoverKey = key;
+  }
+
+  function handleDrop(event, key) {
+    event.preventDefault();
+    if (!placementPhase || !dragShip) return;
+    const positions = computeCandidatePositions(key, dragShip.ship.size, orientation);
+    if (!canPlacePositions(positions, dragShip.placedIndex)) {
+      placementFeedback = 'Ungültige neue Position. Schiffe dürfen sich nicht berühren.';
+      return;
+    }
+    movePlacedShip(dragShip.placedIndex, positions);
+  }
+
+  function handleDragEnd() {
+    if (!placementPhase) return;
+    dragShip = null;
+    hoverKey = null;
+  }
+
+  function movePlacedShip(index, positions) {
+    const ship = placedShips[index];
+    ship.positions.forEach(key => { ownCells[key] = 'empty'; });
+    positions.forEach(key => { ownCells[key] = 'ship'; });
+    placedShips = placedShips.map((s, i) => i === index
+      ? { ...s, positions, orientation }
+      : s);
+    ownCells = { ...ownCells };
+    dragShip = null;
+    hoverKey = null;
+    placementFeedback = `${ship.name} wurde verschoben.`;
+  }
+
+  function selectShipForMove(index) {
+    if (!placementPhase) return;
+    dragShip = { placedIndex: index, ship: placedShips[index] };
+    activeListIndex = index;
+    placementFeedback = `Wähle ein neues Startfeld für ${placedShips[index].name}.`;
+  }
+
+  function canPlacePositions(positions, ignorePlacedIndex = null) {
+    if (!positions.length) return false;
+    const candidateSet = new Set(positions);
+    const ignorePositions = new Set(ignorePlacedIndex !== null ? placedShips[ignorePlacedIndex].positions : []);
+
+    for (const key of positions) {
+      if (ownCells[key] !== 'empty' && !ignorePositions.has(key)) return false;
+      for (const neighbor of getNeighbors(key)) {
+        if (!candidateSet.has(neighbor) && !ignorePositions.has(neighbor) && ownCells[neighbor] === 'ship') {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  }
+
+  function placeShip(startKey) {
+    if (allShipsPlaced) return;
+    const positions = computeCandidatePositions(startKey, currentShip.size, orientation);
+    if (!canPlacePositions(positions)) {
+      placementFeedback = 'Ungültige Platzierung. Schiffe dürfen sich nicht berühren, müssen gerade liegen und dürfen nicht diagonal stehen.';
+      return;
+    }
+
+    positions.forEach(key => { ownCells[key] = 'ship'; });
+    ownCells = { ...ownCells };
+    placedShips = [...placedShips, { ...currentShip, orientation, positions }];
+    shipIndex += 1;
+    hoverKey = null;
+
+    if (shipIndex >= SHIPS.length) {
+      placementFeedback = 'Alle Schiffe sind platziert. Drücke „Spiel starten“.';
+    } else {
+      placementFeedback = `Platziere ${SHIPS[shipIndex].name} (${SHIPS[shipIndex].size}).`;
+    }
+  }
+
+  function resetPlacement() {
+    ownCells = {};
+    COLS.forEach(c => ROWS.forEach(r => { ownCells[c+r] = 'empty'; }));
+    placedShips = [];
+    shipIndex = 0;
+    orientation = 'horizontal';
+    hoverKey = null;
+    placementFeedback = `Platziere ${SHIPS[0].name} (${SHIPS[0].size}) auf deinem Feld.`;
+  }
+
+  function finishPlacement() {
+    if (!allShipsPlaced) return;
+    placementPhase = false;
+    feedback = 'Deine Flotte ist platziert. Beantworte die Vokabelfrage, um zu schießen.';
+    // TODO: Hier können die finalen Schiffspositionen an das Backend gesendet werden.
+    //       z.B. sendPlacedShips(placedShips)
+  }
+
+  function clearHover() {
+    hoverKey = null;
+  }
+
   function handleAnswer(index) {
+    if (placementPhase) return;
     if (selectedAnswer !== null) return;
     selectedAnswer = index;
 
@@ -51,29 +220,26 @@
       feedback = 'Richtig – du darfst schießen!';
     } else {
       feedback = 'Falsch – Gegner ist am Zug.';
-      // TODO: Zug weitergeben (WebSocket/Backend)
     }
   }
 
   function handleShot(key) {
-    if (!canShoot) return;
+    if (placementPhase || !canShoot) return;
     if (cells[key] !== 'empty') return;
 
-    // TODO: Echte Trefferlogik kommt vom Backend
     const isHit = Math.random() > 0.5;
     cells[key] = isHit ? 'hit' : 'miss';
-    cells = { ...cells };   // Reaktivität erzwingen
+    cells = { ...cells };
 
-    canShoot      = false;
+    canShoot = false;
     selectedAnswer = null;
-    feedback       = isHit ? 'Treffer! Gegner ist am Zug.' : 'Wasser! Gegner ist am Zug.';
-    timerSeconds   = 20;
-    // TODO: Zug weitergeben
+    feedback = isHit ? 'Treffer! Gegner ist am Zug.' : 'Wasser! Gegner ist am Zug.';
+    timerSeconds = 20;
   }
 
   function optionClass(index) {
     if (selectedAnswer === null) return 'opt';
-    if (index === vocab.correct)  return 'opt correct';
+    if (index === vocab.correct) return 'opt correct';
     if (index === selectedAnswer) return 'opt wrong';
     return 'opt';
   }
@@ -89,7 +255,7 @@
   <!-- Status-Leiste -->
   <header class="status-bar">
     <button class="back-btn" on:click={handleBack}>Back</button>
-    <span class="badge-turn">Du bist am Zug</span>
+    <span class="badge-turn">{statusLabel}</span>
     <span class="timer">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
            stroke-width="2" aria-hidden="true">
@@ -103,32 +269,42 @@
   <div class="layout">
 
     <!-- Spielfeld links -->
-    <section class="board-section" aria-label="Gegnerisches Spielfeld">
-      <h2 class="board-label">Das Spielfeld meines Gegners</h2>
-      <div class="board-wrap">
+    <section class="board-section" aria-label={placementPhase ? 'Eigenes Spielfeld' : 'Gegnerisches Spielfeld'}>
+      <h2 class="board-label">{placementPhase ? 'Dein Spielfeld' : 'Das Spielfeld meines Gegners'}</h2>
+      <div class="board-wrap" on:mouseleave={clearHover}>
         <div class="board-grid">
-          <!-- Leere Ecke -->
           <div class="hdr"></div>
-          <!-- Spalten-Header -->
           {#each COLS as col}
             <div class="hdr">{col}</div>
           {/each}
-          <!-- Reihen -->
           {#each ROWS as row}
             <div class="hdr row-hdr">{row}</div>
             {#each COLS as col}
               {@const key = col + row}
-              <!-- svelte-ignore a11y-click-events-have-key-events -->
               <button
-                class="cell cell-{cells[key]}"
-                disabled={cells[key] !== 'empty' || !canShoot}
-                on:click={() => handleShot(key)}
-                aria-label="Feld {key}"
-              >
-                {#if cells[key] === 'miss'}
-                  <span class="dot"></span>
-                {:else if cells[key] === 'hit'}
-                  <span class="cross">✕</span>
+                class="cell"
+                class:own-ship={placementPhase && ownCells[key] === 'ship'}
+                class:preview={placementPhase && previewPositions.includes(key) && previewValid}
+                class:invalid={placementPhase && previewPositions.includes(key) && !previewValid}
+                draggable={placementPhase && ownCells[key] === 'ship'}
+                disabled={placementPhase ? false : cells[key] !== 'empty' || !canShoot}
+                on:mouseenter={() => hoverKey = key}
+                on:dragstart={(event) => beginDrag(event, key)}
+                on:dragover={(event) => handleDragOver(event, key)}
+                on:drop={(event) => handleDrop(event, key)}
+                on:dragend={handleDragEnd}
+                on:click={() => placementPhase ? placeShip(key) : handleShot(key)}
+                aria-label={`Feld ${key}`}>
+                {#if placementPhase}
+                  {#if ownCells[key] === 'ship'}
+                    <span class="ship-block"></span>
+                  {/if}
+                {:else}
+                  {#if cells[key] === 'miss'}
+                    <span class="dot"></span>
+                  {:else if cells[key] === 'hit'}
+                    <span class="cross">✕</span>
+                  {/if}
                 {/if}
               </button>
             {/each}
@@ -139,45 +315,67 @@
 
     <!-- Rechtes Panel -->
     <aside class="right-panel">
-
-      <!-- Vokabel-Karte -->
-      <div class="card vocab-card">
-        <p class="vocab-prompt">{vocab.question}</p>
-        <div class="options">
-          {#each vocab.options as opt, i}
-            <button
-              class={optionClass(i)}
-              disabled={selectedAnswer !== null}
-              on:click={() => handleAnswer(i)}
-            >
-              <span class="opt-key">{String.fromCharCode(65+i)}</span>
-              {opt}
+      {#if placementPhase}
+        <div class="card placement-card">
+          <p class="vocab-prompt">{placementFeedback}</p>
+          <div class="placement-actions">
+            <button class="opt" on:click={() => orientation = orientation === 'horizontal' ? 'vertical' : 'horizontal'}>
+              Orientierung: {orientation === 'horizontal' ? 'Horizontal' : 'Vertikal'}
             </button>
-          {/each}
+            <button class="opt" on:click={resetPlacement}>Zurücksetzen</button>
+          </div>
+          {#if allShipsPlaced}
+            <button class="start-btn" on:click={finishPlacement}>Spiel starten</button>
+          {/if}
         </div>
-        {#if feedback}
-          <p class="feedback" class:feedback-good={canShoot} class:feedback-bad={!canShoot && selectedAnswer !== null}>
-            {feedback}
-          </p>
-        {/if}
-      </div>
+      {:else}
+        <div class="card vocab-card">
+          <p class="vocab-prompt">{vocab.question}</p>
+          <div class="options">
+            {#each vocab.options as opt, i}
+              <button
+                class={optionClass(i)}
+                disabled={selectedAnswer !== null}
+                on:click={() => handleAnswer(i)}>
+                <span class="opt-key">{String.fromCharCode(65+i)}</span>
+                {opt}
+              </button>
+            {/each}
+          </div>
+          {#if feedback}
+            <p class="feedback" class:feedback-good={canShoot} class:feedback-bad={!canShoot && selectedAnswer !== null}>
+              {feedback}
+            </p>
+          {/if}
+        </div>
+      {/if}
 
-      <!-- Flotten-Übersicht -->
       <div class="card ships-card">
-        <h3 class="ships-title">Gegnerische Flotte</h3>
-        {#each ships as ship}
-          <div class="ship-row" class:ship-sunk={shipSunk(ship)}>
+        <h3 class="ships-title">{placementPhase ? 'Deine Flotte' : 'Gegnerische Flotte'}</h3>
+        {#each placementPhase ? SHIPS : ships as ship, index}
+          <div
+            class="ship-row"
+            class:ship-placed={placementPhase && index < placedShips.length}
+            class:ship-sunk={!placementPhase && shipSunk(ship)}
+            class:ship-active={placementPhase && index === activeListIndex}
+            on:click={() => placementPhase && index < placedShips.length ? selectShipForMove(index) : null}
+          >
             <span class="ship-name">{ship.name}</span>
             <div class="ship-visual">
               {#each { length: ship.size } as _, i}
-                <div class="ship-cell" class:hit-cell={i < ship.hits}></div>
+                <div class="ship-cell" class:placed={placementPhase && index < placedShips.length} class:hit-cell={!placementPhase && i < ship.hits}></div>
               {/each}
             </div>
-            <span class="ship-status">{shipSunk(ship) ? 'versenkt' : 'aktiv'}</span>
+            <span class="ship-status">
+              {#if placementPhase}
+                {index < placedShips.length ? 'platziert' : 'offen'}
+              {:else}
+                {shipSunk(ship) ? 'versenkt' : 'aktiv'}
+              {/if}
+            </span>
           </div>
         {/each}
       </div>
-
     </aside>
   </div>
 </div>
@@ -323,6 +521,15 @@
   .cell-hit  { background: #c0392b !important; }
   .cross { font-size: 11px; color: #fff; }
   .cell-sunk { background: #7b1e1e !important; }
+  .own-ship { background: rgba(46,204,113,0.25); }
+  .preview { background: rgba(91,200,245,0.35); }
+  .invalid { background: rgba(192,57,43,0.35); }
+  .ship-block {
+    width: 60%;
+    height: 60%;
+    border-radius: 3px;
+    background: rgba(46,204,113,0.75);
+  }
 
   /* Karten */
   .card {
@@ -364,6 +571,33 @@
   }
   .opt:not([disabled]):hover { background: #1d3347; border-color: #3a5d78; }
   .opt[disabled] { cursor: default; }
+
+  .start-btn {
+    width: 100%;
+    margin-top: calc(0.75rem * var(--right-scale));
+    background: linear-gradient(135deg, #3c8dff, #0b5fff);
+    color: #fff;
+    border: none;
+    padding: calc(0.85rem * var(--right-scale)) calc(1rem * var(--right-scale));
+    border-radius: calc(14px * var(--right-scale));
+    box-shadow: 0 14px 30px rgba(11,95,255,0.22);
+    font-size: calc(14px * var(--right-scale));
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+  }
+  .start-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 18px 32px rgba(11,95,255,0.28);
+    opacity: 0.98;
+  }
+  .start-btn:disabled {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.55);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
 
   .opt-key {
     width: calc(22px * var(--right-scale));
@@ -411,8 +645,17 @@
     gap: calc(6px * var(--right-scale));
     margin-bottom: calc(0.4rem * var(--right-scale));
     position: relative;
+    padding: calc(0.35rem * var(--right-scale)) calc(0.45rem * var(--right-scale));
+    border-radius: calc(10px * var(--right-scale));
+    cursor: pointer;
+    transition: background 0.16s ease, transform 0.16s ease;
   }
+  .ship-row:hover { background: rgba(255,255,255,0.06); transform: translateY(-0.5px); }
   .ship-row:last-child { margin-bottom: 0; }
+  .ship-active {
+    background: rgba(11,95,255,0.18);
+    border: 1px solid rgba(91,200,245,0.45);
+  }
   .ship-sunk .ship-name,
   .ship-sunk .ship-status { color: #c0392b; }
   .ship-sunk .ship-status { font-style: italic; }
