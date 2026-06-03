@@ -105,8 +105,19 @@ app.MapGet("/GetError", () => new Response(Response.ResponseStatus.Error, new Er
 /*
  * Place a new Ship
  */
-app.MapPost("/AddShip", (int gameId, int playerId, int type, int x, int y, char orientation) =>
+app.MapGet("/AddShip", (int gameId, int playerId, int type, int x, int y, char orientation) =>
 {
+    if (type > 4 || type < 0)
+    {
+        return new Response(
+            Response.ResponseStatus.Error,
+            new Error(
+                "ERROR_INVALID_SHIP",
+                "The ship placement is invalid."
+            )
+        );
+    }
+
     Ship newShip = new Ship(type, x, y, orientation);
     int retAddShip = vokab.addShip(gameId, playerId, newShip);
 
@@ -133,7 +144,7 @@ app.MapPost("/AddShip", (int gameId, int playerId, int type, int x, int y, char 
 })
 .WithName("AddShip");
 
-app.MapPost("/ConfirmPlacement", (int gameId, int playerId) =>
+app.MapGet("/ConfirmPlacement", (int gameId, int playerId) =>
 {
     int result = vokab.ConfirmPlacement(gameId, playerId);
 
