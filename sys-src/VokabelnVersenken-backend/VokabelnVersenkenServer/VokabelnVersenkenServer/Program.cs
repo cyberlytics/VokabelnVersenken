@@ -6,6 +6,19 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// ========== ÄNDERUNG HEUTE: CORS-Konfiguration ==========
+// Grund: Frontend (Vite Dev-Server) läuft auf anderem Port (5173/5174/3000)
+//        und Browser blockiert Cross-Origin Requests ohne CORS-Header.
+//        Diese Policy erlaubt Requests vom lokalen Frontend zum Backend.
+// =========================================================
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowLocal", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173", "http://localhost:5174", "http://localhost:3000").AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+    });
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -14,6 +27,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+// ========== ÄNDERUNG HEUTE: CORS-Middleware aktivieren ==========
+// Muss VOR UseHttpsRedirection() kommen, damit CORS-Header gesetzt werden.
+// ===================================================================
+app.UseCors("AllowLocal");
 app.UseHttpsRedirection();
 
 var summaries = new[]
@@ -102,6 +119,53 @@ app.MapGet("/CreateGame", (string name) =>
  * Get an error message
  */
 app.MapGet("/GetError", () => new Response(Response.ResponseStatus.Error, new Error("ERROR_TEST", "This is a test error."))).WithName("GetError");
+
+
+// ========== ÄNDERUNG HEUTE: Neuer GET /GetGame Endpoint ==========
+// Grund: Frontend braucht einen Weg, um den aktuellen Spielstatus abzufragen.
+//        Nach CreateGame/PlayGame/JoinGame nutzt Frontend Polling (alle 1,5s),
+//        um zu erkennen, wenn der zweite Spieler beitritt (Status wechselt von 1 zu 2).
+//        
+// Funktion:
+//   - Input: gameId (Query-Parameter)
+//   - Output: game_id, status (0=Init, 1=WaitingForPlayer, 2=Running), playerA, playerB
+//   - Error: "The Provided game ID does not exist." falls Spiel nicht existiert.
+// 
+// Frontend Workflow:
+//   1. Spieler erstellt/tritt Partie bei → erhält game_id und status
+//   2. Falls status=1 (WaitingForPlayer), startet Frontend einen Polling-Loop
+//   3. Pollt alle 1,5 Sekunden: GET /GetGame?gameId={id}
+//   4. Sobald status != 1 (also 2=Running), springt Frontend zur GameView
+// 
+// Beispiel Response:
+//   {
+//     "status": "success",
+//     "payload": {
+//       "game_id": 0,
+//       "status": 2,
+//       "playerA": { "id": 0, "name": "Alice" },
+//       "playerB": { "id": 1, "name": "Bob" }
+//     }
+//   }
+// ===================================================================
+/*
+ * Get game info / status
+ */
+app.MapGet("/GetGame", (int gameId) =>
+{
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The Provided game ID does not exist."));
+    }
+
+    return new Response(Response.ResponseStatus.Success, new {
+        game_id = game.Id,
+        status = game.Status,
+        playerA = game.PlayerA != null ? new { id = game.PlayerA.Id, name = game.PlayerA.Name } : null,
+        playerB = game.PlayerB != null ? new { id = game.PlayerB.Id, name = game.PlayerB.Name } : null
+    });
+}).WithName("GetGame");
 /*
  * Place a new Ship
  */

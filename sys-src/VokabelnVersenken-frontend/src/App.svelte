@@ -3,19 +3,136 @@
   import { onDestroy } from 'svelte';
   import logo from '../assets/logo.png';
 
+  const API_BASE_URL = 'http://localhost:5148';
+
   let showGame = false;
   let isWaiting = false;
   let waitingTimer;
+  let pollIntervalId;
+  let error = '';
+  let playerData = null;
+  let showJoinInput = false;
+  let joinGameId = '';
 
-  function startNewGame() {
+  async function callApi(endpoint, params = {}) {
+    try {
+      const url = new URL(`${API_BASE_URL}${endpoint}`);
+      Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
+      
+      const response = await fetch(url.toString());
+      const data = await response.json();
+      
+      if (data.status === 'error') {
+        // backend Error has ErrorMessage property
+        error = data.payload?.ErrorMessage || data.payload?.errorMessage || 'Ein Fehler ist aufgetreten.';
+        return null;
+      }
+
+      // success -> return payload
+      return data.payload;
+    } catch (err) {
+      error = `Verbindungsfehler: ${err.message}`;
+      return null;
+    }
+  }
+
+  function resetError() {
+    error = '';
+  }
+
+  async function handlePlayGame() {
     if (isWaiting || showGame) return;
-
+    resetError();
+    
+    const playerName = prompt('Gib deinen Namen ein:') || 'Player';
     isWaiting = true;
-    waitingTimer = setTimeout(() => {
-      showGame = true;
+    
+    const result = await callApi('/PlayGame', { name: playerName });
+    
+      if (result) {
+      playerData = result;
+      // normalize status to number
+      const statusNum = Number(result.status);
+      if (statusNum === 1) {
+        startPollingGame(result.game_id);
+      } else {
+        showGame = true;
+      }
+    } else {
       isWaiting = false;
-      waitingTimer = undefined;
-    }, 3000);
+    }
+  }
+
+  async function handleCreateGame() {
+    if (isWaiting || showGame) return;
+    resetError();
+    
+    const playerName = prompt('Gib deinen Namen ein:') || 'Player';
+    isWaiting = true;
+    
+    const result = await callApi('/CreateGame', { name: playerName });
+    
+      if (result) {
+      playerData = result;
+      const statusNum = Number(result.status);
+      if (statusNum === 1) {
+        startPollingGame(result.game_id);
+      } else {
+        showGame = true;
+      }
+    } else {
+      isWaiting = false;
+    }
+  }
+
+  function handleJoinClick() {
+    resetError();
+    showJoinInput = true;
+  }
+
+  async function handleJoinSubmit() {
+    if (!joinGameId.trim()) {
+      error = 'Bitte gib eine Spiel-ID ein.';
+      return;
+    }
+    
+    const playerName = prompt('Gib deinen Namen ein:') || 'Player';
+    isWaiting = true;
+    showJoinInput = false;
+    
+    const result = await callApi('/JoinGame', { gameId: joinGameId, name: playerName });
+    
+      if (result) {
+      playerData = result;
+      const statusNum = Number(result.status);
+      if (statusNum === 1) {
+        startPollingGame(result.game_id);
+      } else {
+        showGame = true;
+      }
+    } else {
+      isWaiting = false;
+    }
+    
+    joinGameId = '';
+  }
+
+  function startPollingGame(gameId) {
+    // ensure previous pollers cleared
+    if (pollIntervalId) clearInterval(pollIntervalId);
+    isWaiting = true;
+    pollIntervalId = setInterval(async () => {
+      const statusRes = await callApi('/GetGame', { gameId });
+      if (statusRes && typeof statusRes.status !== 'undefined') {
+        if (statusRes.status !== 1) {
+          // game started or changed
+          clearInterval(pollIntervalId);
+          pollIntervalId = undefined;
+          isWaiting = false;
+          showGame = true;
+        }
+      }
+    }, 1500);
   }
 
   function handleBack() {
@@ -23,9 +140,16 @@
       clearTimeout(waitingTimer);
       waitingTimer = undefined;
     }
+    if (pollIntervalId) {
+      clearInterval(pollIntervalId);
+      pollIntervalId = undefined;
+    }
 
     isWaiting = false;
     showGame = false;
+    error = '';
+    playerData = null;
+    showJoinInput = false;
   }
 
   onDestroy(() => {
@@ -49,22 +173,35 @@
       </div>
 
       <div class="button-row">
-        <button type="button" class="side-btn">Neue Partie erstellen</button>
-        <button on:click={startNewGame} class="start-btn" disabled={isWaiting}>
+        <button type="button" class="side-btn" on:click={handleCreateGame}>Neue Partie erstellen</button>
+        <button on:click={handlePlayGame} class="start-btn" disabled={isWaiting}>
           Neue Partie spielen
         </button>
-        <button type="button" class="side-btn">Partie beitreten</button>
+        <button type="button" class="side-btn" on:click={handleJoinClick}>Partie beitreten</button>
       </div>
 
       <div class="waiting-slot" aria-live="polite">
-        {#if isWaiting}
+        {#if showJoinInput}
+          <div class="join-input-group">
+            <input 
+              type="number" 
+              bind:value={joinGameId} 
+              placeholder="Spiel-ID" 
+              class="game-id-input"
+            />
+            <button on:click={handleJoinSubmit} class="join-submit-btn">Beitreten</button>
+            <button on:click={() => showJoinInput = false} class="join-cancel-btn">Abbrechen</button>
+          </div>
+        {:else if error}
+          <p class="error-message">{error}</p>
+        {:else if isWaiting}
           <p class="waiting">Warte auf Mitspieler</p>
         {/if}
       </div>
     </section>
   {:else}
     <section class="game">
-      <GameView on:back={handleBack} />
+      <GameView on:back={handleBack} {playerData} />
     </section>
   {/if}
 </main>
@@ -211,6 +348,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-direction: column;
+    gap: 0.5rem;
   }
   .waiting {
     margin: 0;
@@ -218,6 +357,66 @@
     font-weight: 600;
     letter-spacing: 0.02em;
     animation: pulse 1.2s ease-in-out infinite;
+  }
+  .error-message {
+    margin: 0;
+    color: #ff6b6b;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    max-width: 20rem;
+    word-wrap: break-word;
+  }
+  .join-input-group {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .game-id-input {
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    border: 1px solid rgba(91, 200, 245, 0.3);
+    background: rgba(16, 28, 40, 0.5);
+    color: #d8e8f5;
+    font-size: 0.9rem;
+    font-family: inherit;
+    min-width: 8rem;
+  }
+  .game-id-input::placeholder {
+    color: rgba(216, 232, 245, 0.5);
+  }
+  .game-id-input:focus {
+    outline: none;
+    border-color: rgba(91, 200, 245, 0.6);
+    background: rgba(16, 28, 40, 0.7);
+  }
+  .join-submit-btn, .join-cancel-btn {
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.15s ease;
+  }
+  .join-submit-btn {
+    background: linear-gradient(180deg, #0b5fff 0%, #084ad0 100%);
+    color: white;
+    box-shadow: 0 6px 16px rgba(11, 95, 255, 0.2);
+  }
+  .join-submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(11, 95, 255, 0.3);
+  }
+  .join-cancel-btn {
+    background: rgba(16, 28, 40, 0.4);
+    color: #d8e8f5;
+    border: 1px solid rgba(91, 200, 245, 0.2);
+  }
+  .join-cancel-btn:hover {
+    background: rgba(16, 28, 40, 0.6);
   }
   .game { height: 100%; padding: 0.75rem; background: #0f1923; box-sizing: border-box; overflow: hidden; }
 
