@@ -13,6 +13,9 @@
   let playerData = null;
   let showJoinInput = false;
   let joinGameId = '';
+  let showNameInput = false;
+  let playerName = '';
+  let pendingAction = null; // 'create', 'play', or 'join'
 
   async function callApi(endpoint, params = {}) {
     try {
@@ -41,48 +44,19 @@
   }
 
   async function handlePlayGame() {
-    if (isWaiting || showGame) return;
+    if (isWaiting || showGame || showNameInput) return;
     resetError();
-    
-    const playerName = prompt('Gib deinen Namen ein:') || 'Player';
-    isWaiting = true;
-    
-    const result = await callApi('/PlayGame', { name: playerName });
-    
-      if (result) {
-      playerData = result;
-      // normalize status to number
-      const statusNum = Number(result.status);
-      if (statusNum === 1) {
-        startPollingGame(result.game_id);
-      } else {
-        showGame = true;
-      }
-    } else {
-      isWaiting = false;
-    }
+    pendingAction = 'play';
+    showNameInput = true;
+    playerName = '';
   }
 
   async function handleCreateGame() {
-    if (isWaiting || showGame) return;
+    if (isWaiting || showGame || showNameInput) return;
     resetError();
-    
-    const playerName = prompt('Gib deinen Namen ein:') || 'Player';
-    isWaiting = true;
-    
-    const result = await callApi('/CreateGame', { name: playerName });
-    
-      if (result) {
-      playerData = result;
-      const statusNum = Number(result.status);
-      if (statusNum === 1) {
-        startPollingGame(result.game_id);
-      } else {
-        showGame = true;
-      }
-    } else {
-      isWaiting = false;
-    }
+    pendingAction = 'create';
+    showNameInput = true;
+    playerName = '';
   }
 
   function handleJoinClick() {
@@ -90,19 +64,23 @@
     showJoinInput = true;
   }
 
-  async function handleJoinSubmit() {
-    if (!joinGameId.trim()) {
-      error = 'Bitte gib eine Spiel-ID ein.';
+  async function handleNameSubmit() {
+    if (!playerName.trim()) {
+      error = 'Bitte gib einen Namen ein.';
       return;
     }
-    
-    const playerName = prompt('Gib deinen Namen ein:') || 'Player';
+
+    showNameInput = false;
     isWaiting = true;
-    showJoinInput = false;
-    
-    const result = await callApi('/JoinGame', { gameId: joinGameId, name: playerName });
-    
-      if (result) {
+
+    let result;
+    if (pendingAction === 'play') {
+      result = await callApi('/PlayGame', { name: playerName });
+    } else if (pendingAction === 'create') {
+      result = await callApi('/CreateGame', { name: playerName });
+    }
+
+    if (result) {
       playerData = result;
       const statusNum = Number(result.status);
       if (statusNum === 1) {
@@ -113,8 +91,45 @@
     } else {
       isWaiting = false;
     }
+
+    playerName = '';
+    pendingAction = null;
+  }
+
+  async function handleJoinSubmit() {
+    // normalize joinGameId to string for trimming, allow numeric input bindings
+    const gameIdStr = String(joinGameId || '').trim();
+    if (!gameIdStr) {
+      error = 'Bitte gib eine Spiel-ID ein.';
+      return;
+    }
+
+    showJoinInput = false;
     
+    if (!playerName.trim()) {
+      error = 'Bitte gib einen Namen ein.';
+      showJoinInput = true;
+      return;
+    }
+
+    isWaiting = true;
+    
+    const result = await callApi('/JoinGame', { gameId: Number(gameIdStr), name: playerName });
+    
+    if (result) {
+      playerData = result;
+      const statusNum = Number(result.status);
+      if (statusNum === 1) {
+        startPollingGame(result.game_id);
+      } else {
+        showGame = true;
+      }
+    } else {
+      isWaiting = false;
+    }
+
     joinGameId = '';
+    playerName = '';
   }
 
   function startPollingGame(gameId) {
@@ -150,6 +165,9 @@
     error = '';
     playerData = null;
     showJoinInput = false;
+    showNameInput = false;
+    playerName = '';
+    pendingAction = null;
   }
 
   onDestroy(() => {
@@ -181,21 +199,46 @@
       </div>
 
       <div class="waiting-slot" aria-live="polite">
-        {#if showJoinInput}
-          <div class="join-input-group">
+        {#if showNameInput}
+          <div class="input-group">
+            <input 
+              type="text" 
+              bind:value={playerName} 
+              placeholder="Dein Name" 
+              class="name-input"
+              on:keydown={(e) => e.key === 'Enter' && handleNameSubmit()}
+            />
+            <button on:click={handleNameSubmit} class="submit-btn">Spielen</button>
+            <button on:click={() => { showNameInput = false; playerName = ''; pendingAction = null; }} class="cancel-btn">Abbrechen</button>
+          </div>
+        {:else if showJoinInput}
+          <div class="input-group">
             <input 
               type="number" 
               bind:value={joinGameId} 
               placeholder="Spiel-ID" 
-              class="game-id-input"
+              class="name-input"
+              on:keydown={(e) => e.key === 'Enter' && handleJoinSubmit()}
             />
-            <button on:click={handleJoinSubmit} class="join-submit-btn">Beitreten</button>
-            <button on:click={() => showJoinInput = false} class="join-cancel-btn">Abbrechen</button>
+            <input 
+              type="text" 
+              bind:value={playerName} 
+              placeholder="Dein Name" 
+              class="name-input"
+              on:keydown={(e) => e.key === 'Enter' && handleJoinSubmit()}
+            />
+            <button on:click={handleJoinSubmit} class="submit-btn">Beitreten</button>
+            <button on:click={() => { showJoinInput = false; joinGameId = ''; playerName = ''; }} class="cancel-btn">Abbrechen</button>
           </div>
         {:else if error}
           <p class="error-message">{error}</p>
         {:else if isWaiting}
-          <p class="waiting">Warte auf Mitspieler</p>
+          <div class="waiting-with-id">
+            <p class="waiting">Warte auf Mitspieler</p>
+            {#if playerData && playerData.game_id != null}
+              <p class="game-id">Spiel‑ID: {playerData.game_id}</p>
+            {/if}
+          </div>
         {/if}
       </div>
     </section>
@@ -358,6 +401,8 @@
     letter-spacing: 0.02em;
     animation: pulse 1.2s ease-in-out infinite;
   }
+  .waiting-with-id { display: flex; gap: 0.75rem; align-items: center; }
+  .game-id { margin: 0; color: #d8e8f5; font-weight: 700; background: rgba(255,255,255,0.06); padding: 0.35rem 0.6rem; border-radius: 6px; border: 1px solid rgba(91,200,245,0.12); }
   .error-message {
     margin: 0;
     color: #ff6b6b;
@@ -416,6 +461,59 @@
     border: 1px solid rgba(91, 200, 245, 0.2);
   }
   .join-cancel-btn:hover {
+    background: rgba(16, 28, 40, 0.6);
+  }
+  /* Unified input styles for both name and join */
+  .input-group {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .name-input {
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    border: 1px solid rgba(91, 200, 245, 0.3);
+    background: rgba(16, 28, 40, 0.5);
+    color: #d8e8f5;
+    font-size: 0.9rem;
+    font-family: inherit;
+    min-width: 10rem;
+  }
+  .name-input::placeholder {
+    color: rgba(216, 232, 245, 0.5);
+  }
+  .name-input:focus {
+    outline: none;
+    border-color: rgba(91, 200, 245, 0.6);
+    background: rgba(16, 28, 40, 0.7);
+  }
+  .submit-btn, .cancel-btn {
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.15s ease;
+  }
+  .submit-btn {
+    background: linear-gradient(180deg, #0b5fff 0%, #084ad0 100%);
+    color: white;
+    box-shadow: 0 6px 16px rgba(11, 95, 255, 0.2);
+  }
+  .submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(11, 95, 255, 0.3);
+  }
+  .cancel-btn {
+    background: rgba(16, 28, 40, 0.4);
+    color: #d8e8f5;
+    border: 1px solid rgba(91, 200, 245, 0.2);
+  }
+  .cancel-btn:hover {
     background: rgba(16, 28, 40, 0.6);
   }
   .game { height: 100%; padding: 0.75rem; background: #0f1923; box-sizing: border-box; overflow: hidden; }
