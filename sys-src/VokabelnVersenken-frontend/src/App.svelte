@@ -1,7 +1,7 @@
 <script>
   import GameView from './game-view.svelte';
   import { onDestroy } from 'svelte';
-  import logo from '../../../assets/logo.png';
+  import logo from '../assets/logo.png';
 
   let showGame = false;
   let isWaiting = false;
@@ -48,9 +48,13 @@
         </div>
       </div>
 
-      <button on:click={startNewGame} class="start-btn" disabled={isWaiting}>
-        Neue Partie erstellen
-      </button>
+      <div class="button-row">
+        <button type="button" class="side-btn">Neue Partie erstellen</button>
+        <button on:click={startNewGame} class="start-btn" disabled={isWaiting}>
+          Neue Partie spielen
+        </button>
+        <button type="button" class="side-btn">Partie beitreten</button>
+      </div>
 
       <div class="waiting-slot" aria-live="polite">
         {#if isWaiting}
@@ -135,7 +139,7 @@
   }
   .slogan-right {
     top: 50%;
-    right: -10%;
+    right: -18%;
     transform: translateY(-50%);
     text-align: center;
     max-width: 34%;
@@ -153,7 +157,7 @@
   }
   .slogan-left {
     top: 50%;
-    left: -10%;
+    left: -18%;
     transform: translateY(-50%);
     text-align: center;
     max-width: 34%;
@@ -170,6 +174,29 @@
     min-width: 12rem;
     box-shadow: 0 10px 24px rgba(11, 95, 255, 0.28);
     transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  }
+  .button-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .side-btn {
+    background: linear-gradient(180deg, #0b5fff 0%, #084ad0 100%);
+    color: white;
+    border: none;
+    padding: 0.85rem 1.3rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    min-width: 12rem;
+    box-shadow: 0 10px 24px rgba(11, 95, 255, 0.28);
+    transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  }
+  .side-btn:hover:not([disabled]) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(11, 95, 255, 0.34);
   }
   .start-btn:hover:not([disabled]) {
     transform: translateY(-1px);
