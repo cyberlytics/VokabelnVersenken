@@ -85,6 +85,33 @@ app.MapGet("/CreateGame", (string name) =>
 app.MapGet("/GetError", () => new Response(Response.ResponseStatus.Error, new Error("ERROR_TEST", "This is a test error."))).WithName("GetError");
 
 /*
+ * Shoot at the enemy
+ */
+app.MapGet("/Shoot", (int gameId, int playerId, int turn, int x, int y) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The Provided game ID does not exist."));
+    }
+    // check which player is asking
+    Player player, enemy;
+    if (game.PlayerA.Id == playerId) {player = game.PlayerA; enemy = game.PlayerB; }
+    else if (game.PlayerB.Id == playerId) {player = game.PlayerB; enemy = game.PlayerA; }
+    // return error message if player does not exist in this game
+    else
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
+    }
+    
+    //TBD
+    
+    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, turn = player.Turn, board = player.Shots});
+    
+}).WithName("Shoot");
+
+/*
  * Get a vocabulary question
  */
 app.MapGet("/GetVocabularyQuestion", (int gameId, int playerId) =>
@@ -113,7 +140,6 @@ app.MapGet("/GetVocabularyQuestion", (int gameId, int playerId) =>
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, question, answers });
     
 }).WithName("GetVocabularyQuestion");
-
 
 /*
  * Place a new Ship
