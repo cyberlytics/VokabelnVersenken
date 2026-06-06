@@ -1,4 +1,6 @@
-﻿namespace VokabelnVersenkenServer;
+﻿using static VokabelnVersenkenServer.Game;
+
+namespace VokabelnVersenkenServer;
 
 public class VokabelnVersenken
 {
@@ -20,7 +22,7 @@ public class VokabelnVersenken
         GameIdCounter++;
         return game;
     }
-    
+
     public Player? AddPlayer(int gameId, string playerName)
     {
         // find game with correct ID
@@ -31,7 +33,7 @@ public class VokabelnVersenken
             // game is initialized but does not have any players
             if (game.Status == (int)Game.GameStatus.Initialized)
             {
-                game.PlayerA = new Player(PlayerIdCounter, playerName, game.BoardSizeX *  game.BoardSizeY);
+                game.PlayerA = new Player(PlayerIdCounter, playerName, game.BoardSizeX * game.BoardSizeY);
                 game.Status = (int)Game.GameStatus.WaitingForPlayer;
                 PlayerIdCounter++;
                 return game.PlayerA;
@@ -39,7 +41,7 @@ public class VokabelnVersenken
             // game is initialized and waiting for second player
             else if (game.Status == (int)Game.GameStatus.WaitingForPlayer)
             {
-                game.PlayerB = new Player(PlayerIdCounter, playerName, game.BoardSizeX *  game.BoardSizeY);
+                game.PlayerB = new Player(PlayerIdCounter, playerName, game.BoardSizeX * game.BoardSizeY);
                 game.Status = (int)Game.GameStatus.Running;
                 PlayerIdCounter++;
                 return game.PlayerB;
@@ -50,13 +52,12 @@ public class VokabelnVersenken
 
     public int addShip(int gameId, int playerId, Ship newShip)
     {
-        Game game = Games.Find(g => g.Id == gameId);
-        if (game != null)
-        {
-            int retAddShip = game.addShip(playerId, newShip);
-            return retAddShip;
-        }
-        return -1;
+        Game? game = Games.Find(g => g.Id == gameId);
+
+        if (game == null)
+            return (int)AddShipResult.ErrorGameNotFound;
+
+        return game.addShip(playerId, newShip);
     }
 
     public int ConfirmPlacement(int gameId, int playerId)
@@ -64,7 +65,7 @@ public class VokabelnVersenken
         Game? game = Games.Find(g => g.Id == gameId);
 
         if (game == null)
-            return -1;
+            return (int)ConfirmPlacementResult.ErrorGameNotFound;
 
         return game.ConfirmPlacement(playerId);
     }

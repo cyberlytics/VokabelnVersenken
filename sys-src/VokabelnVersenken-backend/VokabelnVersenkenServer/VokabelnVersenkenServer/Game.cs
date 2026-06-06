@@ -1,7 +1,29 @@
 ﻿namespace VokabelnVersenkenServer;
 
+public enum AddShipResult
+{
+    Success = 1,
+    ErrorGameNotFound = -1,
+    ErrorPlayerNotFound = -2,
+    ErrorInvalidOrientation = -3,
+    ErrorOutOfBounds = -4,
+    ErrorPlayerReady = -5,
+    ErrorInvalidType = -6,
+    ErrorTypeDuplicate = -7,
+    ErrorCollision = -8
+}
+
 public class Game
 {
+    public enum ConfirmPlacementResult
+    {
+        Success = 1,
+        ErrorGameNotFound = -1,
+        ErrorPlayerNotFound = -2,
+        ErrorNotEnoughShips = -3,
+        ErrorMissingShipTypes = -4
+    }
+
     public enum GameStatus
     {
         Initialized,
@@ -19,32 +41,42 @@ public class Game
     public Game(int id)
     {
         Id = id;
-        Status = (int) VokabelnVersenkenServer.Game.GameStatus.Initialized;
+        Status = (int)VokabelnVersenkenServer.Game.GameStatus.Initialized;
         BoardSizeX = 10;
         BoardSizeY = 10;
     }
 
     public int addShip(int playerId, Ship newShip)
     {
+        // Validate ship type
+        if (!Enum.IsDefined(typeof(ShipType), newShip.Type))
+            return (int)AddShipResult.ErrorInvalidType;
+
+        // Validate orientation
         if (newShip.Orientation != 'h' && newShip.Orientation != 'v')
         {
-            return -1;
+            return (int)AddShipResult.ErrorInvalidOrientation;
         }
 
-        if (newShip.X + (newShip.Orientation == 'h' ? newShip.Length - 1 : 0) >= BoardSizeX ||
-                newShip.Y + (newShip.Orientation == 'v' ? newShip.Length - 1 : 0) >= BoardSizeY ||
-                newShip.X < 0 || newShip.Y < 0)
-            {
-                return -1;
-            }
+        // Validate bounds
+        if (newShip.X < 0 || newShip.Y < 0 ||
+            newShip.X + (newShip.Orientation == 'h' ? newShip.Length - 1 : 0) >= BoardSizeX ||
+            newShip.Y + (newShip.Orientation == 'v' ? newShip.Length - 1 : 0) >= BoardSizeY)
+        {
+            return (int)AddShipResult.ErrorOutOfBounds;
+        }
 
         Player? actPlayer = PlayerA?.Id == playerId ? PlayerA : PlayerB?.Id == playerId ? PlayerB : null;
 
-        if (actPlayer == null || actPlayer.Ready)
+        if (actPlayer == null)
         {
-            return -1;
+            return (int)AddShipResult.ErrorPlayerNotFound;
         }
 
+        if (actPlayer.Ready)
+        {
+            return (int)AddShipResult.ErrorPlayerReady;
+        }
 
         int retAddShip = actPlayer.AddShip(newShip);
 
@@ -59,10 +91,20 @@ public class Game
             null;
 
         if (player == null)
-            return -1;
+            return (int)ConfirmPlacementResult.ErrorPlayerNotFound;
 
-        if (player.Ships.Count != 5)
-            return -1;
+        // required number of ships equals number of ship types
+        int requiredShips = Enum.GetValues(typeof(ShipType)).Length;
+
+        if (player.Ships.Count != requiredShips)
+            return (int)ConfirmPlacementResult.ErrorNotEnoughShips;
+
+        // Check that all ship types are present exactly once
+        var expectedTypes = new HashSet<int>(Enum.GetValues(typeof(ShipType)).Cast<int>());
+        var placedTypes = new HashSet<int>(player.Ships.Select(s => s.Type));
+
+        if (!expectedTypes.SetEquals(placedTypes))
+            return (int)ConfirmPlacementResult.ErrorMissingShipTypes;
 
         player.Ready = true;
 
@@ -74,6 +116,6 @@ public class Game
             Status = (int)GameStatus.Running;
         }
 
-        return 1;
+        return (int)ConfirmPlacementResult.Success;
     }
 }

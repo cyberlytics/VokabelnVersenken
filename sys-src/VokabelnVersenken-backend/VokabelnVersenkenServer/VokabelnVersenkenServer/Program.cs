@@ -146,69 +146,78 @@ app.MapGet("/GetVocabularyQuestion", (int gameId, int playerId) =>
  */
 app.MapGet("/AddShip", (int gameId, int playerId, int type, int x, int y, char orientation) =>
 {
-    if (type > 4 || type < 0)
-    {
-        return new Response(
-            Response.ResponseStatus.Error,
-            new Error(
-                "ERROR_INVALID_SHIP",
-                "The ship placement is invalid."
-            )
-        );
-    }
-
     Ship newShip = new Ship(type, x, y, orientation);
     int retAddShip = vokab.addShip(gameId, playerId, newShip);
 
-    if (retAddShip == -1)
+    switch ((AddShipResult)retAddShip)
     {
-        return new Response(
-            Response.ResponseStatus.Error,
-            new Error(
-                "ERROR_INVALID_SHIP",
-                "The ship placement is invalid."
-            )
-        );
+        case AddShipResult.Success:
+            return new Response(
+                Response.ResponseStatus.Success,
+                new
+                {
+                    game_id = gameId,
+                    player_id = playerId,
+                    ship = newShip
+                }
+            );
+        case AddShipResult.ErrorGameNotFound:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The provided game ID does not exist."));
+        case AddShipResult.ErrorPlayerNotFound:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The specified player does not belong to the game."));
+        case AddShipResult.ErrorInvalidType:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_INVALID_TYPE", "The provided ship type is invalid."));
+        case AddShipResult.ErrorInvalidOrientation:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_INVALID_ORIENTATION", "Orientation must be 'h' or 'v'."));
+        case AddShipResult.ErrorOutOfBounds:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_OUT_OF_BOUNDS", "Ship would be out of board bounds."));
+        case AddShipResult.ErrorPlayerReady:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_READY", "Player has already confirmed placement."));
+        case AddShipResult.ErrorTypeDuplicate:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_TYPE_DUPLICATE", "A ship of the same type has already been placed."));
+        case AddShipResult.ErrorCollision:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_COLLISION", "Ship would overlap or touch an existing ship."));
+        default:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_INVALID_SHIP", "The ship placement is invalid."));
     }
-
-    return new Response(
-        Response.ResponseStatus.Success,
-        new
-        {
-            game_id = gameId,
-            player_id = playerId,
-            ship = newShip
-        }
-    );
 })
 .WithName("AddShip");
 
+/*
+ * Confirm ship placement
+ */
 app.MapGet("/ConfirmPlacement", (int gameId, int playerId) =>
 {
     int result = vokab.ConfirmPlacement(gameId, playerId);
 
-    if (result == -1)
+    switch ((Game.ConfirmPlacementResult)result)
     {
-        return new Response(
-            Response.ResponseStatus.Error,
-            new Error(
-                "ERROR_PLACEMENT_INCOMPLETE",
-                "Not all required ships have been placed."
-            )
-        );
+        case Game.ConfirmPlacementResult.Success:
+            {
+                Game? game = vokab.Games.Find(g => g.Id == gameId);
+
+                return new Response(
+                    Response.ResponseStatus.Success,
+                    new
+                    {
+                        game_id = gameId,
+                        player_id = playerId,
+                        game_status = game?.Status
+                    }
+                );
+            }
+
+        case Game.ConfirmPlacementResult.ErrorGameNotFound:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The provided game ID does not exist."));
+        case Game.ConfirmPlacementResult.ErrorPlayerNotFound:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The specified player does not belong to this game."));
+        case Game.ConfirmPlacementResult.ErrorNotEnoughShips:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_NOT_ENOUGH_SHIPS", "Not all required ships have been placed."));
+        case Game.ConfirmPlacementResult.ErrorMissingShipTypes:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_MISSING_SHIP_TYPES", "All ship types must be placed exactly once."));
+        default:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_CONFIRM_PLACEMENT", "An unknown error occurred while confirming ship placement."));
     }
-
-    Game? game = vokab.Games.Find(g => g.Id == gameId);
-
-    return new Response(
-        Response.ResponseStatus.Success,
-        new
-        {
-            game_id = gameId,
-            player_id = playerId,
-            game_status = game?.Status
-        }
-    );
 })
 .WithName("ConfirmPlacement");
 

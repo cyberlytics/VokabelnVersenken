@@ -39,27 +39,29 @@ public class Player
 
     public int AddShip(Ship newShip)
     {
-        if (!IsShipValid(newShip))
-            return -1;
+        var validation = IsShipValid(newShip);
+
+        if (validation != AddShipResult.Success)
+            return (int)validation;
 
         Ships.Add(newShip);
 
-        return 1;
+        return (int)AddShipResult.Success;
     }
 
-    private bool IsShipValid(Ship newShip)
+    private AddShipResult IsShipValid(Ship newShip)
     {
         // Type darf nicht doppelt vorkommen
         if (Ships.Any(s => s.Type == newShip.Type))
-            return false;
+            return AddShipResult.ErrorTypeDuplicate;
 
-        // Schiff darf keine anderen Schiffe berühren
+        // Schiff darf keine anderen Schiffe berühren oder überlappen
         foreach (var ship in Ships)
         {
             if (newShip.CollidesOrTouches(ship))
-                return false;
+                return AddShipResult.ErrorCollision;
         }
 
-        return true;
+        return AddShipResult.Success;
     }
 }
