@@ -77,12 +77,44 @@ app.MapGet("/CreateGame", (string name) =>
     }
     
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, status = game.Status.ToString()});
-}).WithName("CreateGame"); //temp
+}).WithName("CreateGame");
 
 /*
  * Get an error message
  */
 app.MapGet("/GetError", () => new Response(Response.ResponseStatus.Error, new Error("ERROR_TEST", "This is a test error."))).WithName("GetError");
+
+/*
+ * Get a vocabulary question
+ */
+app.MapGet("/GetVocabularyQuestion", (int gameId, int playerId) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The Provided game ID does not exist."));
+    }
+    // check which player is asking
+    Player player;
+    if (game.PlayerA.Id == playerId) {player =  game.PlayerA; }
+    else if (game.PlayerB.Id == playerId) {player =  game.PlayerB; }
+    // return error message if player does not exist in this game
+    else
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
+    }
+    
+    // TBD get vocabulary from database
+
+    string question = "Baum";
+    string[] answers = { "tree", "car", "train" }; // first entry is the correct answer
+    
+    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, question, answers });
+    
+}).WithName("GetVocabularyQuestion");
+
+
 /*
  * Place a new Ship
  */
