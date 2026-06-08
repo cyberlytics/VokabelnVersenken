@@ -3,7 +3,9 @@
   import { onDestroy } from 'svelte';
   import logo from '../assets/logo.png';
 
-  const API_BASE_URL = 'http://localhost:5148';
+  // Configurable via VITE_API_BASE_URL (build-time env var).
+  // Default: relative '/api' -> proxied by nginx (prod) and Vite dev server (dev).
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
   let showGame = false;
   let isWaiting = false;
@@ -19,7 +21,8 @@
 
   async function callApi(endpoint, params = {}) {
     try {
-      const url = new URL(`${API_BASE_URL}${endpoint}`);
+      // Second arg lets relative bases (e.g. '/api') resolve against the current origin.
+      const url = new URL(`${API_BASE_URL}${endpoint}`, window.location.origin);
       Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
       
       const response = await fetch(url.toString());

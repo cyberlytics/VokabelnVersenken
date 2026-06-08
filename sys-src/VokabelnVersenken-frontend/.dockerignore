@@ -13,8 +13,11 @@
 **/venv 
 **/env 
 #**/*-secret*.* 
-#**/logs 
-#**/*.md 
-#!**/README.md 
-#**/node_modules 
-#**/*.class 
+#**/logs
+#**/*.md
+#!**/README.md
+#**/*.class
+
+# Exclude local build artifacts so the image builds from a clean state
+**/node_modules
+**/dist
