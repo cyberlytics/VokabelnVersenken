@@ -75,6 +75,8 @@ app.MapGet("/CreateGame", (string name) =>
     {
         return new Response(Response.ResponseStatus.Error, new Error("ERROR", "An Error has occured. Please try again."));
     }
+
+    game.Status = (int)Game.GameStatus.WaitingForPlayerPrivate;
     
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, status = game.Status.ToString()});
 }).WithName("CreateGame");

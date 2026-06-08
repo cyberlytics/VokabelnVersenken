@@ -39,7 +39,8 @@ public class VokabelnVersenken
                 return game.PlayerA;
             }
             // game is initialized and waiting for second player
-            else if (game.Status == (int)Game.GameStatus.WaitingForPlayer)
+            else if (game.Status == (int)Game.GameStatus.WaitingForPlayer ||
+                game.Status == (int)Game.GameStatus.WaitingForPlayerPrivate)
             {
                 game.PlayerB = new Player(PlayerIdCounter, playerName, game.BoardSizeX * game.BoardSizeY);
                 game.Status = (int)Game.GameStatus.Running;

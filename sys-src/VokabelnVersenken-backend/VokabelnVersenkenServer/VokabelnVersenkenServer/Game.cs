@@ -28,6 +28,7 @@ public class Game
     {
         Initialized,
         WaitingForPlayer,
+        WaitingForPlayerPrivate,
         Running,
         Finished
     }
