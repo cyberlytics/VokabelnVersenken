@@ -40,7 +40,24 @@
   const interval = setInterval(() => {
     if (!placementPhase && timerSeconds > 0) timerSeconds--;
   }, 1000);
-  onDestroy(() => clearInterval(interval));
+
+  function handleGlobalKeyDown(event) {
+    if (!placementPhase) return;
+    if (event.key?.toLowerCase() === 'o') {
+      event.preventDefault();
+      orientation = orientation === 'horizontal' ? 'vertical' : 'horizontal';
+    }
+  }
+
+  onDestroy(() => {
+    clearInterval(interval);
+    window.removeEventListener('keydown', handleGlobalKeyDown);
+  });
+
+  import { onMount } from 'svelte';
+  onMount(() => {
+    window.addEventListener('keydown', handleGlobalKeyDown);
+  });
 
   $: timerLabel = placementPhase ? '--' : '0:' + String(timerSeconds).padStart(2, '0');
   $: statusLabel = placementPhase ? 'Schiffe platzieren' : 'Du bist am Zug';
@@ -319,7 +336,7 @@
         <div class="card placement-card">
           <p class="vocab-prompt">{placementFeedback}</p>
           <div class="placement-actions">
-            <button class="opt" on:click={() => orientation = orientation === 'horizontal' ? 'vertical' : 'horizontal'}>
+            <button class="opt" title="Oder drücke die O-Taste" on:click={() => orientation = orientation === 'horizontal' ? 'vertical' : 'horizontal'}>
               Orientierung: {orientation === 'horizontal' ? 'Horizontal' : 'Vertikal'}
             </button>
             <button class="opt" on:click={resetPlacement}>Zurücksetzen</button>
