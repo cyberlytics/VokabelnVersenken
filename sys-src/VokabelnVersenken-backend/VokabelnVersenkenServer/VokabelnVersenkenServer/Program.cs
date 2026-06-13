@@ -106,12 +106,41 @@ app.MapGet("/Shoot", (int gameId, int playerId, int turn, int x, int y) =>
     {
         return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
     }
+
+    // update the shots map
+    int[]? shots = player.UpdateShots(x, y, game.BoardSizeX);
+    if (shots == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_INVALID_COORDINATES", "The Provided Coordinates are either out of bounds or the field has already been fired upon."));
+    }
+
+    // check which enemy ships are hit/sunken
+    int[]? board = enemy.UpdateShots(x, y, game.BoardSizeX);
     
-    //TBD
-    
-    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, turn = player.Turn, board = player.Shots});
+    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, turn = player.Turn, board});
     
 }).WithName("Shoot");
+
+app.MapGet("/GetEnemyShots", (int gameId, int playerId, int turn) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The Provided game ID does not exist."));
+    }
+    // check which player is asking
+    Player enemy;
+    if (game.PlayerA.Id == playerId) {enemy = game.PlayerB; }
+    else if (game.PlayerB.Id == playerId) {enemy = game.PlayerA; }
+    // return error message if player does not exist in this game
+    else
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
+    }
+    
+    return new Response(Response.ResponseStatus.Success, new {user_id = playerId, game_id = gameId, enemy_shots = enemy.Shots});
+}).WithName("GetEnemyShots");
 
 /*
  * Get a vocabulary question
