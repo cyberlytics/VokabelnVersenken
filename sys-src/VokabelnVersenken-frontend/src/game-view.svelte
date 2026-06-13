@@ -6,12 +6,17 @@
   const ROWS  = [1,2,3,4,5,6,7,8,9,10];
 
   const SHIPS = [
-    { name: 'Carrier',      size: 5 },
-    { name: 'Battleship',   size: 4 },
-    { name: 'Destroyer',    size: 3 },
-    { name: 'Submarine',    size: 3 },
-    { name: 'Patrol Boat',  size: 2 },
-  ];
+  { name: 'Carrier',      size: 5 },
+  { name: 'Battleship',   size: 4 },
+  { name: 'Destroyer',    size: 3 },
+  { name: 'Submarine',    size: 3 },
+  { name: 'Patrol Boat',  size: 2 },
+];
+
+// we can use this line later to get the shipplacement
+// ships = backendData.map(s => ({ ...s, hits: 0 }));
+
+let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
   let cells = {};
   let ownCells = {};
