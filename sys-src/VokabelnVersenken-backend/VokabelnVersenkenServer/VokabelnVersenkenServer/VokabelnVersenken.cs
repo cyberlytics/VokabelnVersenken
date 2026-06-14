@@ -4,10 +4,13 @@ namespace VokabelnVersenkenServer;
 
 public class VokabelnVersenken
 {
-    public List<Game> Games { get; set; }
-    public int GameIdCounter { get; set; }
-    public int PlayerIdCounter { get; set; }
+    public List<Game> Games { get; set; } // List of all currently active games
+    public int GameIdCounter { get; set; } // Counter for game ID
+    public int PlayerIdCounter { get; set; } // Counter for player ID
 
+    /*
+     * Constructor
+     */
     public VokabelnVersenken()
     {
         Games = new List<Game>();
@@ -15,6 +18,9 @@ public class VokabelnVersenken
         PlayerIdCounter = 0;
     }
 
+    /*
+     * Create a new game
+     */
     public Game AddGame()
     {
         Game game = new Game(GameIdCounter);
@@ -23,6 +29,9 @@ public class VokabelnVersenken
         return game;
     }
 
+    /*
+     * Add a player to a game
+     */
     public Player? AddPlayer(int gameId, string playerName)
     {
         // find game with correct ID
@@ -51,16 +60,22 @@ public class VokabelnVersenken
         return null;
     }
 
-    public int addShip(int gameId, int playerId, Ship newShip)
+    /*
+     * Add a ship to a players board
+     */
+    public int AddShip(int gameId, int playerId, Ship newShip)
     {
         Game? game = Games.Find(g => g.Id == gameId);
 
         if (game == null)
             return (int)AddShipResult.ErrorGameNotFound;
 
-        return game.addShip(playerId, newShip);
+        return game.AddShip(playerId, newShip);
     }
 
+    /*
+     * Confirm the ship placement for a player
+     */
     public int ConfirmPlacement(int gameId, int playerId)
     {
         Game? game = Games.Find(g => g.Id == gameId);

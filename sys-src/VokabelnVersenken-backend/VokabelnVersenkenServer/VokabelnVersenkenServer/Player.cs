@@ -21,6 +21,9 @@ public class Player
     public bool Ready { get; set; }
     public int[] Shots { get; set; }
 
+    /*
+     * Constructor
+     */
     public Player(int id, string name, int boardSize)
     {
         Id = id;
@@ -34,6 +37,9 @@ public class Player
         Shots = new int[boardSize];
     }
 
+    /*
+     * Update the hit map with the new shot
+     */
     public int[]? UpdateShots(int x, int y, int boardSizeX)
     {
         if (Shots[y * boardSizeX + x] == (int)FieldStatus.Water)
@@ -44,6 +50,9 @@ public class Player
         return null;
     }
 
+    /*
+     * Check which shots are hits and if a ship is sunken
+     */
     public int[] CheckForHits(int[] shots, int boardSizeX)
     {
         foreach (Ship ship in Ships)

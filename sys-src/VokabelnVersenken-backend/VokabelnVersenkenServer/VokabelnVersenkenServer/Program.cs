@@ -134,12 +134,15 @@ app.MapGet("/Shoot", (int gameId, int playerId, int turn, int x, int y) =>
     }
 
     // check which enemy ships are hit/sunken
-    int[]? board = enemy.UpdateShots(x, y, game.BoardSizeX);
+    int[] board = enemy.CheckForHits(shots, game.BoardSizeX);
     
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, turn = player.Turn, board});
     
 }).WithName("Shoot");
 
+/*
+ * Get all the shots of the enemy
+ */
 app.MapGet("/GetEnemyShots", (int gameId, int playerId, int turn) =>
 {
     // check if game exists
@@ -188,7 +191,6 @@ app.MapGet("/GetVocabularyQuestion", (int gameId, int playerId) =>
     string[] answers = { "tree", "car", "train" }; // first entry is the correct answer
     
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, question, answers });
-    
 }).WithName("GetVocabularyQuestion");
 
 /*
@@ -197,7 +199,7 @@ app.MapGet("/GetVocabularyQuestion", (int gameId, int playerId) =>
 app.MapGet("/AddShip", (int gameId, int playerId, int type, int x, int y, char orientation) =>
 {
     Ship newShip = new Ship(type, x, y, orientation);
-    int retAddShip = vokab.addShip(gameId, playerId, newShip);
+    int retAddShip = vokab.AddShip(gameId, playerId, newShip);
 
     switch ((AddShipResult)retAddShip)
     {

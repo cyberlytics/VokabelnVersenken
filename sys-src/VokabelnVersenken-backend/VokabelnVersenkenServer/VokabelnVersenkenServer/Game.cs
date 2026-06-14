@@ -39,6 +39,9 @@ public class Game
     public Player PlayerA { get; set; }
     public Player PlayerB { get; set; }
 
+    /*
+     * Constructor
+     */
     public Game(int id)
     {
         Id = id;
@@ -47,7 +50,10 @@ public class Game
         BoardSizeY = 10;
     }
 
-    public int addShip(int playerId, Ship newShip)
+    /*
+     * Add a ship to a players board
+     */
+    public int AddShip(int playerId, Ship newShip)
     {
         // Validate ship type
         if (!Enum.IsDefined(typeof(ShipType), newShip.Type))
@@ -84,6 +90,9 @@ public class Game
         return retAddShip;
     }
 
+    /*
+     * Confirm the ship placement for a player
+     */
     public int ConfirmPlacement(int playerId)
     {
         Player? player =
