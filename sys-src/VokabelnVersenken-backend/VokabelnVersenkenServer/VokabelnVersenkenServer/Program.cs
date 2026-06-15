@@ -194,6 +194,30 @@ app.MapGet("/GetVocabularyQuestion", (int gameId, int playerId) =>
 }).WithName("GetVocabularyQuestion");
 
 /*
+ * Get the name of a specific player
+ */
+app.MapGet("/GetPlayerName", (int gameId, int playerId) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The Provided game ID does not exist."));
+    }
+    // check which player is asking
+    Player player;
+    if (game.PlayerA.Id == playerId) {player =  game.PlayerA; }
+    else if (game.PlayerB.Id == playerId) {player =  game.PlayerB; }
+    // return error message if player does not exist in this game
+    else
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
+    }
+
+    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, player_name = player.Name});
+}).WithName("GetPlayerName");
+
+/*
  * Place a new Ship
  */
 app.MapGet("/AddShip", (int gameId, int playerId, int type, int x, int y, char orientation) =>
