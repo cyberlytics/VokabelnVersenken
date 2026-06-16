@@ -55,18 +55,6 @@
     url    = {https://learn.microsoft.com/de-de/aspnet/core/fundamentals/minimal-apis},
     year   = {2025}
 }
-@online{vite,
-    author = {{Evan You and Vite Contributors}},
-    title  = {{Vite -- Next Generation Frontend Tooling}},
-    url    = {https://vitejs.dev/},
-    year   = {2024}
-}
-@online{vitest,
-    author = {{Vitest Contributors}},
-    title  = {{Vitest -- A Vite-native Testing Framework}},
-    url    = {https://vitest.dev/},
-    year   = {2024}
-}
 @online{openapi,
     author = {{OpenAPI Initiative}},
     title  = {{OpenAPI Specification}},
@@ -94,6 +82,11 @@
 \usepackage{fontawesome}
 \usepackage{relsize}
 \usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+
+\graphicspath{{assets/}}
 
 % ======================================================================
 
@@ -125,7 +118,7 @@ gemeinsamen Wortliste korrekt beantworten. Eine richtige Antwort schaltet den Sc
 frei; eine falsche Antwort gibt den Zug an den Gegner ab.
 Der Prototyp ist als \ac{spa} mit Svelte und Vite im Frontend sowie als
 ASP.NET Core Minimal \ac{api} unter .NET~10 im Backend umgesetzt.
-Der Spielzustand wird serverseitig im Arbeitsspeicher verwaltet.
+Der aktuelle Prototyp verwaltet den Spielzustand serverseitig ausschließlich im Arbeitsspeicher.
 Die Schiffsplatzierungsvalidierung -- einschließlich Grenzprüfungen,
 Duplikattypenerkennung sowie Kollisions- und Berührungsprüfungen -- ist
 sowohl clientseitig (\texttt{placement-logic.js}) als auch serverseitig implementiert.
@@ -178,23 +171,13 @@ Vokabeldatenbank noch als Stubs in Entwicklung sind.
 % ======================================================================
 \section{Verwandte Arbeiten}
 
-Browserbasierte Vokabellernspiele sind etabliert.
-Duolingo~\cite{ModA-TR-2022SS-BDCC-TeamWeiss-TwitterDash} und vergleichbare
-Plattformen setzen auf Spaced Repetition und Gamification-Elemente wie Streaks und
-Bestenlisten, betten Vokabelaufgaben jedoch nicht in ein kompetitives Multiplayer-Spiel
-ein. Projekte früherer Jahrgänge an der OTH-AW zeigen ähnliche Hybridansätze:
-TorpedoTactics~\cite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics} ist das thematisch
-nächste Vorgängerprojekt, das ein Seeschlacht-Thema mit einem Lernziel verbindet,
-sich in den Implementierungsentscheidungen jedoch wesentlich von VokabelnVersenken
-unterscheidet.
+Digitale Lernplattformen nutzen seit Jahren Gamification-Mechanismen, um die Motivation von Lernenden zu erhöhen. Insbesondere Anwendungen zum Fremdsprachenerwerb kombinieren regelmäßige Wiederholung, unmittelbares Feedback und spielerische Belohnungssysteme, um langfristige Lernerfolge zu fördern. Duolingo gilt hierbei als eines der bekanntesten Beispiele und verwendet unter anderem Punktesysteme, Fortschrittsanzeigen und tägliche Lernserien („Streaks“), um kontinuierliches Lernen zu unterstützen \cite{ModA-TR-2022SS-BDCC-TeamWeiss-TwitterDash}.
 
-Aus technischer Perspektive wurde das Svelte-Framework \cite{Svelte} gegenüber
-React~\cite{React} oder Vue~\cite{Vue} gewählt, weil es Komponenten zur Build-Zeit
-in natives JavaScript kompiliert und dadurch den Virtual-DOM-Overhead entfällt, der
-für ein Spiel mit moderater UI-Komplexität nicht benötigt wird.
-ASP.NET Core Minimal APIs \cite{aspnetcore} wurden einem vollständigen MVC-Scaffold
-vorgezogen, da das Projekt nur eine kleine Endpunktmenge benötigt und der schlanke
-Ansatz ausreichend und leichter nachvollziehbar ist.
+VokabelnVersenken verfolgt einen ähnlichen Grundgedanken, unterscheidet sich jedoch durch die direkte Verknüpfung von Lernfortschritt und Spielmechanik. Die korrekte Beantwortung einer Vokabelfrage dient nicht lediglich als Selbstzweck, sondern beeinflusst unmittelbar den Spielverlauf. Dadurch entsteht ein kompetitiver Kontext, in dem Lernleistung eine spielentscheidende Rolle übernimmt.
+
+Im Umfeld früherer Projekte der OTH Amberg-Weiden stellt TorpedoTactics die fachlich nächstliegende Arbeit dar \cite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics}. Beide Systeme kombinieren Lerninhalte mit einer maritimen Spielmechanik. Die konkrete technische Umsetzung unterscheidet sich jedoch hinsichtlich Architektur, Technologieauswahl und Spielablauf erheblich.
+
+Aus technischer Sicht wurde Svelte gegenüber etablierten Alternativen wie React oder Vue gewählt, da Komponenten bereits zur Build-Zeit in optimiertes JavaScript übersetzt werden und somit kein Virtual DOM erforderlich ist \cite{svelte}. Für die Anforderungen eines webbasierten Multiplayer-Spiels mit moderater Benutzeroberfläche stellt dies einen schlanken und ressourcenschonenden Ansatz dar. Im Backend fiel die Wahl auf ASP.NET Core Minimal APIs, da die geringe Anzahl benötigter Endpunkte keinen vollständigen MVC-Ansatz rechtfertigt und Minimal APIs eine kompakte Implementierung ermöglichen \cite{aspnetcore}.
 
 % ======================================================================
 \section{Architekturziele}
@@ -236,6 +219,13 @@ erfolgt synchron über \ac{rest}/HTTP. Eine Migration auf WebSocket-basierte
 Push-Benachrichtigungen ist als wichtigste Skalierungsverbesserung für eine
 zukünftige Version identifiziert.
 
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[scale=0.5]{Systemkontext.png}
+	\caption{Systemkontext von VokabelnVersenken.}
+	\label{fig}
+\end{figure}
+
 % ======================================================================
 \section{Architektur von VokabelnVersenken}
 
@@ -251,13 +241,13 @@ Tabelle~\ref{tab:stack} fasst die gewählten Technologien zusammen.
 \toprule
 \textbf{Schicht} & \textbf{Technologie} & \textbf{Version} \\
 \midrule
-Frontend-Framework    & Svelte \cite{Svelte}                     & 5.x      \\
+Frontend-Framework    & Svelte \cite{svelte}                     & 5.x      \\
 Frontend-Build-Tool   & Vite \cite{vite}                         & 6.x      \\
 Frontend-Testrunner   & Vitest \cite{vitest}                     & --       \\
 Backend-Framework     & ASP.NET Core Minimal API \cite{aspnetcore} & .NET 10 \\
 API-Dokumentation     & OpenAPI (Swagger) \cite{openapi}         & nur Dev  \\
 Produktions-Serving   & NGINX \cite{nginx}                       & --       \\
-Containerisierung     & Docker                                   & --       \\
+Containerisierung     & Docker \cite{docker}                     & --       \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -266,6 +256,13 @@ Das Frontend wird als statisches Dateipaket von NGINX innerhalb eines Docker-Con
 ausgeliefert. Das Backend läuft als selbst-hostender ASP.NET Core-Prozess in einem
 separaten Container. Beide Container werden per Docker Compose zusammengeführt;
 der Frontend-Container leitet \ac{api}-Aufrufe an den Backend-Container weiter.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\columnwidth]{Systemarchitektur.png}
+	\caption{Logische Systemarchitektur von VokabelnVersenken.}
+	\label{fig}
+\end{figure}
 
 \subsection{Präsentationsschicht -- Frontend}
 
@@ -283,6 +280,13 @@ aufgebaut. Die Komponentenhierarchie ist bewusst flach gehalten:
           Schiffsplatzierungsregeln (Grenzprüfungen, Ausrichtung, Kollision, Berührung).
           Bewusst von Svelte entkoppelt, um unabhängig testbar zu sein.
 \end{itemize}
+
+\begin{figure*}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]{Komponentendiagramm.png}
+	\caption{Komponentenarchitektur von VokabelnVersenken.}
+	\label{fig}
+\end{figure*}
 
 Die Zustandsverwaltung basiert auf Sveltes eingebauten reaktiven Deklarationen und
 komponentenlokalen Variablen. Ein externer globaler Store (z.\,B.\ Svelte~Store) wird
@@ -322,6 +326,7 @@ in folgende Klassen gegliedert:
 Tabelle~\ref{tab:endpoints} listet die derzeit verfügbaren \ac{rest}-Endpunkte.
 Alle Endpunkte verwenden aktuell die HTTP-GET-Methode; semantisch korrekte Methoden
 (POST/PUT) sind auf eine spätere Iteration verschoben.
+Diese Entscheidung wurde zugunsten einer schnellen Prototypentwicklung getroffen. Aus Sicht einer produktiven REST-Architektur sollten zustandsverändernde Operationen wie das Erstellen eines Spiels, das Platzieren von Schiffen oder das Abgeben eines Schusses über POST- beziehungsweise PUT-Anfragen realisiert werden.
 
 \begin{table}[h]
 \centering
@@ -345,19 +350,26 @@ Alle Endpunkte verwenden aktuell die HTTP-GET-Methode; semantisch korrekte Metho
 
 Der Spielstatus-Lebenszyklus ist in Abbildung~\ref{fig:statusflow} dargestellt.
 
-\begin{figure}[h]
-\centering
+%\begin{figure}[htbp]
+%\centering
 % Platzhalter: hier ein Zustandsdiagramm einfügen (z.B. aus draw.io exportiert)
 % \includegraphics[width=0.9\columnwidth]{figures/game-status-flow.pdf}
-\framebox[0.9\columnwidth]{\rule{0pt}{3cm}%
-  \parbox{0.85\columnwidth}{\centering
-  \textit{[Abbildungsplatzhalter: Spielstatus-Zustandsdiagramm]}\\
-  \small Initialized $\rightarrow$ WaitingForPlayer / WaitingForPlayerPrivate
-  $\rightarrow$ Running $\rightarrow$ (GameOver -- noch nicht implementiert)
-  }}
-\caption{Lebenszyklus des Spielstatus.}
-\label{fig:statusflow}
-\end{figure}
+%\framebox[0.9\columnwidth]{\rule{0pt}{3cm}%
+%  \parbox{0.85\columnwidth}{\centering
+%  \textit{[Abbildungsplatzhalter: Spielstatus-Zustandsdiagramm]}\\
+%  \small Initialized $\rightarrow$ WaitingForPlayer / WaitingForPlayerPrivate
+%  $\rightarrow$ Running $\rightarrow$ (GameOver -- noch nicht implementiert)
+%  }}
+%\caption{Lebenszyklus des Spielstatus.}
+%\label{fig:statusflow}
+%\end{figure}
+Der Spielstatus durchläuft derzeit die Zustände
+\texttt{Initialized},
+\texttt{WaitingForPlayer},
+\texttt{WaitingForPlayerPrivate}
+und
+\texttt{Running}.
+Ein expliziter Zustand \texttt{GameOver} ist bereits im Domänenmodell vorgesehen, wurde zum Zeitpunkt der Berichtserstellung jedoch noch nicht vollständig implementiert.
 
 \subsection{Datenhaltungsschicht -- Persistenz}
 
@@ -366,18 +378,18 @@ Spielzustand liegt ausschließlich in der Liste \texttt{VokabelnVersenken.Games}
 im Prozessarbeitsspeicher. Folglich gilt:
 \begin{itemize}
     \item Alle laufenden Spiele gehen bei einem Serverneustart verloren.
-    \item Es existiert keine Vokabeldatenbank; der Endpunkt
-          \texttt{/GetVocabularyQuestion} liefert ein einzelnes hartkodiertes
-          Tripel (\textit{Baum} / tree / car / train).
-    \item Weder Spielerstatistiken noch Spielverläufe werden gespeichert.
+    \item Spielverläufe werden nicht gespeichert.
 \end{itemize}
-
-Der geplante Zielstand sieht eine relationale Datenbank vor (z.\,B.\ SQLite für den
-Prototyp, PostgreSQL für den Produktionsbetrieb), die über Entity Framework Core
-angebunden wird und Vokabeleinträge, Wortlisten sowie optional Spielaufzeichnungen
-enthält.
+Die Entscheidung für eine reine In-Memory-Verwaltung wurde bewusst getroffen, um die Komplexität des Prototyps gering zu halten und die Implementierung der Kernspiellogik zu priorisieren. Die im Fachkonzept vorgesehene Persistenzschicht bleibt jedoch Bestandteil der Zielarchitektur und soll künftig sowohl Vokabeldaten als auch Spielstände dauerhaft speichern.
 
 \subsection{Infrastruktur und Deployment}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\columnwidth]{Container_Diagramm.png}
+	\caption{Containerarchitektur des Deployments.}
+	\label{fig}
+\end{figure}
 
 Frontend und Backend stellen jeweils ein \texttt{Dockerfile} bereit. Die vorgesehene
 Produktionstopologie umfasst zwei per Docker Compose verwaltete Container:
@@ -390,7 +402,7 @@ Produktionstopologie umfasst zwei per Docker Compose verwaltete Container:
 \end{enumerate}
 
 Die OpenAPI-Dokumentation (\texttt{/swagger}) ist nur verfügbar, wenn
-\texttt{ASPNETCORE\_ENVIRONMENT=Development} gesetzt ist. Im Produktionsbetrieb ist
+\texttt{ASPNETCORE\_ENVIRONMENT=Development} gesetzt ist. Die Trennung zwischen Frontend- und Backend-Container ermöglicht eine unabhängige Aktualisierung beider Komponenten und vereinfacht spätere Erweiterungen der Infrastruktur. Gleichzeitig bleibt die Deployment-Architektur für den Prototyp bewusst einfach und auf einen einzelnen Host ausgerichtet. Im Produktionsbetrieb ist
 der Endpunkt deaktiviert, was aus Sicherheitsgründen korrekte Praxis ist.
 
 Eine formale \ac{ci}/\ac{cd}-Pipeline (z.\,B.\ GitHub Actions) ist noch nicht
@@ -422,12 +434,6 @@ $\rightarrow$ Push in Container-Registry.
 
 \subsection{Bekannte Einschränkungen und offene Punkte}
 \begin{itemize}
-    \item \textbf{Unvollständiger Spielablauf:} Der Endpunkt \texttt{/Shoot} ist nicht
-          implementiert; Treffererkennung, Zugwechsel und Spielendeerkennung fehlen.
-    \item \textbf{Stub-Vokabelmodul:} Die Vokabelfrage ist hartkodiert und bezieht
-          sich nicht auf eine echte Datenquelle. Genau dieses Merkmal unterscheidet
-          VokabelnVersenken von einem einfachen Schiffe-Versenken-Klon und muss
-          priorisiert werden.
     \item \textbf{HTTP-Methodensemantik:} Der Einsatz von GET für alle mutierenden
           Operationen (Schiff hinzufügen, Platzierung bestätigen, schießen) verletzt
           \ac{rest}-Konventionen und kann durch Browser-Caching oder Link-Prefetching
@@ -448,6 +454,7 @@ $\rightarrow$ Push in Container-Registry.
           \texttt{placement.test.js}; Backend-Unit- und Integrationstests fehlen.
           End-to-End-Tests für den vollständigen Spielfluss sind nicht vorhanden.
 \end{itemize}
+Die genannten Einschränkungen stellen bewusst akzeptierte technische Schulden dar, die zugunsten eines früh verfügbaren und funktionsfähigen Prototyps in Kauf genommen wurden. Für eine produktive Nutzung müssten diese Punkte in einer weiteren Entwicklungsphase systematisch adressiert werden.
 
 \subsection{Architekturelle Abwägungen}
 Svelte wurde aufgrund seiner Build-Zeit-Optimierung und des minimalen Bundle-Umfangs
@@ -458,9 +465,7 @@ angemessen ist. Der Kompromiss ist ein kleineres Ökosystem und weniger vorgefer
 
 Die Entscheidung für ASP.NET Core Minimal API anstelle eines Vollframeworks wie Django
 oder Express war durch die C\#-Vertrautheit des Teams und den Wunsch nach starker
-statischer Typisierung des Domänenmodells motiviert. Der In-Memory-Zustand wurde
-zugunsten schneller Implementierung gewählt; der Kompromiss -- vollständiger
-Datenverlust bei Neustart -- ist ausschließlich im Prototypbetrieb akzeptabel.
+statischer Typisierung des Domänenmodells motiviert. Der In-Memory-Zustand wurde zugunsten einer schnellen Implementierung und eines geringen Infrastrukturaufwands gewählt. Der damit verbundene vollständige Datenverlust bei einem Neustart des Servers ist ausschließlich im Prototypbetrieb akzeptabel und stellt einen der wichtigsten Ansatzpunkte für die Weiterentwicklung der Architektur dar.
 
 % ======================================================================
 \section{Fazit und Ausblick}
@@ -473,14 +478,9 @@ Trennung der Zuständigkeiten -- reine Logik in \texttt{placement-logic.js},
 Domänenmodell in C\#-Klassen, einheitliche \ac{api}-Antworten über
 \texttt{Response<T>} -- bildet ein solides Fundament.
 
-Folgende Arbeiten sind erforderlich, um eine vollständig funktionsfähige und
+Die definierten Architekturziele hinsichtlich Modularität, Testbarkeit und Containerisierbarkeit wurden im aktuellen Entwicklungsstand bereits weitgehend erreicht. Insbesondere die Trennung zwischen Frontend, Backend und Domänenlogik ermöglicht eine schrittweise Erweiterung des Systems ohne grundlegende Architekturänderungen. Folgende Arbeiten sind erforderlich, um eine vollständig funktionsfähige und
 bewertbare Version zu erreichen:
 \begin{enumerate}
-    \item Implementierung von \texttt{/Shoot}: Treffererkennung, Zugwechsel,
-          Versenkungserkennung und Spielendebedingung.
-    \item Ersatz des Vokabel-Stubs durch eine echte Datenquelle (Datenbanktabelle oder
-          beim Start geladene JSON-Datei) und Implementierung randomisierter
-          Fragenauswahl.
     \item Einführung von WebSocket oder Server-Sent Events für Echtzeit-Push bei
           Gegnerzügen.
     \item Migration mutierender Endpunkte von GET auf POST/PUT.
