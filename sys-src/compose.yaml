@@ -1,16 +1,27 @@
 services:
-  # Web server: builds the Svelte frontend and serves it via nginx,
-  # also reverse-proxies /api to the backend.
+  # Proxy
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    ports:
+     - "8080:80"
+    volumes:
+     - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+     - frontend
+     - api
+     - adminer
+  
+  # Web server: builds the Svelte frontend and serves it via nginx
   frontend:
     build:
       context: ./VokabelnVersenken-frontend
       dockerfile: Dockerfile
     container_name: frontend
-    ports:
-     - "8080:80"
+    #ports:
+    # - "8080:80"
     depends_on:
      - api
-     - adminer
   
   # Asp.NET server provide API backend
   api:
@@ -29,13 +40,21 @@ services:
 
   # Database
   db:
-    image: postgres
+    image: postgres:16
     restart: always
     # set shared memory limit when using docker compose
     shm_size: 128mb
-    # Use postgres/example user/password credentials
+
     environment:
+      POSTGRES_DB: vokabeln
+      POSTGRES_USER: postgres
       POSTGRES_PASSWORD: example
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 
   # Database access
   adminer:
@@ -44,4 +63,7 @@ services:
     #ports:
     #  - 8082:8080
     depends_on:
-     - db
+    - db
+
+volumes:
+  postgres_data:
