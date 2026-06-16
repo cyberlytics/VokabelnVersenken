@@ -1,16 +1,22 @@
 <script>
   import { createEventDispatcher, onDestroy } from 'svelte';
+  export let playerData = null;
 
   const COLS = ['A','B','C','D','E','F','G','H','I','J'];
   const ROWS  = [1,2,3,4,5,6,7,8,9,10];
 
   const SHIPS = [
-    { name: 'Carrier',      size: 5 },
-    { name: 'Battleship',   size: 4 },
-    { name: 'Destroyer',    size: 3 },
-    { name: 'Submarine',    size: 3 },
-    { name: 'Patrol Boat',  size: 2 },
-  ];
+  { name: 'Carrier',      size: 5 },
+  { name: 'Battleship',   size: 4 },
+  { name: 'Destroyer',    size: 3 },
+  { name: 'Submarine',    size: 3 },
+  { name: 'Patrol Boat',  size: 2 },
+];
+
+// we can use this line later to get the shipplacement
+// ships = backendData.map(s => ({ ...s, hits: 0 }));
+
+let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
   let cells = {};
   let ownCells = {};
@@ -40,7 +46,54 @@
   const interval = setInterval(() => {
     if (!placementPhase && timerSeconds > 0) timerSeconds--;
   }, 1000);
-  onDestroy(() => clearInterval(interval));
+
+  function handleGlobalKeyDown(event) {
+    if (!placementPhase) return;
+    if (event.key?.toLowerCase() === 'o') {
+      event.preventDefault();
+      orientation = orientation === 'horizontal' ? 'vertical' : 'horizontal';
+    }
+  }
+
+  onDestroy(() => {
+    clearInterval(interval);
+    window.removeEventListener('keydown', handleGlobalKeyDown);
+  });
+
+  import { onMount } from 'svelte';
+  onMount(() => {
+    window.addEventListener('keydown', handleGlobalKeyDown);
+  });
+
+  // Frontend API helper (same pattern as in App.svelte)
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
+
+  async function callApi(endpoint, params = {}) {
+    try {
+      const url = new URL(`${API_BASE_URL}${endpoint}`, window.location.origin);
+      Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
+      const response = await fetch(url.toString());
+      const data = await response.json();
+      if (data.status === 'error') {
+        placementFeedback = data.payload?.ErrorMessage || data.payload?.errorMessage || 'Ein Fehler ist aufgetreten.';
+        return null;
+      }
+      return data.payload;
+    } catch (err) {
+      placementFeedback = `Verbindungsfehler: ${err.message}`;
+      return null;
+    }
+  }
+
+  function mapShipNameToType(name) {
+    // Backend ShipType enum: PatrolBoat=0, Submarine=1, Destroyer=2, Battleship=3, Carrier=4
+    return name === 'Carrier' ? 4
+      : name === 'Battleship' ? 3
+      : name === 'Destroyer' ? 2
+      : name === 'Submarine' ? 1
+      : name === 'Patrol Boat' ? 0
+      : 0;
+  }
 
   $: timerLabel = placementPhase ? '--' : '0:' + String(timerSeconds).padStart(2, '0');
   $: statusLabel = placementPhase ? 'Schiffe platzieren' : 'Du bist am Zug';
@@ -200,10 +253,40 @@
 
   function finishPlacement() {
     if (!allShipsPlaced) return;
-    placementPhase = false;
-    feedback = 'Deine Flotte ist platziert. Beantworte die Vokabelfrage, um zu schießen.';
-    // TODO: Hier können die finalen Schiffspositionen an das Backend gesendet werden.
-    //       z.B. sendPlacedShips(placedShips)
+    // Send all placed ships to backend (one AddShip call per ship), then confirm placement
+    (async () => {
+      if (!playerData || playerData.game_id == null || playerData.user_id == null) {
+        placementFeedback = 'Spieler- oder Spielinformationen fehlen.';
+        return;
+      }
+
+      const gameId = Number(playerData.game_id);
+      const playerId = Number(playerData.user_id);
+
+      // send each ship via AddShip
+      for (const s of placedShips) {
+        const start = s.positions[0];
+        const col = start[0];
+        const row = Number(start.slice(1));
+        const x = COLS.indexOf(col);
+        const y = row - 1; // backend uses 0-based coordinates
+        const type = mapShipNameToType(s.name);
+        const orientChar = (s.orientation === 'horizontal' ? 'h' : 'v');
+
+        const res = await callApi('/AddShip', { gameId, playerId, type, x, y, orientation: orientChar });
+        if (!res) {
+          // placementFeedback is set inside callApi on error
+          return;
+        }
+      }
+
+      // confirm placement
+      const confirmRes = await callApi('/ConfirmPlacement', { gameId, playerId });
+      if (!confirmRes) return;
+
+      placementPhase = false;
+      feedback = 'Deine Flotte ist platziert. Beantworte die Vokabelfrage, um zu schießen.';
+    })();
   }
 
   function clearHover() {
@@ -319,7 +402,7 @@
         <div class="card placement-card">
           <p class="vocab-prompt">{placementFeedback}</p>
           <div class="placement-actions">
-            <button class="opt" on:click={() => orientation = orientation === 'horizontal' ? 'vertical' : 'horizontal'}>
+            <button class="opt" title="Oder drücke die O-Taste" on:click={() => orientation = orientation === 'horizontal' ? 'vertical' : 'horizontal'}>
               Orientierung: {orientation === 'horizontal' ? 'Horizontal' : 'Vertikal'}
             </button>
             <button class="opt" on:click={resetPlacement}>Zurücksetzen</button>

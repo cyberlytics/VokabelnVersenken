@@ -1,7 +1,8 @@
 # Learn about building .NET container images:
 # https://github.com/dotnet/dotnet-docker/blob/main/samples/README.md
+ARG BUILDPLATFORM="linux/amd64"
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-ARG TARGETARCH
+ARG TARGETARCH="x64"
 WORKDIR /source
 
 # Copy project file and restore as distinct layers
