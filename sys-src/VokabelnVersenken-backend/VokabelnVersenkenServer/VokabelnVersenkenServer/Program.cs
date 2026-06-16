@@ -10,34 +10,34 @@ builder.Services.AddDbContext<VokabelnContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Add Swagger to test the API
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddOpenApiDocument(config =>
+{
+    config.DocumentName = "VokabelnVersenken";
+    config.Title = "VokabelnVersenken API";
+    config.Version = "1.0.0";
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    
+    // Enable Swagger
+    app.UseOpenApi();
+    app.UseSwaggerUi(config =>
+    {
+        config.DocumentTitle = "VokabelnVersenken API";
+        config.Path = "/swagger";
+        config.DocumentPath = "/swagger/{documentName}/swagger.json";
+        config.DocExpansion = "list";
+    });
 }
 
 app.UseHttpsRedirection();
-
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-    {
-        var forecast = Enumerable.Range(1, 5).Select(index =>
-                new WeatherForecast
-                (
-                    DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                    Random.Shared.Next(-20, 55),
-                    summaries[Random.Shared.Next(summaries.Length)]
-                ))
-            .ToArray();
-        return forecast;
-    })
-    .WithName("GetWeatherForecast");
 
 VokabelnVersenken vokab = new VokabelnVersenken(); //temp
 
@@ -98,9 +98,11 @@ app.MapGet("/CreateGame", (string name) =>
     {
         return new Response(Response.ResponseStatus.Error, new Error("ERROR", "An Error has occured. Please try again."));
     }
+
+    game.Status = (int)Game.GameStatus.WaitingForPlayerPrivate;
     
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, status = game.Status.ToString()});
-}).WithName("CreateGame"); //temp
+}).WithName("CreateGame");
 
 /*
  * Get a vocabulary question
@@ -187,80 +189,197 @@ async (int gameId, int playerId, VokabelnContext db) =>
  * Get an error message
  */
 app.MapGet("/GetError", () => new Response(Response.ResponseStatus.Error, new Error("ERROR_TEST", "This is a test error."))).WithName("GetError");
+
+/*
+ * Shoot at the enemy
+ */
+app.MapGet("/Shoot", (int gameId, int playerId, int turn, int x, int y) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The Provided game ID does not exist."));
+    }
+    // check which player is asking
+    Player player, enemy;
+    if (game.PlayerA.Id == playerId) {player = game.PlayerA; enemy = game.PlayerB; }
+    else if (game.PlayerB.Id == playerId) {player = game.PlayerB; enemy = game.PlayerA; }
+    // return error message if player does not exist in this game
+    else
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
+    }
+
+    // update the shots map
+    int[]? shots = player.UpdateShots(x, y, game.BoardSizeX);
+    if (shots == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_INVALID_COORDINATES", "The Provided Coordinates are either out of bounds or the field has already been fired upon."));
+    }
+
+    // check which enemy ships are hit/sunken
+    int[] board = enemy.CheckForHits(shots, game.BoardSizeX);
+    
+    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, turn = player.Turn, board});
+    
+}).WithName("Shoot");
+
+/*
+ * Get all the shots of the enemy
+ */
+app.MapGet("/GetEnemyShots", (int gameId, int playerId, int turn) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The Provided game ID does not exist."));
+    }
+    // check which player is asking
+    Player enemy;
+    if (game.PlayerA.Id == playerId) {enemy = game.PlayerB; }
+    else if (game.PlayerB.Id == playerId) {enemy = game.PlayerA; }
+    // return error message if player does not exist in this game
+    else
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
+    }
+    
+    return new Response(Response.ResponseStatus.Success, new {user_id = playerId, game_id = gameId, enemy_shots = enemy.Shots});
+}).WithName("GetEnemyShots");
+
+/*
+ * Get a vocabulary question
+ */
+app.MapGet("/GetVocabularyQuestion", (int gameId, int playerId) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The Provided game ID does not exist."));
+    }
+    // check which player is asking
+    Player player;
+    if (game.PlayerA.Id == playerId) {player =  game.PlayerA; }
+    else if (game.PlayerB.Id == playerId) {player =  game.PlayerB; }
+    // return error message if player does not exist in this game
+    else
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
+    }
+    
+    // TBD get vocabulary from database
+
+    string question = "Baum";
+    string[] answers = { "tree", "car", "train" }; // first entry is the correct answer
+    
+    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, question, answers });
+}).WithName("GetVocabularyQuestion");
+
+/*
+ * Get the name of a specific player
+ */
+app.MapGet("/GetPlayerName", (int gameId, int playerId) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The Provided game ID does not exist."));
+    }
+    // check which player is asking
+    Player player;
+    if (game.PlayerA.Id == playerId) {player =  game.PlayerA; }
+    else if (game.PlayerB.Id == playerId) {player =  game.PlayerB; }
+    // return error message if player does not exist in this game
+    else
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
+    }
+
+    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, player_name = player.Name});
+}).WithName("GetPlayerName");
+
 /*
  * Place a new Ship
  */
 app.MapGet("/AddShip", (int gameId, int playerId, int type, int x, int y, char orientation) =>
 {
-    if (type > 4 || type < 0)
-    {
-        return new Response(
-            Response.ResponseStatus.Error,
-            new Error(
-                "ERROR_INVALID_SHIP",
-                "The ship placement is invalid."
-            )
-        );
-    }
-
     Ship newShip = new Ship(type, x, y, orientation);
-    int retAddShip = vokab.addShip(gameId, playerId, newShip);
+    int retAddShip = vokab.AddShip(gameId, playerId, newShip);
 
-    if (retAddShip == -1)
+    switch ((AddShipResult)retAddShip)
     {
-        return new Response(
-            Response.ResponseStatus.Error,
-            new Error(
-                "ERROR_INVALID_SHIP",
-                "The ship placement is invalid."
-            )
-        );
+        case AddShipResult.Success:
+            return new Response(
+                Response.ResponseStatus.Success,
+                new
+                {
+                    game_id = gameId,
+                    player_id = playerId,
+                    ship = newShip
+                }
+            );
+        case AddShipResult.ErrorGameNotFound:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The provided game ID does not exist."));
+        case AddShipResult.ErrorPlayerNotFound:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The specified player does not belong to the game."));
+        case AddShipResult.ErrorInvalidType:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_INVALID_TYPE", "The provided ship type is invalid."));
+        case AddShipResult.ErrorInvalidOrientation:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_INVALID_ORIENTATION", "Orientation must be 'h' or 'v'."));
+        case AddShipResult.ErrorOutOfBounds:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_OUT_OF_BOUNDS", "Ship would be out of board bounds."));
+        case AddShipResult.ErrorPlayerReady:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_READY", "Player has already confirmed placement."));
+        case AddShipResult.ErrorTypeDuplicate:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_TYPE_DUPLICATE", "A ship of the same type has already been placed."));
+        case AddShipResult.ErrorCollision:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_COLLISION", "Ship would overlap or touch an existing ship."));
+        default:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_INVALID_SHIP", "The ship placement is invalid."));
     }
-
-    return new Response(
-        Response.ResponseStatus.Success,
-        new
-        {
-            game_id = gameId,
-            player_id = playerId,
-            ship = newShip
-        }
-    );
 })
 .WithName("AddShip");
 
+/*
+ * Confirm ship placement
+ */
 app.MapGet("/ConfirmPlacement", (int gameId, int playerId) =>
 {
     int result = vokab.ConfirmPlacement(gameId, playerId);
 
-    if (result == -1)
+    switch ((Game.ConfirmPlacementResult)result)
     {
-        return new Response(
-            Response.ResponseStatus.Error,
-            new Error(
-                "ERROR_PLACEMENT_INCOMPLETE",
-                "Not all required ships have been placed."
-            )
-        );
+        case Game.ConfirmPlacementResult.Success:
+            {
+                Game? game = vokab.Games.Find(g => g.Id == gameId);
+
+                return new Response(
+                    Response.ResponseStatus.Success,
+                    new
+                    {
+                        game_id = gameId,
+                        player_id = playerId,
+                        game_status = game?.Status
+                    }
+                );
+            }
+
+        case Game.ConfirmPlacementResult.ErrorGameNotFound:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The provided game ID does not exist."));
+        case Game.ConfirmPlacementResult.ErrorPlayerNotFound:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The specified player does not belong to this game."));
+        case Game.ConfirmPlacementResult.ErrorNotEnoughShips:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_NOT_ENOUGH_SHIPS", "Not all required ships have been placed."));
+        case Game.ConfirmPlacementResult.ErrorMissingShipTypes:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_MISSING_SHIP_TYPES", "All ship types must be placed exactly once."));
+        default:
+            return new Response(Response.ResponseStatus.Error, new Error("ERROR_CONFIRM_PLACEMENT", "An unknown error occurred while confirming ship placement."));
     }
-
-    Game? game = vokab.Games.Find(g => g.Id == gameId);
-
-    return new Response(
-        Response.ResponseStatus.Success,
-        new
-        {
-            game_id = gameId,
-            player_id = playerId,
-            game_status = game?.Status
-        }
-    );
 })
 .WithName("ConfirmPlacement");
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
