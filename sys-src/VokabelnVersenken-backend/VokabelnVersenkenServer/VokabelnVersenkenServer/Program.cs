@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using VokabelnVersenkenServer;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -5,6 +6,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<VokabelnContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 
@@ -97,6 +101,87 @@ app.MapGet("/CreateGame", (string name) =>
     
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, status = game.Status.ToString()});
 }).WithName("CreateGame"); //temp
+
+/*
+ * Get a vocabulary question
+ */
+app.MapGet("/GetVocabularyQuestion",
+async (int gameId, int playerId, VokabelnContext db) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+
+    if (game == null)
+    {
+        return new Response(
+            Response.ResponseStatus.Error,
+            new Error(
+                "ERROR_GAME_NOT_FOUND",
+                "The Provided game ID does not exist."
+            )
+        );
+    }
+
+    // check which player is asking
+    Player player;
+
+    if (game.PlayerA.Id == playerId)
+    {
+        player = game.PlayerA;
+    }
+    else if (game.PlayerB.Id == playerId)
+    {
+        player = game.PlayerB;
+    }
+    else
+    {
+        return new Response(
+            Response.ResponseStatus.Error,
+            new Error(
+                "ERROR_PLAYER_NOT_FOUND",
+                "The Provided player ID does not exist for this game."
+            )
+        );
+    }
+
+    // Get random vocabulary from database
+    var count = await db.Vocabulary.CountAsync();
+
+    if (count == 0)
+    {
+        return new Response(
+            Response.ResponseStatus.Error,
+            new Error(
+                "ERROR_NO_VOCABULARY",
+                "No vocabulary found."
+            )
+        );
+    }
+
+    var vocabulary = await db.Vocabulary
+        .Skip(Random.Shared.Next(count))
+        .FirstAsync();
+
+    string question = vocabulary.GermanWord;
+
+    string[] answers =
+    {
+        vocabulary.EnglishWord,
+        vocabulary.WrongWord1,
+        vocabulary.WrongWord2
+    };
+
+    return new Response(
+        Response.ResponseStatus.Success,
+        new
+        {
+            user_id = player.Id,
+            game_id = game.Id,
+            question,
+            answers
+        }
+    );
+}).WithName("GetVocabularyQuestion");
 
 /*
  * Get an error message
