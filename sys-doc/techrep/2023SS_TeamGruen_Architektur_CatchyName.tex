@@ -3,41 +3,30 @@
 \pdfoutput=1 % pdflatex hint for arxiv.org (within first 5 lines)
 
 % Class cs-techrep.cls loads biblatex / biber with predefined options
-\addbibresource{embedded.bib}       % its content is declared below, embedded within this tex-file
-\addbibresource{webdev_commons.bib} % includes REST, React, Angular, Vue, Svelte, Docker, AWS-*, Socket.IO, and many more!
-\addbibresource{cpn_all_all.bib}    % includes all previous CyberLytics@OTH-AW technical reports
+\addbibresource{embedded.bib}
+\addbibresource{webdev_commons.bib}
+\addbibresource{cpn_all_all.bib}
 
 % ======================================================================
 % EDIT THESE:
 
-\cstechrepAuthorListTex{Vorname1 Nachname1, Vorname2 Nachname2, Vorname3 Nachname3, Vorname4 Nachname4,\\ Vorname5 Nachname5, Vorname6 Nachname6, Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
-\cstechrepAuthorListBib{Vorname1 Nachname1 and Vorname2 Nachname2 and Vorname3 Nachname3 and Vorname4 Nachname4 and Vorname5 Nachname5 and Vorname6 Nachname6 and Christoph P. Neumann}
+\cstechrepAuthorListTex{Martina Dotzler, Lukas Heberl, Franziska Kugler, Niklas Schmitt, Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
+\cstechrepAuthorListBib{Martina Dotzler and Lukas Heberl and Franziska Kugler and Niklas Schmitt and Christoph P. Neumann}
 
-% Capitalization: https://capitalizemytitle.com/style/Chicago/
-\cstechrepTitleTex{CatchyName: A MEVN-based Cloud Application for Incidence Figures and Vaccination Progress}
- % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
+\cstechrepTitleTex{VokabelnVersenken: Ein Svelte- und ASP.NET-basiertes Multiplayer-Vokabellernspiel}
 \cstechrepTitleBib{{\cstechrepTitleTex}}
 
-\cstechrepDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
-%\cstechrepDepartment{CyberLytics\-/Lab an der Fakultät Elektrotechnik, Medien und Informatik} % DE
+\cstechrepDepartment{CyberLytics\-/Lab an der Fakult\"{a}t Elektrotechnik, Medien und Informatik}
 \cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
-\cstechrepAddress{Amberg, Germany}
-%\cstechrepAddress{Amberg, Deutschland} % DE
-\cstechrepType{Technical Report}
-%\cstechrepType{Technischer Bericht} % DE
-\cstechrepYear{2024}
-\cstechrepMonth{3}
-\cstechrepNumber{CL-TR-\cstechrepYear{}-42}
-\cstechrepLang{english}  % en-US
-%\cstechrepLang{ngerman} % DE
-
-% Special remark on babel/csquotes terminology in regard with US-vs-UK:
-% en-US  = [english]/[american]/[usenglish] (+ [canadian])
-% en-UK  =           [british] /[ukenglish] (+ [australian]) <OXFORD>
-% For cs-techrep (like ACM), the recommended english variant is en-US!
+\cstechrepAddress{Amberg, Deutschland}
+\cstechrepType{Technischer Bericht}
+\cstechrepYear{2026}
+\cstechrepMonth{6}
+\cstechrepNumber{CL-TR-\cstechrepYear{}-XX}
+\cstechrepLang{ngerman}
 
 % DO NOT DELETE THIS:
-\filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
+\filecontentsForceExpansion|[]
 \begin{filecontents*}[overwrite]{selfref.bib}
     @TECHREPORT{selfref,
         author = {|cstechrepAuthorListBib},
@@ -52,37 +41,35 @@
 \end{filecontents*}
 
 % ======================================================================
-% EDIT THIS:
 
 \begin{filecontents}[overwrite]{embedded.bib}
-@online{ieee2015howto,
-    author = {Michael Shell},
-    title = {How to Use the {IEEEtran} \LaTeX\ Class},
-    url = {http://mirrors.ctan.org/macros/latex/contrib/IEEEtran/IEEEtran_HOWTO.pdf},
-    year = {2015}
+@online{dotnet10,
+    author = {{Microsoft}},
+    title  = {{.NET 10 Dokumentation}},
+    url    = {https://learn.microsoft.com/de-de/dotnet/},
+    year   = {2025}
 }
-@online{ieee2018formattingrules,
-    author = {{IEEE}},
-    title = {Conference Template and Formatting Specifications},
-    url = {https://www.ieee.org/content/dam/ieee-org/ieee/web/org/conferences/Conference-template-A4.doc},
-    year = {2018}
+@online{aspnetcore,
+    author = {{Microsoft}},
+    title  = {{ASP.NET Core Minimal APIs}},
+    url    = {https://learn.microsoft.com/de-de/aspnet/core/fundamentals/minimal-apis},
+    year   = {2025}
 }
-@online{iaria2014formattingrules,
-    author = {{IARIA}},
-    title = {Formatting Rules},
-    url = {http://www.iaria.org/formatting.doc},
-    year = {2014}
+@online{openapi,
+    author = {{OpenAPI Initiative}},
+    title  = {{OpenAPI Specification}},
+    url    = {https://spec.openapis.org/oas/latest.html},
+    year   = {2024}
 }
-@online{iaria2009editorialrules,
-    _author = {Cosmin Dini},
-    author = {{IARIA}},
-    title = {Editorial Rules},
-    url = {https://www.iaria.org/editorialrules.html},
-    year = {2009}
+@online{nginx,
+    author = {{F5 Inc.}},
+    title  = {{NGINX Dokumentation}},
+    url    = {https://nginx.org/en/docs/},
+    year   = {2024}
 }
 @online{languagetool,
     author = {{LanguageTooler GmbH}},
-    title  = {{LangueTool}},
+    title  = {{LanguageTool}},
     url    = {https://languagetool.org/overleaf}
 }
 @online{overleaf,
@@ -92,125 +79,421 @@
 }
 \end{filecontents}
 
-\usepackage{fontawesome} % i.a., \faWarning{}
-\usepackage{relsize}     % i.a., \textsmaller{...}
-\usepackage{lipsum}      % for blindtext
+\usepackage{fontawesome}
+\usepackage{relsize}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+
+\graphicspath{{assets/}}
 
 % ======================================================================
 
-% cf. https://ctan.org/pkg/acronym
-% Usage:
-% singular, within sentence       = \ac{gui}
-% singular, beginning of sentence = \Ac{gui}
-% plural, within sentence         = \acp{gui}
-% plural, beginning of sentence   = \Acp{gui}
 \begin{acronym}
-    \acro{gui}[GUI]{Graphical User Interface}
-    \acro{ide}[IDE]{Integrated Development Environment}
+    \acro{spa}[SPA]{Single Page Application}
+    \acro{api}[API]{Application Programming Interface}
+    \acro{rest}[REST]{Representational State Transfer}
+    \acro{ui}[UI]{Benutzeroberfl\"{a}che}
+    \acro{dto}[DTO]{Data Transfer Object}
+    \acro{ci}[CI]{Continuous Integration}
+    \acro{cd}[CD]{Continuous Deployment}
+    \acro{sbom}[SBOM]{Software Bill of Materials}
 \end{acronym}
 
-% https://www.silbentrennung24.de/
-% https://www.hyphenation24.com/
-\hyphenation{block-chain block-chains Ethe-re-um}
+\hyphenation{Vo-ka-beln-Ver-sen-ken Plat-zie-rungs-lo-gik}
 
 \begin{document}
 \selectlanguage{\cstechrepLang}
 
 \maketitle
 
+% ======================================================================
 \begin{abstract}
-\lipsum[1][3-10]
-\{\,\faWarning{}The abstract does neither mention a teaching module nor a team/project,
-it is a summary of the content, thus, the objectives and architecture.
-Do NOT remove the abstract \faWarning{}, this section is mandatory.
-You should consider comparing your self-written abstract with the result of a generative AI that summarizes your content after you have written a nearly stable draft version. However, do not use a verbatim copy to replace your abstract, just use generative AI for inspirational purposes.\}
+VokabelnVersenken ist ein browserbasiertes Multiplayer-Spiel, das die klassische
+Mechanik von Schiffe-Versenken mit einer interaktiven Vokabelübung verbindet.
+Zwei Spieler treten gegeneinander an: Bevor ein Spieler einen Schuss auf die
+gegnerische Flotte abfeuern darf, muss er zunächst eine Vokabelfrage aus einer
+gemeinsamen Wortliste korrekt beantworten. Eine richtige Antwort schaltet den Schuss
+frei; eine falsche Antwort gibt den Zug an den Gegner ab.
+Der Prototyp ist als \ac{spa} mit Svelte und Vite im Frontend sowie als
+ASP.NET Core Minimal \ac{api} unter .NET~10 im Backend umgesetzt.
+Der aktuelle Prototyp verwaltet den Spielzustand serverseitig ausschließlich im Arbeitsspeicher.
+Die Schiffsplatzierungsvalidierung -- einschließlich Grenzprüfungen,
+Duplikattypenerkennung sowie Kollisions- und Berührungsprüfungen -- ist
+sowohl clientseitig (\texttt{placement-logic.js}) als auch serverseitig implementiert.
+Der Bericht beschreibt die Architekturentscheidungen, den aktuellen Implementierungs\-stand,
+offene technische Lücken sowie den Ausblick auf die Arbeiten, die für ein vollständig
+spielbares und produktionsreifes System noch erforderlich sind.
 \end{abstract}
 
-% A list of IEEE Computer Society appoved keywords can be obtained at
-% http://www.computer.org/mc/keywords/keywords.htm
 \begin{IEEEkeywords}
-template; lorem ipsum.
+Svelte; ASP.NET Core; Minimal API; Multiplayer; Vokabellernen; Schiffe Versenken;
+Single Page Application; .NET~10
 \end{IEEEkeywords}
 
-\section{Introduction and Objectives \textbar{} Functional Requirements \textbar{} Problem Statement}
+% ======================================================================
+\section{Einleitung und Zielsetzung}
 
-The cs-techrep formatting is adopted both from \textsmaller{IEEE} \cite{ieee2018formattingrules} and \textsmaller{IARIA} \cite{iaria2014formattingrules} styles.
-The cs-techrep \LaTeX\ class is based on \textsmaller{IEEE}tran class \cite{ieee2015howto}.
-In addition, be aware of the supplementary \textsmaller{IARIA} editorial rules \cite{iaria2009editorialrules} \faWarning{} that provide a beginner-friendly set of further advices.
-It is recommended to use a grammar tool, e.\,g., the LanguageTool \cite{languagetool} browser plugin in combination with Overleaf \cite{overleaf}.
+Der Erwerb von Fremdsprachenvokabular stellt eine anhaltende Herausforderung im
+Sprachunterricht dar. Klassischen Drill-and-Practice-Methoden fehlen häufig die
+motivationalen Eigenschaften, die Lernende langfristig einbinden. Gamification --
+die Einbettung von Lernaufgaben in spielerische Mechaniken -- hat sich als wirksames
+Mittel erwiesen, um intrinsische Motivation und Behaltensleistung zu steigern
+\cite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics}.
 
-The title of your paper should not exceed two lines \faWarning{}. In exceptional cases, three lines might be allowed. A four-line-title is absolutely forbidden (hint: use the longer form in the abstract).
+VokabelnVersenken begegnet diesem Problem, indem Vokabelabruf direkt an ein
+kompetitives rundenbasiertes Spiel gekoppelt wird. Die Kernregel ist einfach:
+Wer eine Vokabelfrage richtig beantwortet, darf einen Schuss abgeben; wer falsch
+antwortet, gibt den Zug ab. Dies schafft eine bedeutungsvolle, risikoarme Konsequenz
+für Fehler und liefert unmittelbares, kontextualisiertes Feedback.
 
-For capitalization of titles and section headings, use a web tool like \href{https://capitalizemytitle.com/style/Chicago/}{Capitalize My Title} \faWarning{} with the option \texttt{Chicago} for capitalization rules by Chicago Manual of Style (CMOS).
+Die aus dem Konzeptpapier abgeleiteten funktionalen Anforderungen lauten:
+\begin{itemize}
+    \item Zwei-Spieler-Online-Sitzungen, beigetretbar über einen Raumcode
+          (öffentlich oder privat).
+    \item Eine Platzierungsphase mit klassischen Schiffe-Versenken-Regeln
+          (fünf Schiffstypen, kein Berühren benachbarter Schiffe).
+    \item Ein rundenbasierter Spielablauf: Vokabelfrage $\rightarrow$ Antwort
+          $\rightarrow$ (ggf.) Schuss $\rightarrow$ Ergebnis $\rightarrow$ nächster Zug.
+    \item Serverseitige Durchsetzung aller Spielregeln.
+    \item Eine Vokabeldatenbank, die Fragen mit je einer richtigen und zwei
+          Distraktoren bereitstellt.
+    \item Ein Spielende-Overlay mit der Option, eine neue Partie zu starten.
+\end{itemize}
 
-The pipe symbol \textquote{\textbar{}} in the section headings represents alternatives! Choose one and remove the others \faWarning{}. The selectively provided quoted terms are special German alternatives. You may deviate from the structure of this example document and its exemplary section headings.
+Der vorliegende Bericht umfasst Architektur, Entwurfsentscheidungen, aktuellen
+Implementierungsstand, Teststrategie und Deployment-Ansatz des Prototyps zum
+Abgabezeitpunkt. Das Backend ist bewusst begrenzt: Schiffsplatzierung und
+Sessionverwaltung sind implementiert, während die Schussmechanik und die
+Vokabeldatenbank noch als Stubs in Entwicklung sind.
 
-The problem statement needs to be written from perspective of a subject-matter expert (\textquote{Fachkonzept}). Like an elevator pitch / mission statement \faWarning{} and NOT from a technical perspective.
+% ======================================================================
+\section{Verwandte Arbeiten}
 
-\section{Optional: Related Work \textbar{} State of the Art \textbar{} Methods \textbar{} Data Acquisition}
-\lipsum[2]
+Digitale Lernplattformen nutzen seit Jahren Gamification-Mechanismen, um die Motivation von Lernenden zu erhöhen. Insbesondere Anwendungen zum Fremdsprachenerwerb kombinieren regelmäßige Wiederholung, unmittelbares Feedback und spielerische Belohnungssysteme, um langfristige Lernerfolge zu fördern. Duolingo gilt hierbei als eines der bekanntesten Beispiele und verwendet unter anderem Punktesysteme, Fortschrittsanzeigen und tägliche Lernserien („Streaks“), um kontinuierliches Lernen zu unterstützen \cite{ModA-TR-2022SS-BDCC-TeamWeiss-TwitterDash}.
 
-\section{Architectural Goals} % \textbar{} \textquote{Architekturziele}}
-Provides
-(1) a visualization of the external systems and users with which the system interacts (\textquote{Kontextabgrenzung}),
-(2) the most important technical and organizational preconditions (\textquote{Rahmenbedingungen}),
-(3) quality/non-functional requirements (\textquote{Qualitätsziele}), and/or
-(4) architectural style design decisions with formative patterns of the solution (\textquote{Architekturstil})
-as well as (5) the applied programming language(s).
+VokabelnVersenken verfolgt einen ähnlichen Grundgedanken, unterscheidet sich jedoch durch die direkte Verknüpfung von Lernfortschritt und Spielmechanik. Die korrekte Beantwortung einer Vokabelfrage dient nicht lediglich als Selbstzweck, sondern beeinflusst unmittelbar den Spielverlauf. Dadurch entsteht ein kompetitiver Kontext, in dem Lernleistung eine spielentscheidende Rolle übernimmt.
 
-\section{Architecture of CatchyName \textbar{} Results \textbar{} Structural Design \textbar{} \textquote{Bausteinsicht}}
+Im Umfeld früherer Projekte der OTH Amberg-Weiden stellt TorpedoTactics die fachlich nächstliegende Arbeit dar \cite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics}. Beide Systeme kombinieren Lerninhalte mit einer maritimen Spielmechanik. Die konkrete technische Umsetzung unterscheidet sich jedoch hinsichtlich Architektur, Technologieauswahl und Spielablauf erheblich.
 
-\subsection{Technology Stack \textbar{} Overall System} %\textbar{} \textquote{Gesamtsystem}}
-Provides
-(1) design decisions based on the previously defined requirements and
-(2) a visualization of the functional structure at top level including relationships (\textquote{Grobe Zerlegung}), thus, gives an overview on modules, frameworks, and middleware.
+Aus technischer Sicht wurde Svelte gegenüber etablierten Alternativen wie React oder Vue gewählt, da Komponenten bereits zur Build-Zeit in optimiertes JavaScript übersetzt werden und somit kein Virtual DOM erforderlich ist \cite{svelte}. Für die Anforderungen eines webbasierten Multiplayer-Spiels mit moderater Benutzeroberfläche stellt dies einen schlanken und ressourcenschonenden Ansatz dar. Im Backend fiel die Wahl auf ASP.NET Core Minimal APIs, da die geringe Anzahl benötigter Endpunkte keinen vollständigen MVC-Ansatz rechtfertigt und Minimal APIs eine kompakte Implementierung ermöglichen \cite{aspnetcore}.
 
-In discussions of multi-tier architecture, layer is often used interchangeably -- and mistakenly -- for tier. They aren't the same. A \textquote{layer} refers to a functional division of the software, but a \textquote{tier} refers to a functional division of the software that runs on infrastructure separate from the other divisions. The Contacts app on your phone, for example, is a three-layer application, but a single-tier application, because all three layers run on your phone.
+% ======================================================================
+\section{Architekturziele}
 
-In discussions concerning multi-tier architecture, the term \textquote{layer} is frequently misused interchangeably with \textquote{tier}, despite their distinct meanings. A layer denotes a functional partition within the software, whereas a tier signifies a functional division that operates on separate infrastructure from other divisions/tiers. For instance, the Camera app or Settings app on your phone exemplifies a three-layer application but remains a single-tier application since all three layers run on your phone.
+\subsection{Kontextabgrenzung}
+Das System interagiert mit zwei symmetrischen Benutzerrollen (Spieler~A und Spieler~B),
+die jeweils einen modernen Webbrowser verwenden. Externe Authentifizierungsdienste
+oder Drittanbieter-Datenquellen sind nicht erforderlich; einzige externe Abhängigkeit
+ist eine Vokabelquelle (derzeit ein Stub).
 
+\subsection{Rahmenbedingungen}
+\begin{itemize}
+    \item Das Projekt muss innerhalb eines Semesters von einem Studierendenteam
+          abgeschlossen werden.
+    \item Frontend und Backend müssen mit Docker containerisierbar sein, um
+          reproduzierbare Deployments zu ermöglichen.
+    \item Kommerzielle Cloud-Dienste sind nicht verpflichtend; ein Single-Host-Deployment
+          ist für den Prototyp ausreichend.
+\end{itemize}
 
-\subsection{Presentation Tier \textbar{} Frontend}
-\lipsum[3]
+\subsection{Qualitätsziele}
+\begin{enumerate}
+    \item \textbf{Korrektheit:} Spielregeln (Platzierung, Zugreihenfolge, Schussauflösung)
+          werden serverseitig durchgesetzt.
+    \item \textbf{Einfachheit:} Der Quellcode muss für alle Teammitglieder verständlich
+          sein; minimale externe Abhängigkeiten werden bevorzugt.
+    \item \textbf{Deploybarkeit:} Ein einziger \texttt{docker-compose}-Aufruf soll
+          das gesamte System starten.
+    \item \textbf{Testbarkeit:} Domänenlogik muss von \ac{ui}-Code getrennt sein,
+          um Unit-Tests ohne Browser zu ermöglichen.
+\end{enumerate}
 
-\subsection{Application Tier \textbar{} Backend \textbar{} \textquote{Anwendungskern}}
-\lipsum[4]
+\subsection{Architekturstil}
+VokabelnVersenken folgt einer klassischen dreischichtigen Client-Server-Architektur:
+Präsentationsschicht (Svelte-\ac{spa}), Anwendungsschicht (ASP.NET Core) und --
+sobald implementiert -- Datenhaltungsschicht (relationale Datenbank für Vokabeln und
+optional für persistierte Spielverläufe). Die Kommunikation zwischen den Schichten
+erfolgt synchron über \ac{rest}/HTTP. Eine Migration auf WebSocket-basierte
+Push-Benachrichtigungen ist als wichtigste Skalierungsverbesserung für eine
+zukünftige Version identifiziert.
 
-\subsection{Data Tier \textbar{} Persistence}
-\lipsum[5]
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[scale=0.5]{Systemkontext.png}
+	\caption{Systemkontext von VokabelnVersenken.}
+	\label{fig}
+\end{figure}
 
-\subsection{Optional: Infrastructure and Deployment \textbar{} Distribution Perspective \textbar{} \textquote{Verteilungssicht}}
-Provides (1) information about configuration, exact software versions, SBOM, DevOps, Cloud, AWS, and others.
-Should add (2) security-related considerations or disclaimers.
-Could include (3) a software bill of materials (SBOM), at least for the major libraries or frameworks.
+% ======================================================================
+\section{Architektur von VokabelnVersenken}
 
+\subsection{Technologie-Stack und Gesamtsystem}
 
-\section{Discussion \textbar{} Evaluation \textbar{} \\ Lessons Learned \textbar{} Impediments}
-\lipsum[6]
+Tabelle~\ref{tab:stack} fasst die gewählten Technologien zusammen.
 
-\section{Conclusion and Future Work \textbar{} \\ \textquote{Fazit und Ausblick}}
-\lipsum[7]
+\begin{table}[h]
+\centering
+\caption{Technologie-Stack}
+\label{tab:stack}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Schicht} & \textbf{Technologie} & \textbf{Version} \\
+\midrule
+Frontend-Framework    & Svelte \cite{svelte}                     & 5.x      \\
+Frontend-Build-Tool   & Vite \cite{vite}                         & 6.x      \\
+Frontend-Testrunner   & Vitest \cite{vitest}                     & --       \\
+Backend-Framework     & ASP.NET Core Minimal API \cite{aspnetcore} & .NET 10 \\
+API-Dokumentation     & OpenAPI (Swagger) \cite{openapi}         & nur Dev  \\
+Produktions-Serving   & NGINX \cite{nginx}                       & --       \\
+Containerisierung     & Docker \cite{docker}                     & --       \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-%%% Previous TechReps
-\nocite{ModA-TR-2023SS-WAE-TeamWeiss-Neunerln}
-\nocite{ModA-TR-2023SS-BDCC-TeamRot-CompVisPipeline}
-\nocite{ModA-TR-2023SS-BDCC-TeamBlau-NauticalNonsense}
-\nocite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics}
-\nocite{ModA-TR-2023SS-BCN-TeamCyan-Stockbird}
-\nocite{ModA-TR-2023SS-BCN-TeamBlau-FancyChess}
-\nocite{ModA-TR-2023WS-SWT-TeamRot-SGDb}
-\nocite{ModA-TR-2023WS-SWT-TeamGruen-OPCUANetzwerk}
-\nocite{ModA-TR-2022SS-WAE-TeamWeiss-WoIstMeinGeld}
-\nocite{ModA-TR-2022SS-BDCC-TeamWeiss-TwitterDash}
-\nocite{ModA-TR-2022SS-BDCC-TeamRot-Reddiment}
-\nocite{ModA-TR-2022SS-BDCC-TeamGruen-ExplosionGuy}
-\nocite{ModA-TR-2022SS-BDCC-TeamCyan-OTHWiki}
-\nocite{ModA-TR-2022WS-SWT-TeamGruen-Graphvio}
-\nocite{ModA-TR-2021SS-WAE-TeamWeiss-CovidDashboard}
-\nocite{ModA-TR-2021SS-WAE-TeamRot-FireForceDefense}
-\nocite{ModA-TR-2021SS-WAE-TeamGruen-MedPlanner}
+Das Frontend wird als statisches Dateipaket von NGINX innerhalb eines Docker-Containers
+ausgeliefert. Das Backend läuft als selbst-hostender ASP.NET Core-Prozess in einem
+separaten Container. Beide Container werden per Docker Compose zusammengeführt;
+der Frontend-Container leitet \ac{api}-Aufrufe an den Backend-Container weiter.
 
-% ======== References =========
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\columnwidth]{Systemarchitektur.png}
+	\caption{Logische Systemarchitektur von VokabelnVersenken.}
+	\label{fig}
+\end{figure}
+
+\subsection{Präsentationsschicht -- Frontend}
+
+Das Frontend ist als Svelte-\ac{spa} mit Vite als Build- und Entwicklungsserver
+aufgebaut. Die Komponentenhierarchie ist bewusst flach gehalten:
+
+\begin{itemize}
+    \item \texttt{main.js} -- Einstiegspunkt; bindet die Wurzelkomponente ein.
+    \item \texttt{App.svelte} -- Wurzelkomponente; verwaltet übergeordnetes Routing
+          und Session-Zustand (Spiel-ID, Spieler-ID, aktive Ansicht).
+    \item \texttt{game-view.svelte} -- primärer Spielbildschirm; steuert die drei
+          aufeinanderfolgenden Phasen -- Platzierung, Vokabelfrage und Schussausführung --
+          als reaktive Zustandsmaschinen innerhalb einer einzelnen Komponente.
+    \item \texttt{lib/placement-logic.js} -- reines JavaScript-Modul mit sämtlichen
+          Schiffsplatzierungsregeln (Grenzprüfungen, Ausrichtung, Kollision, Berührung).
+          Bewusst von Svelte entkoppelt, um unabhängig testbar zu sein.
+\end{itemize}
+
+\begin{figure*}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]{Komponentendiagramm.png}
+	\caption{Komponentenarchitektur von VokabelnVersenken.}
+	\label{fig}
+\end{figure*}
+
+Die Zustandsverwaltung basiert auf Sveltes eingebauten reaktiven Deklarationen und
+komponentenlokalen Variablen. Ein externer globaler Store (z.\,B.\ Svelte~Store) wird
+über das nativ Bereitgestellte hinaus nicht verwendet; dies ist bei der aktuellen
+Komponententiefe ausreichend, sollte jedoch bei wachsendem Komponentenbaum überdacht
+werden.
+
+Das Deployment-Artefakt des Frontends ist ein statisches Bundle, erzeugt durch
+\texttt{vite build} und ausgeliefert von NGINX. \texttt{nginx.conf} und
+\texttt{Dockerfile} sind bereits im Repository vorhanden.
+
+\subsection{Anwendungsschicht -- Backend}
+
+Das Backend ist ein ASP.NET Core Minimal \ac{api}-Projekt unter .NET~10. Eine einzelne
+Programmdatei (\texttt{Program.cs}) deklariert alle \ac{rest}-Endpunkte und hält eine
+Singleton-Instanz des \texttt{VokabelnVersenken}-Spielmanagers. Das Domänenmodell ist
+in folgende Klassen gegliedert:
+
+\begin{itemize}
+    \item \textbf{\texttt{VokabelnVersenken}} -- übergeordnete Spielverwaltung;
+          pflegt die Liste aktiver Spiele sowie monoton steigende Zähler für Spiel-IDs
+          und Spieler-IDs.
+    \item \textbf{\texttt{Game}} -- modelliert eine einzelne Partie; verfolgt beide
+          Spieler, Brettdimensionen und den aktuellen \texttt{GameStatus}
+          (\texttt{Initialized}, \texttt{WaitingForPlayer},
+          \texttt{WaitingForPlayerPrivate}, \texttt{Running}).
+    \item \textbf{\texttt{Player}} -- kapselt die Flotte eines Spielers und den
+          Schussverlauf als flaches Integer-Array der Länge
+          $\text{boardSizeX} \times \text{boardSizeY}$.
+    \item \textbf{\texttt{Ship}} -- kapselt Schiffstyp, Ausrichtung, Länge und belegte
+          Felder; stellt \texttt{CollidesOrTouches()} zur Platzierungsvalidierung bereit.
+    \item \textbf{\texttt{Response<T>}} / \textbf{\texttt{Error}} -- einheitliche
+          \ac{dto}-Wrapper für alle \ac{api}-Antworten mit einem \texttt{status}-Feld
+          neben Nutzdaten oder Fehlerinformationen.
+\end{itemize}
+
+Tabelle~\ref{tab:endpoints} listet die derzeit verfügbaren \ac{rest}-Endpunkte.
+Alle Endpunkte verwenden aktuell die HTTP-GET-Methode; semantisch korrekte Methoden
+(POST/PUT) sind auf eine spätere Iteration verschoben.
+Diese Entscheidung wurde zugunsten einer schnellen Prototypentwicklung getroffen. Aus Sicht einer produktiven REST-Architektur sollten zustandsverändernde Operationen wie das Erstellen eines Spiels, das Platzieren von Schiffen oder das Abgeben eines Schusses über POST- beziehungsweise PUT-Anfragen realisiert werden.
+
+\begin{table}[h]
+\centering
+\caption{REST-Endpunkte (aktueller Prototyp)}
+\label{tab:endpoints}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Endpunkt} & \textbf{Status} \\
+\midrule
+\texttt{GET /PlayGame?name=}              & Implementiert \\
+\texttt{GET /CreateGame?name=}            & Implementiert \\
+\texttt{GET /JoinGame?gameId=\&name=}     & Implementiert \\
+\texttt{GET /AddShip?...}                 & Implementiert \\
+\texttt{GET /ConfirmPlacement?...}        & Implementiert \\
+\texttt{GET /GetVocabularyQuestion?...}   & Stub (hartkodiert) \\
+\texttt{GET /Shoot?...}                   & Stub (ausstehend) \\
+\texttt{GET /GetError}                    & Nur Testbetrieb \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Der Spielstatus-Lebenszyklus ist in Abbildung~\ref{fig:statusflow} dargestellt.
+
+%\begin{figure}[htbp]
+%\centering
+% Platzhalter: hier ein Zustandsdiagramm einfügen (z.B. aus draw.io exportiert)
+% \includegraphics[width=0.9\columnwidth]{figures/game-status-flow.pdf}
+%\framebox[0.9\columnwidth]{\rule{0pt}{3cm}%
+%  \parbox{0.85\columnwidth}{\centering
+%  \textit{[Abbildungsplatzhalter: Spielstatus-Zustandsdiagramm]}\\
+%  \small Initialized $\rightarrow$ WaitingForPlayer / WaitingForPlayerPrivate
+%  $\rightarrow$ Running $\rightarrow$ (GameOver -- noch nicht implementiert)
+%  }}
+%\caption{Lebenszyklus des Spielstatus.}
+%\label{fig:statusflow}
+%\end{figure}
+Der Spielstatus durchläuft derzeit die Zustände
+\texttt{Initialized},
+\texttt{WaitingForPlayer},
+\texttt{WaitingForPlayerPrivate}
+und
+\texttt{Running}.
+Ein expliziter Zustand \texttt{GameOver} ist bereits im Domänenmodell vorgesehen, wurde zum Zeitpunkt der Berichtserstellung jedoch noch nicht vollständig implementiert.
+
+\subsection{Datenhaltungsschicht -- Persistenz}
+
+Der aktuelle Prototyp verfügt über \textbf{keine Persistenzschicht}. Der gesamte
+Spielzustand liegt ausschließlich in der Liste \texttt{VokabelnVersenken.Games}
+im Prozessarbeitsspeicher. Folglich gilt:
+\begin{itemize}
+    \item Alle laufenden Spiele gehen bei einem Serverneustart verloren.
+    \item Spielverläufe werden nicht gespeichert.
+\end{itemize}
+Die Entscheidung für eine reine In-Memory-Verwaltung wurde bewusst getroffen, um die Komplexität des Prototyps gering zu halten und die Implementierung der Kernspiellogik zu priorisieren. Die im Fachkonzept vorgesehene Persistenzschicht bleibt jedoch Bestandteil der Zielarchitektur und soll künftig sowohl Vokabeldaten als auch Spielstände dauerhaft speichern.
+
+\subsection{Infrastruktur und Deployment}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\columnwidth]{Container_Diagramm.png}
+	\caption{Containerarchitektur des Deployments.}
+	\label{fig}
+\end{figure}
+
+Frontend und Backend stellen jeweils ein \texttt{Dockerfile} bereit. Die vorgesehene
+Produktionstopologie umfasst zwei per Docker Compose verwaltete Container:
+
+\begin{enumerate}
+    \item \textbf{Frontend}-Container: NGINX liefert das Vite-Produktionsbundle aus
+          und leitet \texttt{/api/*}-Anfragen an das Backend weiter.
+    \item \textbf{Backend}-Container: Der ASP.NET Core-Prozess lauscht auf einem
+          internen Port.
+\end{enumerate}
+
+Die OpenAPI-Dokumentation (\texttt{/swagger}) ist nur verfügbar, wenn
+\texttt{ASPNETCORE\_ENVIRONMENT=Development} gesetzt ist. Die Trennung zwischen Frontend- und Backend-Container ermöglicht eine unabhängige Aktualisierung beider Komponenten und vereinfacht spätere Erweiterungen der Infrastruktur. Gleichzeitig bleibt die Deployment-Architektur für den Prototyp bewusst einfach und auf einen einzelnen Host ausgerichtet. Im Produktionsbetrieb ist
+der Endpunkt deaktiviert, was aus Sicherheitsgründen korrekte Praxis ist.
+
+Eine formale \ac{ci}/\ac{cd}-Pipeline (z.\,B.\ GitHub Actions) ist noch nicht
+eingerichtet. Die empfohlene Minimalpipeline lautet:
+Lint $\rightarrow$ Unit-Tests $\rightarrow$ \texttt{docker build}
+$\rightarrow$ Push in Container-Registry.
+
+% ======================================================================
+\section{Diskussion und Lessons Learned}
+
+\subsection{Stärken des aktuellen Prototyps}
+\begin{itemize}
+    \item \textbf{Sauberes Domänenmodell:} Die Aufteilung in \texttt{Game},
+          \texttt{Player} und \texttt{Ship} bildet eine solide Grundlage.
+          \texttt{Ship.CollidesOrTouches()} kapselt die komplexeste Platzierungsregel
+          an einer einzigen, gut testbaren Stelle.
+    \item \textbf{Testbare Frontend-Logik:} Die Auslagerung der Platzierungsvalidierung
+          in \texttt{placement-logic.js} war eine bewusste und korrekte Entscheidung;
+          sie ermöglicht die Ausführung der Logik durch \texttt{placement.test.js}
+          ohne Browser-Rendering.
+    \item \textbf{Einheitliche Fehlerbehandlung:} Das
+          \texttt{Response<T>}/\texttt{Error}-Wrapper-Muster bietet dem Frontend für
+          jeden Endpunkt einen vorhersehbaren Vertrag, unabhängig davon, ob der Aufruf
+          erfolgreich ist oder nicht.
+    \item \textbf{Container-Bereitschaft von Beginn an:} Das Vorhandensein von
+          \texttt{Dockerfile} und \texttt{nginx.conf} von Projektbeginn an zeugt von
+          guter Deployment-Hygiene.
+\end{itemize}
+
+\subsection{Bekannte Einschränkungen und offene Punkte}
+\begin{itemize}
+    \item \textbf{HTTP-Methodensemantik:} Der Einsatz von GET für alle mutierenden
+          Operationen (Schiff hinzufügen, Platzierung bestätigen, schießen) verletzt
+          \ac{rest}-Konventionen und kann durch Browser-Caching oder Link-Prefetching
+          unbeabsichtigte Effekte auslösen.
+    \item \textbf{Fehlende Thread-Sicherheit:} Auf \texttt{List<Game>} und die
+          Integer-Zähler in \texttt{VokabelnVersenken} wird ohne Synchronisation
+          zugegriffen. Bei gleichzeitigen Anfragen können Data-Races den Spielzustand
+          korrumpieren.
+    \item \textbf{Kein Echtzeit-Push:} Das aktuelle Polling-Modell erfordert, dass das
+          Frontend wiederholt den Server abfragt, um Züge des Gegners zu erkennen.
+          Dies erzeugt Latenz und unnötige Last. WebSockets oder Server-Sent Events
+          wären für ein rundenbasiertes Multiplayer-Spiel angemessener.
+    \item \textbf{Keine Authentifizierung:} Die Spieleridentität wird nur durch eine
+          beim Beitritt zurückgegebene Integer-ID etabliert. Es gibt keinen Mechanismus
+          zur Verhinderung von Impersonation oder zum Wiederverbinden einer unterbrochenen
+          Sitzung.
+    \item \textbf{Geringe Testabdeckung:} Im Frontend existiert nur
+          \texttt{placement.test.js}; Backend-Unit- und Integrationstests fehlen.
+          End-to-End-Tests für den vollständigen Spielfluss sind nicht vorhanden.
+\end{itemize}
+Die genannten Einschränkungen stellen bewusst akzeptierte technische Schulden dar, die zugunsten eines früh verfügbaren und funktionsfähigen Prototyps in Kauf genommen wurden. Für eine produktive Nutzung müssten diese Punkte in einer weiteren Entwicklungsphase systematisch adressiert werden.
+
+\subsection{Architekturelle Abwägungen}
+Svelte wurde aufgrund seiner Build-Zeit-Optimierung und des minimalen Bundle-Umfangs
+gewählt, was für ein Spiel mit schnellen clientseitigen Re-Renders bei jedem Schuss
+angemessen ist. Der Kompromiss ist ein kleineres Ökosystem und weniger vorgefertigte
+\ac{ui}-Komponentenbibliotheken verglichen mit React. Für dieses Projekt, bei dem die
+\ac{ui} vollständig eigenentwickelt wird, ist dies vertretbar.
+
+Die Entscheidung für ASP.NET Core Minimal API anstelle eines Vollframeworks wie Django
+oder Express war durch die C\#-Vertrautheit des Teams und den Wunsch nach starker
+statischer Typisierung des Domänenmodells motiviert. Der In-Memory-Zustand wurde zugunsten einer schnellen Implementierung und eines geringen Infrastrukturaufwands gewählt. Der damit verbundene vollständige Datenverlust bei einem Neustart des Servers ist ausschließlich im Prototypbetrieb akzeptabel und stellt einen der wichtigsten Ansatzpunkte für die Weiterentwicklung der Architektur dar.
+
+% ======================================================================
+\section{Fazit und Ausblick}
+
+VokabelnVersenken demonstriert auf Prototypniveau erfolgreich das Kernkonzept eines
+vokabelgesteuerten rundenbasierten Schussspiels. Das Svelte-Frontend rendert eine
+funktionsfähige Schiffsplatzierungsoberfläche, und das ASP.NET Core-Backend validiert
+Platzierungsregeln korrekt und verwaltet den Sitzungszustand. Die architektonische
+Trennung der Zuständigkeiten -- reine Logik in \texttt{placement-logic.js},
+Domänenmodell in C\#-Klassen, einheitliche \ac{api}-Antworten über
+\texttt{Response<T>} -- bildet ein solides Fundament.
+
+Die definierten Architekturziele hinsichtlich Modularität, Testbarkeit und Containerisierbarkeit wurden im aktuellen Entwicklungsstand bereits weitgehend erreicht. Insbesondere die Trennung zwischen Frontend, Backend und Domänenlogik ermöglicht eine schrittweise Erweiterung des Systems ohne grundlegende Architekturänderungen. Folgende Arbeiten sind erforderlich, um eine vollständig funktionsfähige und
+bewertbare Version zu erreichen:
+\begin{enumerate}
+    \item Einführung von WebSocket oder Server-Sent Events für Echtzeit-Push bei
+          Gegnerzügen.
+    \item Migration mutierender Endpunkte von GET auf POST/PUT.
+    \item Thread-sicherer Zugriff auf gemeinsam genutzten Spielzustand (z.\,B.\
+          \texttt{ConcurrentDictionary}, \texttt{lock}-Blöcke).
+    \item Erweiterung der Testsuite: Backend-Unit-Tests für \texttt{Game}- und
+          \texttt{Player}-Logik; Komponententests für \texttt{game-view.svelte};
+          End-to-End-Tests mit Playwright für den vollständigen Spielfluss.
+    \item Einrichtung einer \ac{ci}/\ac{cd}-Pipeline (GitHub Actions).
+    \item Session-Reconnect und minimale Spieleridentitätsverwaltung.
+\end{enumerate}
+
+% ======== Literaturverzeichnis =========
 \sloppy
 \printbibliography[notcategory=selfref]
 
