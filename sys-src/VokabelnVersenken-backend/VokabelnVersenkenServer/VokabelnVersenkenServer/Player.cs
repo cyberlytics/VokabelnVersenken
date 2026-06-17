@@ -67,6 +67,10 @@ public class Player
                     shots[field.y * boardSizeX + field.x] =  (int)FieldStatus.Hit;
                     hits++;
                 }
+                else if (shots[field.y * boardSizeX + field.x] == (int)FieldStatus.Hit)
+                {
+                    hits++;
+                }
             }
 
             // check if whole ship was hit and mark it as sunken
@@ -74,7 +78,7 @@ public class Player
             {
                 foreach (var field in fields)
                 {
-                    shots[field.y * boardSizeX + field.x] = ship.Length + 3;
+                    shots[field.y * boardSizeX + field.x] = ship.Type + 3;
                 }
             }
         }
