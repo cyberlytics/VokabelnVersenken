@@ -104,3 +104,61 @@ public class PlayerTests
         Assert.That(_player.AddShip(new Ship(0, 3, 4, 'h')), Is.EqualTo(-8));
     }
 }
+
+[TestFixture]
+public class VokabelnVersenkenTest
+{
+    private VokabelnVersenken _vokab;
+
+    [SetUp]
+    public void Setup()
+    {
+        _vokab = new VokabelnVersenken();
+    }
+
+    [Test]
+    public void VokabelnVersenkenCheckInitialized()
+    {
+        Assert.That(_vokab.Games.GetType().Name, Is.EqualTo(typeof(List<Game>).Name));
+        Assert.That(_vokab.Games.Count, Is.EqualTo(0));
+        Assert.That(_vokab.GameIdCounter, Is.EqualTo(0));
+        Assert.That(_vokab.PlayerIdCounter, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void VokabelnVersenkenAddGame()
+    {
+        _vokab.AddGame();
+        
+        Assert.That(_vokab.Games.Count, Is.EqualTo(1));
+        Assert.That(_vokab.GameIdCounter, Is.EqualTo(1));
+        
+        Assert.That(_vokab.Games[0].Id, Is.EqualTo(0));
+        Assert.That(_vokab.Games[0].Status, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void VokabelnVersenkenAddPlayer()
+    {
+        // Add Game
+        _vokab.Games.Add(new Game(999));
+        
+        // Add first player
+        Assert.That(_vokab.AddPlayer(999, "TestPlayerA"), Is.Not.Null);
+        Assert.That(_vokab.Games[0].Status, Is.EqualTo(1));
+        Assert.That(_vokab.Games[0].PlayerA.Id, Is.EqualTo(0));
+        Assert.That(_vokab.Games[0].PlayerA.Name, Is.EqualTo("TestPlayerA"));
+        
+        // Add second player
+        Assert.That(_vokab.AddPlayer(999, "TestPlayerB"), Is.Not.Null);
+        Assert.That(_vokab.Games[0].Status, Is.EqualTo(3));
+        Assert.That(_vokab.Games[0].PlayerB.Id, Is.EqualTo(1));
+        Assert.That(_vokab.Games[0].PlayerB.Name, Is.EqualTo("TestPlayerB"));
+        
+        // Add third player to full game
+        Assert.That(_vokab.AddPlayer(999, "TestPlayerC"), Is.Null);
+        
+        // Add player to nonexistent game
+        Assert.That(_vokab.AddPlayer(888, "TestPlayerD"), Is.Null);
+    }
+}
