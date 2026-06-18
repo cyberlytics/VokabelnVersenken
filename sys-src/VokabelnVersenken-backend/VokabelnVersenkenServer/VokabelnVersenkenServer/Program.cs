@@ -50,6 +50,15 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+// Seed-Daten einfügen
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<VokabelnContext>();
+
+    context.Database.Migrate(); // Migrationen anwenden
+    SeedData.Initialize(context);
+}
+
 // ========== ÄNDERUNG HEUTE: CORS-Middleware aktivieren ==========
 // Muss VOR UseHttpsRedirection() kommen, damit CORS-Header gesetzt werden.
 // ===================================================================
