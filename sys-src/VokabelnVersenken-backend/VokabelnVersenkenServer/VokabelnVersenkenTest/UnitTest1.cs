@@ -1,6 +1,7 @@
 ﻿namespace VokabelnVersenkenTest;
 
 using VokabelnVersenkenServer;
+using System.Net.Http.Json;
 
 [TestFixture]
 public class GameTests
@@ -161,4 +162,38 @@ public class VokabelnVersenkenTest
         // Add player to nonexistent game
         Assert.That(_vokab.AddPlayer(888, "TestPlayerD"), Is.Null);
     }
+}
+
+// The server must be running for these tests to work
+[TestFixture]
+public class ApiTest()
+{
+    private HttpClient _client;
+    private string _baseUrl =  "http://localhost:5148/";
+
+    [SetUp]
+    public void Setup()
+    {
+        _client = new HttpClient();
+        _client.BaseAddress = new Uri(_baseUrl);
+    }
+    
+    [Test]
+    public async Task ApiGetError()
+    {
+        using HttpResponseMessage response = await _client.GetAsync("GetError");
+
+        response.EnsureSuccessStatusCode();
+        
+        var responseString = await response.Content.ReadAsStringAsync();
+        Console.WriteLine($"{responseString}\n");
+        Assert.That(responseString, Is.EqualTo("""{"status":"error","payload":{"errorCode":"ERROR_TEST","errorMessage":"This is a test error."}}"""));
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        _client.Dispose();
+    }
+    
 }
