@@ -140,8 +140,7 @@ Schiffe-Versenken mit Vokabelübungen verbindet. Das Alleinstellungsmerkmal:
 Eine korrekt beantwortete Vokabelfrage schaltet den Schuss auf die gegnerische
 Flotte frei -- eine falsche Antwort gibt den Zug ab. Der Prototyp ist als
 \ac{spa} mit Svelte~5 und Vite~6 im Frontend sowie als ASP.NET Core Minimal
-\ac{api} unter .NET~10 im Backend realisiert. Schussmechanik und Vokabeldatenbank
-sind im aktuellen Stand noch nicht vollständig implementiert. Der Bericht
+\ac{api} unter .NET~10 im Backend realisiert. Der Bericht
 beschreibt Architekturentscheidungen, Implementierungsdetails, Teststrategie
 sowie den Ausblick auf die Arbeiten bis zur Produktionsreife.
 \end{abstract}
@@ -155,8 +154,8 @@ Single Page Application; .NET~10
 \section{Einleitung und Zielsetzung}
 
 Klassische Drill-and-Practice-Methoden motivieren Lernende beim Fremdsprachenerwerb
-häufig nicht langfristig. Gamification -- die Einbettung von Lernaufgaben in
-spielerische Mechaniken -- steigert nachweislich intrinsische Motivation und
+häufig nicht langfristig. Gamification, die Einbettung von Lernaufgaben in
+spielerische Mechaniken, steigert nachweislich intrinsische Motivation und
 Behaltensleistung \cite{duolingo-gamification}. VokabelnVersenken koppelt Vokabelabruf
 direkt an Spielfortschritt: Wer eine Vokabelfrage richtig beantwortet, darf schießen;
 wer falsch antwortet, gibt den Zug ab. Ob diese Pflichtverknüpfung die
@@ -183,7 +182,7 @@ Lernleistung und Spielfortschritt. Duolingo setzt Punktesysteme und tägliche
 Lernserien ein; eine Metaanalyse belegt positive Effekte auf kurzfristige
 Motivation \cite{duolingo-gamification}. Kahoot realisiert Lernen als kollektives
 Quiz: Spieler konkurrieren auf einem Leaderboard, eine falsche Antwort kostet
-Punkte, blockiert aber nicht den nächsten Spielzug \cite{kahoot}. Wang zeigt
+Punkte, blockiert aber nicht den nächsten Spielzug \cite{kahoot}. Es zeigt
 zudem, dass der Motivationseffekt solcher Systeme bei wiederholtem Einsatz
 nachlässt \cite{kahoot}. VokabelnVersenken unterscheidet sich durch obligatorische
 Kopplung: Die Vokabelfrage ist Voraussetzung für jeden Schuss, sodass Lernleistung
@@ -208,14 +207,14 @@ obligatorisch vor jedem Schuss.
 \label{sec:quality-goals}
 
 Vier Qualitätsziele wurden zu Projektbeginn definiert und nach Priorität geordnet:
-(1)~\textbf{Korrektheit} -- Spielregeln werden serverseitig durchgesetzt, damit kein
+(1)~\textbf{Korrektheit:} Spielregeln werden serverseitig durchgesetzt, damit kein
 Client sie umgehen kann; Korrektheit hat Vorrang, weil fehlerhafte Regelerzwingung
 den Spielcharakter grundlegend untergräbt.
-(2)~\textbf{Deploybarkeit} -- ein einziger \texttt{docker-compose}-Aufruf startet
+(2)~\textbf{Deploybarkeit:} ein einziger \texttt{docker-compose}-Aufruf startet
 das System.
-(3)~\textbf{Testbarkeit} -- Domänenlogik ist von \ac{ui}-Code getrennt und ohne
+(3)~\textbf{Testbarkeit:} Domänenlogik ist von \ac{ui}-Code getrennt und ohne
 Browser ausführbar.
-(4)~\textbf{Einfachheit} -- minimale Laufzeitabhängigkeiten; Entwicklungswerkzeuge
+(4)~\textbf{Einfachheit:} minimale Laufzeitabhängigkeiten; Entwicklungswerkzeuge
 wie Vite und Vitest sind akzeptiert. Im Konfliktfall wurde Einfachheit gegenüber
 vollständiger Persistenz priorisiert (In-Memory statt Datenbank).
 
@@ -262,7 +261,7 @@ Containerisierung   & Docker \cite{docker}                       & 28.5.1  \\
 
 Svelte wurde gegenüber React und Vue gewählt, weil Komponenten zur Build-Zeit in
 optimiertes JavaScript übersetzt werden und kein Virtual DOM erforderlich ist
-\cite{svelte}. Dies ergibt kleinere Bundles und schnellere Re-Renders -- relevant
+\cite{svelte}. Dies ergibt kleinere Bundles und schnellere Re-Renders, das ist relevant
 für ein Spiel mit häufigen Zustandsänderungen. Der Nachteil liegt im kleineren
 Ökosystem: Vorgefertigte \ac{ui}-Bibliotheken und Svelte-spezifisches Teamwissen
 sind geringer als bei React. Da die gesamte \ac{ui} eigenentwickelt wird,
@@ -291,7 +290,7 @@ Ansichten wäre ein dedizierter Router einzuführen, da sonst Prop-Drilling und
 Event-Bubbling die Komponentenkommunikation erschweren.
 
 Die wichtigste architektonische Entscheidung im Frontend ist die Auslagerung
-aller Platzierungsregeln in \texttt{lib/placement-logic.js} -- ein reines
+aller Platzierungsregeln in \texttt{lib/placement-logic.js}, ein reines
 JavaScript-Modul ohne Svelte-Abhängigkeit. Dies ist eine direkte Anwendung
 des Prinzips der Separation of Concerns und ermöglicht Unit-Tests ohne
 Browser-Rendering. Die Zustandsverwaltung basiert ausschließlich auf
@@ -414,7 +413,7 @@ WebSocket-Broker erforderlich wäre.
 Im Frontend existiert \texttt{placement.test.js} (Vitest~3.2.3), das die
 Regeln aus \texttt{placement-logic.js} isoliert vom Browser prüft.
 Backend-Tests fehlen vollständig. Folgende Tests werden nach Testrendite
-priorisiert -- Backend-Unit-Tests zuerst, weil sie den höchsten Nutzen
+priorisiert, Backend-Unit-Tests zuerst, weil sie den höchsten Nutzen
 pro Zeitaufwand liefern:
 
 \begin{enumerate}
@@ -438,12 +437,12 @@ produktionsorientierte Iteration angestrebt.
 
 Die Bewertung basiert auf qualitativen Einschätzungen; Messdaten wurden im
 Prototyprahmen nicht erhoben:
-\textbf{Korrektheit} -- teilweise: Platzierungsregeln serverseitig gesichert,
+\textbf{Korrektheit:} teilweise: Platzierungsregeln serverseitig gesichert,
 Schussmechanik fehlt.
-\textbf{Deploybarkeit} -- erreicht: Docker-Compose-Setup ist funktional.
-\textbf{Testbarkeit} -- teilweise: \texttt{placement-logic.js} ist getestet;
+\textbf{Deploybarkeit:} erreicht: Docker-Compose-Setup ist funktional.
+\textbf{Testbarkeit:} teilweise: \texttt{placement-logic.js} ist getestet;
 Backend-Tests fehlen.
-\textbf{Einfachheit} -- erreicht: kompaktes Domänenmodell, flache
+\textbf{Einfachheit:} erreicht: kompaktes Domänenmodell, flache
 Komponentenstruktur. Die zentrale Lernhypothese bleibt offen und ist erst
 nach vollständiger Implementierung und kontrolliertem Nutzertest evaluierbar.
 
@@ -472,9 +471,9 @@ etabliert; Impersonation und Reconnect sind nicht abgesichert.
 
 Deploybarkeit und Einfachheit sind als Qualitätsziele vollständig erreicht;
 Korrektheit und Testbarkeit sind für die Platzierungsphase gegeben, für die
-Spielphase ausstehend. Die architektonische Trennung -- Logik in
+Spielphase ausstehend. Die architektonische Trennung, Logik in
 \texttt{placement-logic.js}, Domänenmodell in C\#-Klassen, einheitliche
-Antworten über \texttt{Response<T>} -- bildet ein tragfähiges Fundament.
+Antworten über \texttt{Response<T>}, bildet ein tragfähiges Fundament.
 Ob der gewählte Ansatz das Projektziel eines motivierenden,
 vokabelgesteuerten Multiplayer-Spiels trägt, ist grundsätzlich zu bejahen;
 die zentrale Lernhypothese bleibt bis zur vollständigen Implementierung
