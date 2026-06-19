@@ -1,0 +1,7 @@
+stages:
+  - test
+
+job_test:
+  stage: test
+  script:
+    - dotnet test "sys-src/VokabelnVersenken-backend/VokabelnVersenkenServer/VokabelnVersenkenTest/VokabelnVersenkenTest.csproj"
