@@ -31,10 +31,10 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   let dragShip = null;
   let activeListIndex = null;
 
-  // Vokabelfrage wird vom Backend geladen (GET /GetVocabularyQuestion via lib/vocab-logic.js).
-  let vocab = null;
-  let vocabLoading = false;
-  let vocabError = '';
+  // Aktuelle Vokabelfrage vom Backend (GET /GetVocabularyQuestion via lib/vocab-logic.js).
+  let vocab = null;         // geladene Frage {question, options, correct} oder null
+  let vocabLoading = false; // true, solange die Anfrage läuft
+  let vocabError = '';      // Backend-/Verbindungsfehler für die Anzeige
 
   let selectedAnswer = null;
   let canShoot = false;
@@ -286,7 +286,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
       placementPhase = false;
       feedback = 'Deine Flotte ist platziert. Beantworte die Vokabelfrage, um zu schießen.';
-      await loadVocab();
+      await loadVocab(); // erste Vokabelfrage laden, sobald das Spiel startet
     })();
   }
 
@@ -294,7 +294,9 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     hoverKey = null;
   }
 
-  // Lädt die nächste Vokabelfrage vom Backend und setzt den Antwortzustand zurück.
+  // Holt die nächste Vokabelfrage vom Backend (lib/vocab-logic.js mischt die Antworten
+  // und liefert den Index der richtigen mit), setzt den Antwortzustand zurück und
+  // schaltet zwischen den UI-Zuständen vocabLoading / vocab / vocabError um.
   async function loadVocab() {
     vocabLoading = true;
     vocabError = '';
@@ -312,7 +314,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   function handleAnswer(index) {
     if (placementPhase) return;
     if (selectedAnswer !== null) return;
-    if (!vocab) return;
+    if (!vocab) return; // ohne geladene Frage ist keine Auswahl möglich
     selectedAnswer = index;
 
     if (index === vocab.correct) {
@@ -335,10 +337,11 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     selectedAnswer = null;
     feedback = isHit ? 'Treffer! Gegner ist am Zug.' : 'Wasser! Gegner ist am Zug.';
     timerSeconds = 20;
-    loadVocab();
+    loadVocab(); // nächste Frage für den folgenden Zug laden
   }
 
   function optionClass(index) {
+    // neutral, solange keine Frage geladen ist oder noch nicht geantwortet wurde
     if (!vocab || selectedAnswer === null) return 'opt';
     if (index === vocab.correct) return 'opt correct';
     if (index === selectedAnswer) return 'opt wrong';

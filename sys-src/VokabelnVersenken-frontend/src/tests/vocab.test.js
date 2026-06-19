@@ -27,6 +27,7 @@ const reverse = (arr) => [...arr].reverse();
 const ORIGIN = 'http://localhost:5148';
 
 
+// Baut die Abfrage-URL: korrekter Pfad + gameId/playerId als Query-Parameter.
 describe('buildVocabUrl', () => {
     it('hängt gameId und playerId als Query-Parameter an', () => {
         const url = buildVocabUrl('/api', { game_id: 7, user_id: 3 }, ORIGIN);
@@ -43,6 +44,7 @@ describe('buildVocabUrl', () => {
 });
 
 
+// Prüft, ob game_id und user_id vorliegen (0 ist gültig) – sonst keine Abfrage.
 describe('hasValidPlayer', () => {
     it('true wenn game_id und user_id vorhanden sind (auch 0)', () => {
         expect(hasValidPlayer({ game_id: 0, user_id: 0 })).toBe(true);
@@ -59,6 +61,7 @@ describe('hasValidPlayer', () => {
 });
 
 
+// Fisher-Yates-Shuffle: liefert ein neues Array, ohne die Eingabe zu verändern.
 describe('defaultShuffle', () => {
     it('mutiert das Eingabe-Array nicht', () => {
         const input = ['a', 'b', 'c'];
@@ -76,8 +79,10 @@ describe('defaultShuffle', () => {
 });
 
 
+// Wandelt das Backend-Payload in das UI-Objekt {question, options, correct} um und
+// führt beim Mischen den Index der richtigen Antwort korrekt mit (Kern der Anzeige).
 describe('mapVocabPayload', () => {
-    // Wichtig: Backend liefert answers[0] IMMER als richtige Antwort.
+    // Backend liefert answers[0] IMMER als richtige Antwort.
     const payload = { question: 'Baum', answers: ['Tree', 'Car', 'Train'] };
 
     it('formatiert die Frage als Übersetzungsaufforderung', () => {
@@ -109,6 +114,7 @@ describe('mapVocabPayload', () => {
 });
 
 
+// Liest die Fehlermeldung aus dem Error-Payload (beide Schreibweisen) mit Fallback.
 describe('extractErrorMessage', () => {
     it('liest ErrorMessage (Backend-Schreibweise)', () => {
         expect(extractErrorMessage({ ErrorMessage: 'Kaputt' })).toBe('Kaputt');
@@ -125,9 +131,10 @@ describe('extractErrorMessage', () => {
 });
 
 
+// End-to-End der Lade-Logik mit gemocktem fetch: Erfolg, Backend-Fehler und
+// Netzwerkfehler werden zu einem einheitlichen {ok, vocab|error}-Ergebnis.
 describe('fetchVocabQuestion', () => {
-    // Erzeugt ein fetch-Mock, das eine fixe JSON-Antwort liefert und die
-    // aufgerufene URL festhält.
+    // fetch-Mock: liefert eine feste JSON-Antwort und hält die aufgerufene URL fest.
     function mockFetch(jsonBody, captured = {}) {
         return async (url) => {
             captured.url = url;
