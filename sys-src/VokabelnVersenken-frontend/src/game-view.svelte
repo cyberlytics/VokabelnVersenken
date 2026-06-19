@@ -1,5 +1,6 @@
 <script>
   import { createEventDispatcher, onDestroy } from 'svelte';
+  import { fetchVocabQuestion } from './lib/vocab-logic.js';
   export let playerData = null;
 
   const COLS = ['A','B','C','D','E','F','G','H','I','J'];
@@ -30,11 +31,10 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   let dragShip = null;
   let activeListIndex = null;
 
-  let vocab = {
-    question: 'Übersetze "Baum" ins Englische:',
-    options:  ['Car', 'Tree', 'Train'],
-    correct:  1,
-  };
+  // Vokabelfrage wird vom Backend geladen (GET /GetVocabularyQuestion via lib/vocab-logic.js).
+  let vocab = null;
+  let vocabLoading = false;
+  let vocabError = '';
 
   let selectedAnswer = null;
   let canShoot = false;
@@ -286,6 +286,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
       placementPhase = false;
       feedback = 'Deine Flotte ist platziert. Beantworte die Vokabelfrage, um zu schießen.';
+      await loadVocab();
     })();
   }
 
@@ -293,9 +294,25 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     hoverKey = null;
   }
 
+  // Lädt die nächste Vokabelfrage vom Backend und setzt den Antwortzustand zurück.
+  async function loadVocab() {
+    vocabLoading = true;
+    vocabError = '';
+    selectedAnswer = null;
+    const result = await fetchVocabQuestion({ apiBaseUrl: API_BASE_URL, playerData });
+    vocabLoading = false;
+    if (result.ok) {
+      vocab = result.vocab;
+    } else {
+      vocab = null;
+      vocabError = result.error;
+    }
+  }
+
   function handleAnswer(index) {
     if (placementPhase) return;
     if (selectedAnswer !== null) return;
+    if (!vocab) return;
     selectedAnswer = index;
 
     if (index === vocab.correct) {
@@ -318,10 +335,11 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     selectedAnswer = null;
     feedback = isHit ? 'Treffer! Gegner ist am Zug.' : 'Wasser! Gegner ist am Zug.';
     timerSeconds = 20;
+    loadVocab();
   }
 
   function optionClass(index) {
-    if (selectedAnswer === null) return 'opt';
+    if (!vocab || selectedAnswer === null) return 'opt';
     if (index === vocab.correct) return 'opt correct';
     if (index === selectedAnswer) return 'opt wrong';
     return 'opt';
@@ -413,18 +431,25 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
         </div>
       {:else}
         <div class="card vocab-card">
-          <p class="vocab-prompt">{vocab.question}</p>
-          <div class="options">
-            {#each vocab.options as opt, i}
-              <button
-                class={optionClass(i)}
-                disabled={selectedAnswer !== null}
-                on:click={() => handleAnswer(i)}>
-                <span class="opt-key">{String.fromCharCode(65+i)}</span>
-                {opt}
-              </button>
-            {/each}
-          </div>
+          {#if vocabLoading}
+            <p class="vocab-prompt">Lade Vokabel…</p>
+          {:else if vocabError}
+            <p class="vocab-prompt">{vocabError}</p>
+            <button class="opt" on:click={loadVocab}>Erneut versuchen</button>
+          {:else if vocab}
+            <p class="vocab-prompt">{vocab.question}</p>
+            <div class="options">
+              {#each vocab.options as opt, i}
+                <button
+                  class={optionClass(i)}
+                  disabled={selectedAnswer !== null}
+                  on:click={() => handleAnswer(i)}>
+                  <span class="opt-key">{String.fromCharCode(65+i)}</span>
+                  {opt}
+                </button>
+              {/each}
+            </div>
+          {/if}
           {#if feedback}
             <p class="feedback" class:feedback-good={canShoot} class:feedback-bad={!canShoot && selectedAnswer !== null}>
               {feedback}
