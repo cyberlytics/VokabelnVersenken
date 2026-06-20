@@ -20,6 +20,9 @@ const ME = 0;
 const ENEMY = 1;
 const BOARD = 10;
 
+// Simulierte "Denkzeit" des Bots, damit der Wartezustand (Gegner am Zug) sichtbar ist.
+const ENEMY_DELAY_MS = 1200;
+
 // Schiffslängen je Backend-ShipType (PatrolBoat=0 … Carrier=4).
 const SHIP_LENGTHS = [2, 3, 3, 4, 5];
 
@@ -43,6 +46,7 @@ function freshState() {
         currentTurn: null,              // 0=ich, 1=Gegner, null=noch nicht gestartet
         winner: null,
         status: 3,                      // Running
+        enemyReadyAt: 0,                // Zeitpunkt (ms), ab dem der Bot seinen Zug ausführt
     };
 }
 
@@ -103,6 +107,7 @@ function placeEnemyShips() {
 /** Gegnerzug: schießt beim Poll auf ein zufälliges freies Feld und gibt den Zug zurück. */
 function enemyMoveIfDue() {
     if (state.currentTurn !== ENEMY || state.winner !== null) return;
+    if (Date.now() < state.enemyReadyAt) return; // Bot "denkt" noch -> Wartezustand bleibt sichtbar
     const free = [];
     for (let i = 0; i < 100; i += 1) if (state.enemyShots[i] === 0) free.push(i);
     if (free.length === 0) return;
@@ -152,7 +157,7 @@ function handle(path, p) {
             state.myShots[i] = 1;
             applyHits(state.myShots, state.enemyShips);
             if (isFleetDefeated(state.myShots)) { state.winner = ME; state.status = 4; }
-            else state.currentTurn = ENEMY;
+            else { state.currentTurn = ENEMY; state.enemyReadyAt = Date.now() + ENEMY_DELAY_MS; }
             return ok({ user_id: ME, game_id: 0, turn: 0, board: state.myShots });
         }
 
@@ -164,7 +169,7 @@ function handle(path, p) {
             return ok({ user_id: ME, game_id: 0, enemy_shots: state.enemyShots });
 
         case '/EndTurn':
-            if (state.winner === null) state.currentTurn = ENEMY;
+            if (state.winner === null) { state.currentTurn = ENEMY; state.enemyReadyAt = Date.now() + ENEMY_DELAY_MS; }
             return ok({ current_turn: state.currentTurn });
 
         default:

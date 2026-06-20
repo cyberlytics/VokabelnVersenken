@@ -478,6 +478,8 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
                     <span class="dot"></span>
                   {:else if cells[key] === 'hit'}
                     <span class="cross">✕</span>
+                  {:else if cells[key] === 'sunk'}
+                    <span class="cross cross-sunk">✕</span>
                   {/if}
                 {/if}
               </button>
@@ -701,6 +703,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   }
   .cell-hit  { background: #c0392b !important; }
   .cross { font-size: 11px; color: #fff; }
+  .cross-sunk { color: #e74c3c; font-weight: 700; } /* versenktes Schiff: rotes X */
   .cell-sunk { background: #7b1e1e !important; }
   .own-ship { background: rgba(46,204,113,0.25); }
   .preview { background: rgba(91,200,245,0.35); }
