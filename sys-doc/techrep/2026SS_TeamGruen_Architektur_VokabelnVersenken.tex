@@ -297,14 +297,14 @@ Browser-Rendering. Die Zustandsverwaltung basiert ausschließlich auf
 komponentenlokalen reaktiven Variablen; ein globaler Svelte-Store ist bei der
 aktuellen Komponententiefe nicht erforderlich.
 
-\begin{figure}[htbp]
+\begin{figure*}[htbp]
     \centering
-    \includegraphics[width=\columnwidth]{Komponentendiagramm.png}
+    \includegraphics[width=\textwidth]{Komponentendiagramm.png}
     \caption{Komponentenarchitektur: \texttt{App.svelte} steuert das Routing
              per reaktiver Variable; \texttt{placement-logic.js} ist
              framework-unabhängig gehalten (Separation of Concerns).}
     \label{fig:komponenten}
-\end{figure}
+\end{figure*}
 
 \subsection{Backend}
 \label{sec:backend}
@@ -370,15 +370,15 @@ empfohlene Minimalpipeline lautet Lint $\rightarrow$ Unit-Tests $\rightarrow$
 
 \subsection{Spielzustand und Statuswechsel}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.95\columnwidth]{StatusFlow.png}
-    \caption{Lebenszyklus des \texttt{GameStatus}: \texttt{Initialized}
-             $\rightarrow$ \texttt{WaitingForPlayer} bzw.\
-             \texttt{WaitingForPlayerPrivate} $\rightarrow$ \texttt{Running}
-             $\rightarrow$ \texttt{GameOver} (reserviert, noch nicht impl.).}
-    \label{fig:statusflow}
-\end{figure}
+%\begin{figure}[htbp]
+%    \centering
+%    \includegraphics[width=0.95\columnwidth]{StatusFlow.png}
+%    \caption{Lebenszyklus des \texttt{GameStatus}: \texttt{Initialized}
+%             $\rightarrow$ \texttt{WaitingForPlayer} bzw.\
+%             \texttt{WaitingForPlayerPrivate} $\rightarrow$ \texttt{Running}
+%             $\rightarrow$ \texttt{GameOver} (reserviert, noch nicht impl.).}
+%    \label{fig:statusflow}
+%\end{figure}
 
 Ein öffentliches Spiel nimmt nach Anlegen den Status \texttt{Initialized} an
 und wechselt zu \texttt{WaitingForPlayer}, sobald der erste Spieler registriert
