@@ -57,7 +57,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   const dispatch = createEventDispatcher();
   let timerSeconds = 20;
   const interval = setInterval(() => {
-    if (!placementPhase && timerSeconds > 0) timerSeconds--;
+    if (turnPhase === 'myTurn' && timerSeconds > 0) timerSeconds--;
   }, 1000);
 
   function handleGlobalKeyDown(event) {
@@ -101,8 +101,16 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
   // mapShipNameToType wird aus lib/game-logic.js importiert (siehe oben).
 
-  $: timerLabel = placementPhase ? '--' : '0:' + String(timerSeconds).padStart(2, '0');
-  $: statusLabel = placementPhase ? 'Schiffe platzieren' : 'Du bist am Zug';
+  // Welches Brett wird gezeigt? Eigenes Brett beim Platzieren/Warten (und bei Niederlage),
+  // gegnerisches Brett, wenn ich am Zug bin (bzw. bei Sieg).
+  $: showOwnBoard = placementPhase || turnPhase === 'waiting' || (turnPhase === 'gameOver' && gameResult === 'lost');
+  $: timerLabel = (!placementPhase && turnPhase === 'myTurn')
+    ? '0:' + String(timerSeconds).padStart(2, '0')
+    : '--';
+  $: statusLabel = placementPhase ? 'Schiffe platzieren'
+    : turnPhase === 'myTurn' ? 'Du bist am Zug'
+    : turnPhase === 'gameOver' ? (gameResult === 'won' ? 'Gewonnen' : 'Verloren')
+    : 'Gegner ist am Zug';
   $: activeListIndex = dragShip?.placedIndex ?? (placementPhase && !allShipsPlaced ? shipIndex : null);
   $: currentShip = dragShip ? dragShip.ship : SHIPS[shipIndex];
   $: allShipsPlaced = shipIndex >= SHIPS.length;
@@ -392,6 +400,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
       if (Number(current_turn) === Number(playerData.user_id)) {
         stopTurnPolling();
         turnPhase = 'myTurn';
+        timerSeconds = 20; // Zug-Timer neu starten
         feedback = '';
         await loadVocab(); // Vokabelfrage für meinen Zug laden
       }
@@ -443,8 +452,8 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   <div class="layout">
 
     <!-- Spielfeld links -->
-    <section class="board-section" aria-label={placementPhase ? 'Eigenes Spielfeld' : 'Gegnerisches Spielfeld'}>
-      <h2 class="board-label">{placementPhase ? 'Dein Spielfeld' : 'Das Spielfeld meines Gegners'}</h2>
+    <section class="board-section" aria-label={showOwnBoard ? 'Eigenes Spielfeld' : 'Gegnerisches Spielfeld'}>
+      <h2 class="board-label">{showOwnBoard ? 'Dein Spielfeld' : 'Das Spielfeld meines Gegners'}</h2>
       <div class="board-wrap" on:mouseleave={clearHover}>
         <div class="board-grid">
           <div class="hdr"></div>
@@ -457,21 +466,32 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
               {@const key = col + row}
               <button
                 class="cell"
-                class:own-ship={placementPhase && ownCells[key] === 'ship'}
+                class:own-ship={showOwnBoard && ownCells[key] === 'ship'}
                 class:preview={placementPhase && previewPositions.includes(key) && previewValid}
                 class:invalid={placementPhase && previewPositions.includes(key) && !previewValid}
                 draggable={placementPhase && ownCells[key] === 'ship'}
-                disabled={placementPhase ? false : cells[key] !== 'empty' || !canShoot}
+                disabled={placementPhase
+                  ? false
+                  : turnPhase === 'myTurn' ? (cells[key] !== 'empty' || !canShoot) : true}
                 on:mouseenter={() => hoverKey = key}
                 on:dragstart={(event) => beginDrag(event, key)}
                 on:dragover={(event) => handleDragOver(event, key)}
                 on:drop={(event) => handleDrop(event, key)}
                 on:dragend={handleDragEnd}
-                on:click={() => placementPhase ? placeShip(key) : handleShot(key)}
+                on:click={() => placementPhase ? placeShip(key) : (turnPhase === 'myTurn' ? handleShot(key) : null)}
                 aria-label={`Feld ${key}`}>
-                {#if placementPhase}
+                {#if showOwnBoard}
                   {#if ownCells[key] === 'ship'}
                     <span class="ship-block"></span>
+                  {/if}
+                  {#if !placementPhase}
+                    {#if ownShotOverlay[key] === 'miss'}
+                      <span class="dot"></span>
+                    {:else if ownShotOverlay[key] === 'hit'}
+                      <span class="cross">✕</span>
+                    {:else if ownShotOverlay[key] === 'sunk'}
+                      <span class="cross cross-sunk">✕</span>
+                    {/if}
                   {/if}
                 {:else}
                   {#if cells[key] === 'miss'}
