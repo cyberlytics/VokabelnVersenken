@@ -4,4 +4,6 @@ stages:
 job_test:
   stage: test
   script:
-    - dotnet test -a x64 "sys-src/VokabelnVersenken-backend/VokabelnVersenkenServer/VokabelnVersenkenTest/VokabelnVersenkenTest.csproj"
+    - cd sys-src
+    - docker-compose up -d
+    - dotnet test -a x64 "VokabelnVersenken-backend/VokabelnVersenkenServer/VokabelnVersenkenTest/VokabelnVersenkenTest.csproj"
