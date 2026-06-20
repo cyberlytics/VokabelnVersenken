@@ -50,6 +50,7 @@
   let pollInFlight = false;    // verhindert überlappende pollTurn-Aufrufe
   let enemySunkTypes = new Set(); // versenkte Schiffstypen des Gegners (aus /Shoot board)
   let ownSunkTypes = new Set();   // versenkte eigene Schiffstypen (aus /GetEnemyShots)
+  let revealTimer = null;         // kurze Pause, um das eigene Schussergebnis zu zeigen
 
   const dispatch = createEventDispatcher();
   let timerSeconds = 20;
@@ -67,6 +68,7 @@
 
   onDestroy(() => {
     clearInterval(interval);
+    clearTimeout(revealTimer);
     stopTurnPolling();
     window.removeEventListener('keydown', handleGlobalKeyDown);
   });
@@ -362,9 +364,14 @@
 
     if (isFleetDefeated(res.payload.board)) { endGame('won'); return; }
 
-    feedback = 'Schuss abgegeben – Gegner ist am Zug.';
-    turnPhase = 'waiting';
-    startTurnPolling(); // auf den Gegnerzug warten
+    // Schussergebnis ~1 s auf dem Gegnerbrett zeigen, bevor zum eigenen Brett gewechselt wird.
+    feedback = 'Schuss abgegeben …';
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(() => {
+      feedback = 'Gegner ist am Zug.';
+      turnPhase = 'waiting';
+      startTurnPolling(); // erst jetzt auf den Gegnerzug warten
+    }, 1000);
   }
 
   // Pollt /GetTurn (wer ist dran) + /GetEnemyShots (eigenes Brett), bis ich wieder
