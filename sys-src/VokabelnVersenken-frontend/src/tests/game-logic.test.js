@@ -20,6 +20,7 @@ import {
     parseShotBoard,
     parseEnemyShots,
     isFleetDefeated,
+    sunkShipTypes,
     mapShipNameToType,
     shoot,
     fetchEnemyShots,
@@ -127,6 +128,22 @@ describe('isFleetDefeated', () => {
 
     it('false bei ungültigem Board', () => {
         expect(isFleetDefeated(null)).toBe(false);
+    });
+});
+
+
+// Versenkte Schiffstypen aus dem Board ableiten (Wert 3..7 -> ShipType 0..4).
+describe('sunkShipTypes', () => {
+    it('liefert die Typen versenkter Schiffe', () => {
+        const board = Array(100).fill(0);
+        board[0] = 3;  // SunkenPatrolBoat -> Typ 0
+        board[5] = 7;  // SunkenCarrier   -> Typ 4
+        expect([...sunkShipTypes(board)].sort()).toEqual([0, 4]);
+    });
+
+    it('leeres oder ungültiges Board -> leeres Set', () => {
+        expect(sunkShipTypes(Array(100).fill(0)).size).toBe(0);
+        expect(sunkShipTypes(null).size).toBe(0);
     });
 });
 

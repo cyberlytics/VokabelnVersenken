@@ -88,6 +88,19 @@ export function isFleetDefeated(board, totalShipCells = TOTAL_SHIP_CELLS) {
     return sunk >= totalShipCells;
 }
 
+/**
+ * Versenkte Schiffstypen aus einem Board ableiten: versenkte Felder tragen den Wert
+ * (ShipType + 3). Liefert ein Set der betroffenen ShipType-Werte (0..4).
+ */
+export function sunkShipTypes(board) {
+    const types = new Set();
+    if (!Array.isArray(board)) return types;
+    for (const value of board) {
+        if (value >= FIELD.SUNK_MIN) types.add(value - FIELD.SUNK_MIN);
+    }
+    return types;
+}
+
 /** Schiffsname -> Backend-ShipType (PatrolBoat=0, Submarine=1, Destroyer=2, Battleship=3, Carrier=4). */
 export function mapShipNameToType(name) {
     return name === 'Carrier' ? 4

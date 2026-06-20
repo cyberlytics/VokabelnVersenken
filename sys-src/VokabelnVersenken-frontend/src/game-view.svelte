@@ -3,7 +3,7 @@
   import { fetchVocabQuestion } from './lib/vocab-logic.js';
   import {
     shoot, fetchEnemyShots, fetchTurn, endTurn,
-    parseShotBoard, parseEnemyShots, isFleetDefeated,
+    parseShotBoard, parseEnemyShots, isFleetDefeated, sunkShipTypes,
     keyToXY, mapShipNameToType,
   } from './lib/game-logic.js';
   export let playerData = null;
@@ -18,11 +18,6 @@
   { name: 'Submarine',    size: 3 },
   { name: 'Patrol Boat',  size: 2 },
 ];
-
-// we can use this line later to get the shipplacement
-// ships = backendData.map(s => ({ ...s, hits: 0 }));
-
-let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
   let cells = {};
   let ownCells = {};
@@ -53,6 +48,8 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   let turnCounter = 0;         // lokaler Zähler für den turn-Parameter der API
   let turnPollId = null;       // setInterval-Handle des Zug-Pollings
   let pollInFlight = false;    // verhindert überlappende pollTurn-Aufrufe
+  let enemySunkTypes = new Set(); // versenkte Schiffstypen des Gegners (aus /Shoot board)
+  let ownSunkTypes = new Set();   // versenkte eigene Schiffstypen (aus /GetEnemyShots)
 
   const dispatch = createEventDispatcher();
   let timerSeconds = 20;
@@ -111,6 +108,12 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     : turnPhase === 'myTurn' ? 'Du bist am Zug'
     : turnPhase === 'gameOver' ? (gameResult === 'won' ? 'Gewonnen' : 'Verloren')
     : 'Gegner ist am Zug';
+
+  // Flotten-Anzeige in der Spielphase: gegnerische + eigene Flotte mit versenkten Schiffen.
+  $: fleets = [
+    { title: 'Gegnerische Flotte', sunkTypes: enemySunkTypes },
+    { title: 'Meine Flotte', sunkTypes: ownSunkTypes },
+  ];
   $: activeListIndex = dragShip?.placedIndex ?? (placementPhase && !allShipsPlaced ? shipIndex : null);
   $: currentShip = dragShip ? dragShip.ship : SHIPS[shipIndex];
   $: allShipsPlaced = shipIndex >= SHIPS.length;
@@ -118,10 +121,6 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
       ? computeCandidatePositions(hoverKey, currentShip.size, orientation)
       : [];
   $: previewValid = placementPhase && previewPositions.length > 0 && canPlacePositions(previewPositions, dragShip?.placedIndex);
-
-  function shipSunk(s) {
-    return s.hits >= s.size;
-  }
 
   function computeCandidatePositions(startKey, size, orientation) {
     const col = startKey[0];
@@ -356,6 +355,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
     // board = meine aktualisierte Sicht aufs Gegnerbrett (miss/hit/sunk).
     cells = { ...cells, ...parseShotBoard(res.payload.board) };
+    enemySunkTypes = sunkShipTypes(res.payload.board);
     canShoot = false;
     selectedAnswer = null;
     turnCounter += 1;
@@ -387,6 +387,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
       const shotsRes = await fetchEnemyShots({ apiBaseUrl: API_BASE_URL, playerData, turn: turnCounter });
       if (shotsRes.ok) {
         ownShotOverlay = parseEnemyShots(shotsRes.payload.enemy_shots);
+        ownSunkTypes = sunkShipTypes(shotsRes.payload.enemy_shots);
         if (isFleetDefeated(shotsRes.payload.enemy_shots)) { endGame('lost'); return; }
       }
       // 2. Zug-Besitz / Sieger abfragen (B1).
@@ -433,7 +434,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 </script>
 
 <!-- ── Markup ──────────────────────────────────────────────────────────── -->
-<div class="game">
+<div class="game" class:playing={!placementPhase}>
 
   <!-- Status-Leiste -->
   <header class="status-bar">
@@ -510,7 +511,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     </section>
 
     <!-- Rechtes Panel -->
-    <aside class="right-panel">
+    <aside class="right-panel" class:right-panel-play={!placementPhase}>
       {#if placementPhase}
         <div class="card placement-card">
           <p class="vocab-prompt">{placementFeedback}</p>
@@ -523,6 +524,26 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
           {#if allShipsPlaced}
             <button class="start-btn" on:click={finishPlacement}>Spiel starten</button>
           {/if}
+        </div>
+
+        <div class="card ships-card">
+          <h3 class="ships-title">Deine Flotte</h3>
+          {#each SHIPS as ship, index}
+            <div
+              class="ship-row"
+              class:ship-placed={index < placedShips.length}
+              class:ship-active={index === activeListIndex}
+              on:click={() => index < placedShips.length ? selectShipForMove(index) : null}
+            >
+              <span class="ship-name">{ship.name}</span>
+              <div class="ship-visual">
+                {#each { length: ship.size } as _}
+                  <div class="ship-cell" class:placed={index < placedShips.length}></div>
+                {/each}
+              </div>
+              <span class="ship-status">{index < placedShips.length ? 'platziert' : 'offen'}</span>
+            </div>
+          {/each}
         </div>
       {:else}
         <div class="card vocab-card">
@@ -551,34 +572,27 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
             </p>
           {/if}
         </div>
-      {/if}
 
-      <div class="card ships-card">
-        <h3 class="ships-title">{placementPhase ? 'Deine Flotte' : 'Gegnerische Flotte'}</h3>
-        {#each placementPhase ? SHIPS : ships as ship, index}
-          <div
-            class="ship-row"
-            class:ship-placed={placementPhase && index < placedShips.length}
-            class:ship-sunk={!placementPhase && shipSunk(ship)}
-            class:ship-active={placementPhase && index === activeListIndex}
-            on:click={() => placementPhase && index < placedShips.length ? selectShipForMove(index) : null}
-          >
-            <span class="ship-name">{ship.name}</span>
-            <div class="ship-visual">
-              {#each { length: ship.size } as _, i}
-                <div class="ship-cell" class:placed={placementPhase && index < placedShips.length} class:hit-cell={!placementPhase && i < ship.hits}></div>
+        <div class="fleet-column">
+          {#each fleets as fleet}
+            <div class="card ships-card">
+              <h3 class="ships-title">{fleet.title}</h3>
+              {#each SHIPS as ship}
+                {@const sunk = fleet.sunkTypes.has(mapShipNameToType(ship.name))}
+                <div class="ship-row" class:ship-sunk={sunk}>
+                  <span class="ship-name">{ship.name}</span>
+                  <div class="ship-visual">
+                    {#each { length: ship.size } as _}
+                      <div class="ship-cell"></div>
+                    {/each}
+                  </div>
+                  <span class="ship-status">{sunk ? 'versenkt' : 'aktiv'}</span>
+                </div>
               {/each}
             </div>
-            <span class="ship-status">
-              {#if placementPhase}
-                {index < placedShips.length ? 'platziert' : 'offen'}
-              {:else}
-                {shipSunk(ship) ? 'versenkt' : 'aktiv'}
-              {/if}
-            </span>
-          </div>
-        {/each}
-      </div>
+          {/each}
+        </div>
+      {/if}
     </aside>
   </div>
 </div>
@@ -665,6 +679,11 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     flex: 1;
   }
 
+  /* Spielphase: breiteres rechtes Panel, damit Vokabel + Flotten nebeneinander passen. */
+  .playing .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(calc(380px * var(--right-scale)), calc(460px * var(--right-scale)));
+  }
+
   /* Spielfeld */
   .board-section { display: flex; flex-direction: column; gap: 0.35rem; min-height: 0; }
   .board-label {
@@ -702,6 +721,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     border-radius: 3px;
     border: none;
     cursor: pointer;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -715,20 +735,35 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
   .cell-miss { background: rgba(255,255,255,0.06) !important; }
   .dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     width: 35%;
     height: 35%;
     background: rgba(255,255,255,0.3);
     border-radius: 50%;
-    display: block;
   }
   .cell-hit  { background: #c0392b !important; }
-  .cross { font-size: 11px; color: #fff; }
+  .cross {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 11px;
+    line-height: 1;
+    color: #fff;
+  }
   .cross-sunk { color: #e74c3c; font-weight: 700; } /* versenktes Schiff: rotes X */
   .cell-sunk { background: #7b1e1e !important; }
   .own-ship { background: rgba(46,204,113,0.25); }
   .preview { background: rgba(91,200,245,0.35); }
   .invalid { background: rgba(192,57,43,0.35); }
   .ship-block {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     width: 60%;
     height: 60%;
     border-radius: 3px;
@@ -747,6 +782,21 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     flex-direction: column;
     gap: calc(0.45rem * var(--right-scale));
     min-height: 0;
+  }
+
+  /* Spielphase: Vokabel-Karte und Flotten-Spalte (Gegnerisch + Eigen) nebeneinander. */
+  .right-panel-play {
+    flex-direction: row;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .right-panel-play .vocab-card { flex: 1 1 200px; }
+  .fleet-column {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.45rem * var(--right-scale));
+    flex: 1 1 calc(190px * var(--right-scale));
+    min-width: 0;
   }
 
   /* Vokabel */
@@ -867,34 +917,36 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   .ship-name {
     font-size: calc(10px * var(--right-scale));
     color: #7a9bb5;
-    width: calc(58px * var(--right-scale));
+    width: calc(54px * var(--right-scale));
     flex-shrink: 0;
     margin-right: calc(2px * var(--right-scale));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ship-visual {
     display: flex;
     gap: calc(2px * var(--right-scale));
     align-items: center;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: calc(100% - (106px * var(--right-scale))); /* reserve space for name + status */
+    justify-content: center;
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
   }
   .ship-cell {
-    width: calc(11px * var(--right-scale));
-    height: calc(11px * var(--right-scale));
+    width: calc(10px * var(--right-scale));
+    height: calc(10px * var(--right-scale));
     flex: 0 0 auto;
     border-radius: calc(2px * var(--right-scale));
     background: #378add;
     transition: background 0.2s;
   }
   .hit-cell { background: #c0392b; }
-  .ship-sunk .ship-cell { background: #7b1e1e; }
+  .ship-sunk .ship-cell { background: #e74c3c; }
   .ship-status {
     font-size: calc(10px * var(--right-scale));
     color: #5a7a90;
-    width: calc(48px * var(--right-scale));
+    width: calc(44px * var(--right-scale));
     text-align: right;
     flex-shrink: 0;
     margin-left: auto;
