@@ -1,6 +1,11 @@
 <script>
   import { createEventDispatcher, onDestroy } from 'svelte';
   import { fetchVocabQuestion } from './lib/vocab-logic.js';
+  import {
+    shoot, fetchEnemyShots, fetchTurn, endTurn,
+    parseShotBoard, parseEnemyShots, isFleetDefeated,
+    keyToXY, mapShipNameToType,
+  } from './lib/game-logic.js';
   export let playerData = null;
 
   const COLS = ['A','B','C','D','E','F','G','H','I','J'];
@@ -41,6 +46,14 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   let feedback = '';
   let placementFeedback = `Platziere ${SHIPS[0].name} (${SHIPS[0].size}) auf deinem Feld.`;
 
+  // Spielphase: Zustandsmaschine + Synchronisation über das Backend (B1–B3).
+  let turnPhase = 'waiting';   // 'waiting' | 'myTurn' | 'gameOver' (erst nach der Platzierung relevant)
+  let ownShotOverlay = {};     // Schüsse des Gegners auf mein Brett: key -> 'miss'|'hit'|'sunk'
+  let gameResult = null;       // 'won' | 'lost'
+  let turnCounter = 0;         // lokaler Zähler für den turn-Parameter der API
+  let turnPollId = null;       // setInterval-Handle des Zug-Pollings
+  let pollInFlight = false;    // verhindert überlappende pollTurn-Aufrufe
+
   const dispatch = createEventDispatcher();
   let timerSeconds = 20;
   const interval = setInterval(() => {
@@ -57,6 +70,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
   onDestroy(() => {
     clearInterval(interval);
+    stopTurnPolling();
     window.removeEventListener('keydown', handleGlobalKeyDown);
   });
 
@@ -85,15 +99,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     }
   }
 
-  function mapShipNameToType(name) {
-    // Backend ShipType enum: PatrolBoat=0, Submarine=1, Destroyer=2, Battleship=3, Carrier=4
-    return name === 'Carrier' ? 4
-      : name === 'Battleship' ? 3
-      : name === 'Destroyer' ? 2
-      : name === 'Submarine' ? 1
-      : name === 'Patrol Boat' ? 0
-      : 0;
-  }
+  // mapShipNameToType wird aus lib/game-logic.js importiert (siehe oben).
 
   $: timerLabel = placementPhase ? '--' : '0:' + String(timerSeconds).padStart(2, '0');
   $: statusLabel = placementPhase ? 'Schiffe platzieren' : 'Du bist am Zug';
@@ -285,8 +291,9 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
       if (!confirmRes) return;
 
       placementPhase = false;
-      feedback = 'Deine Flotte ist platziert. Beantworte die Vokabelfrage, um zu schießen.';
-      await loadVocab(); // erste Vokabelfrage laden, sobald das Spiel startet
+      feedback = 'Warte auf den Gegner …';
+      turnPhase = 'waiting';
+      startTurnPolling(); // pollt /GetTurn, bis ich am Zug bin (lädt dann die Vokabelfrage)
     })();
   }
 
@@ -311,8 +318,8 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     }
   }
 
-  function handleAnswer(index) {
-    if (placementPhase) return;
+  async function handleAnswer(index) {
+    if (turnPhase !== 'myTurn') return;
     if (selectedAnswer !== null) return;
     if (!vocab) return; // ohne geladene Frage ist keine Auswahl möglich
     selectedAnswer = index;
@@ -321,23 +328,86 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
       canShoot = true;
       feedback = 'Richtig – du darfst schießen!';
     } else {
+      // Falsche Antwort: Zug ohne Schuss an den Gegner abgeben (B3) und auf ihn warten.
       feedback = 'Falsch – Gegner ist am Zug.';
+      canShoot = false;
+      await endTurn({ apiBaseUrl: API_BASE_URL, playerData });
+      turnCounter += 1;
+      turnPhase = 'waiting';
+      startTurnPolling();
     }
   }
 
-  function handleShot(key) {
-    if (placementPhase || !canShoot) return;
+  async function handleShot(key) {
+    if (turnPhase !== 'myTurn' || !canShoot) return;
     if (cells[key] !== 'empty') return;
 
-    const isHit = Math.random() > 0.5;
-    cells[key] = isHit ? 'hit' : 'miss';
-    cells = { ...cells };
+    const { x, y } = keyToXY(key);
+    const res = await shoot({ apiBaseUrl: API_BASE_URL, playerData, turn: turnCounter, x, y });
+    if (!res.ok) { feedback = res.error; return; }
 
+    // board = meine aktualisierte Sicht aufs Gegnerbrett (miss/hit/sunk).
+    cells = { ...cells, ...parseShotBoard(res.payload.board) };
     canShoot = false;
     selectedAnswer = null;
-    feedback = isHit ? 'Treffer! Gegner ist am Zug.' : 'Wasser! Gegner ist am Zug.';
-    timerSeconds = 20;
-    loadVocab(); // nächste Frage für den folgenden Zug laden
+    turnCounter += 1;
+
+    if (isFleetDefeated(res.payload.board)) { endGame('won'); return; }
+
+    feedback = 'Schuss abgegeben – Gegner ist am Zug.';
+    turnPhase = 'waiting';
+    startTurnPolling(); // auf den Gegnerzug warten
+  }
+
+  // Pollt /GetTurn (wer ist dran) + /GetEnemyShots (eigenes Brett), bis ich wieder
+  // am Zug bin oder das Spiel endet. Startet nach jedem eigenen Zugende.
+  function startTurnPolling() {
+    stopTurnPolling();
+    turnPollId = setInterval(pollTurn, 1500);
+    pollTurn(); // sofort, nicht erst nach 1,5 s
+  }
+
+  function stopTurnPolling() {
+    if (turnPollId) { clearInterval(turnPollId); turnPollId = null; }
+  }
+
+  async function pollTurn() {
+    if (turnPhase !== 'waiting' || pollInFlight) return;
+    pollInFlight = true;
+    try {
+      // 1. Eigenes Brett aus den Gegner-Schüssen aktualisieren + eigene Niederlage erkennen.
+      const shotsRes = await fetchEnemyShots({ apiBaseUrl: API_BASE_URL, playerData, turn: turnCounter });
+      if (shotsRes.ok) {
+        ownShotOverlay = parseEnemyShots(shotsRes.payload.enemy_shots);
+        if (isFleetDefeated(shotsRes.payload.enemy_shots)) { endGame('lost'); return; }
+      }
+      // 2. Zug-Besitz / Sieger abfragen (B1).
+      const turnRes = await fetchTurn({ apiBaseUrl: API_BASE_URL, playerData });
+      if (!turnRes.ok) return; // Endpunkt evtl. noch nicht verfügbar -> weiter pollen
+      const { current_turn, winner } = turnRes.payload;
+      if (winner !== null && winner !== undefined) {
+        endGame(Number(winner) === Number(playerData.user_id) ? 'won' : 'lost');
+        return;
+      }
+      if (Number(current_turn) === Number(playerData.user_id)) {
+        stopTurnPolling();
+        turnPhase = 'myTurn';
+        feedback = '';
+        await loadVocab(); // Vokabelfrage für meinen Zug laden
+      }
+    } finally {
+      pollInFlight = false;
+    }
+  }
+
+  function endGame(result) {
+    stopTurnPolling();
+    gameResult = result;
+    turnPhase = 'gameOver';
+    canShoot = false;
+    feedback = result === 'won'
+      ? 'Gewonnen! Alle gegnerischen Schiffe versenkt.'
+      : 'Verloren – deine Flotte ist versenkt.';
   }
 
   function optionClass(index) {
