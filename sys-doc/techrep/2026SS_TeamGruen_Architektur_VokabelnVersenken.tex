@@ -158,15 +158,12 @@ häufig nicht langfristig. Gamification, die Einbettung von Lernaufgaben in
 spielerische Mechaniken, steigert nachweislich intrinsische Motivation und
 Behaltensleistung \cite{duolingo-gamification}. VokabelnVersenken koppelt Vokabelabruf
 direkt an Spielfortschritt: Wer eine Vokabelfrage richtig beantwortet, darf schießen;
-wer falsch antwortet, gibt den Zug ab. Ob diese Pflichtverknüpfung die
-Behaltensleistung gegenüber isolierten Übungen messbar steigert, ist eine offene
-Forschungsfrage, die erst nach vollständiger Implementierung und Nutzerstudie
-beantwortet werden kann.
+wer falsch antwortet, gibt den Zug ab. Ob diese Pflichtverknüpfung die langfristige Lern- bzw. Behaltensleistung der Lerninhalte im Vergleich zu isolierten Übungsformen messbar erhöht, ist eine offene Forschungsfrage, die erst nach vollständiger Implementierung und einer Nutzerstudie beantwortet werden kann.
 
 \textbf{Funktionale Anforderungen:} Zwei-Spieler-Sessions mit Raumcode;
 Platzierungsphase nach Schiffe-Versenken-Regeln (fünf Schiffstypen, kein Berühren);
 Spielablauf Vokabelfrage $\rightarrow$ Antwort $\rightarrow$ Schuss $\rightarrow$
-Ergebnis; serverseitige Regelerzwingung; Vokabeldatenbank mit Distraktoren;
+Ergebnis; serverseitige Regelerzwingung; Vokabeldatenbank mit falschen Antwortoptionen;
 Spielende-Overlay. \textbf{Nicht-funktionale Anforderungen:}
 Containerisierbarkeit per Docker; Verständlichkeit des Quellcodes für alle
 Teammitglieder; Trennbarkeit von Domänenlogik und \ac{ui}-Code als
@@ -188,16 +185,7 @@ nachlässt \cite{kahoot}. VokabelnVersenken unterscheidet sich durch obligatoris
 Kopplung: Die Vokabelfrage ist Voraussetzung für jeden Schuss, sodass Lernleistung
 den Spielverlauf direkt bestimmt -- kein Schuss ohne korrekte Antwort.
 
-TorpedoTactics \cite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics} stellt die
-nächstliegende verwandte Arbeit dar. Drei konkrete Unterschiede sind relevant:
-(1)~\textit{Technologiestack}: VokabelnVersenken setzt auf ASP.NET Core
-Minimal \ac{api} unter .NET~10 mit statisch typisiertem Domänenmodell.
-(2)~\textit{Synchronisation}: VokabelnVersenken nutzt clientseitiges Polling;
-ob TorpedoTactics WebSockets oder Polling verwendet, war aus der verfügbaren
-Dokumentation nicht eindeutig ersichtlich.
-(3)~\textit{Lernzielanbindung}: Bei TorpedoTactics ist der Lerninhalt in
-separate Spielabschnitte gegliedert; bei VokabelnVersenken ist die Vokabelfrage
-obligatorisch vor jedem Schuss.
+% Evtl. TorpedoTactics
 
 % ======================================================================
 \section{Architekturziele}
@@ -222,9 +210,8 @@ vollständiger Persistenz priorisiert (In-Memory statt Datenbank).
 
 VokabelnVersenken folgt einer dreischichtigen Client-Server-Architektur:
 Präsentationsschicht (Svelte-\ac{spa}), Anwendungsschicht (ASP.NET Core) und
-Datenhaltungsschicht. Letztere ist bewusst als strukturelle Lücke des Prototyps
-ausgespart, keine Designoption. Kommunikation erfolgt synchron über
-\ac{rest}/HTTP; WebSocket-Push ist als wichtigste Erweiterung identifiziert.
+Datenhaltungsschicht (PostgreSQL). Kommunikation erfolgt synchron über
+\ac{rest}/HTTP.
 
 \begin{figure}[htbp]
     \centering
@@ -481,13 +468,12 @@ und Nutzerevaluation offen.
 
 Restarbeiten nach Priorität:
 (1)~Schuss-Endpunkt und Vokabeldatenbank (Stubs ablösen);
-(2)~WebSocket/\ac{sse} für Echtzeit-Push;
-(3)~Thread-Sicherheit (\texttt{Interlocked}, \texttt{ConcurrentDictionary});
-(4)~Migration mutierender Endpunkte auf POST/PUT sowie HTTP-Fehlercodes;
-(5)~Testsuite-Ausbau (xUnit, Playwright);
-(6)~\ac{ci}/\ac{cd}-Pipeline (GitHub Actions);
-(7)~Persistenzschicht (PostgreSQL/SQLite, EF~Core oder Dapper);
-(8)~Session-Reconnect und Identitätsverwaltung.
+(2)~Thread-Sicherheit (\texttt{Interlocked}, \texttt{ConcurrentDictionary});
+(3)~Migration mutierender Endpunkte auf POST/PUT sowie HTTP-Fehlercodes;
+(4)~Testsuite-Ausbau (xUnit, Playwright);
+(5)~\ac{ci}/\ac{cd}-Pipeline (GitHub Actions);
+(6)~Persistenzschicht (PostgreSQL/SQLite, EF~Core oder Dapper);
+(7)~Session-Reconnect und Identitätsverwaltung.
 
 % ======== Literaturverzeichnis =========
 \sloppy
