@@ -5,7 +5,7 @@ job_test:
   stage: test
   script:
     - cd sys-src
-    - docker-compose up -d
+    - docker-compose up -d --build
     - dotnet test -a x64 "VokabelnVersenken-backend/VokabelnVersenkenServer/VokabelnVersenkenTest/VokabelnVersenkenTest.csproj"
     - docker-compose down
     - docker stop $(docker ps -q)
