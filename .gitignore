@@ -853,3 +853,10 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/c,c++,java,perl,ruby,cmake,linux,macos,perl6,csharp,python,windows,powershell
+
+# --- Projekt-Ausnahme (Team Grün, VokabelnVersenken) ---
+# Die obige Python-Regel "lib/" ignoriert versehentlich auch den Frontend-Quellordner
+# src/lib/ (Svelte-Logikmodule, kein Python-Build). Hier wieder einschließen, damit
+# vocab-logic.js / placement-logic.js / game-logic.js getrackt werden.
+!sys-src/VokabelnVersenken-frontend/src/lib/
+!sys-src/VokabelnVersenken-frontend/src/lib/**
