@@ -281,12 +281,12 @@ Browser-Rendering. Die Zustandsverwaltung basiert ausschließlich auf
 komponentenlokalen reaktiven Variablen; ein globaler Svelte-Store ist bei der
 aktuellen Komponententiefe nicht erforderlich.
 
-\begin{figure*}[htbp]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[scale=0.4]{Komponentendiagramm.png}
+    \includegraphics[width=\columnwidth]{Komponentendiagramm.png}
     \caption{Komponentenarchitektur: Die wesentlichen Frontend- und Backend-Komponenten sind getrennt und bilden Benutzeroberfläche, Spiellogik und Datenhaltung modular ab.}
     \label{fig:komponenten}
-\end{figure*}
+\end{figure}
 
 \subsection{Backend}
 \label{sec:backend}
@@ -298,8 +298,8 @@ deklariert alle Endpunkte und hält eine Singleton-Instanz der Klasse
 \texttt{Player} (Flotte als Integer-Array), \texttt{Ship}
 (\texttt{CollidesOrTouches()}) sowie \texttt{Response<T>}/\texttt{Error}
 als einheitliche \ac{dto}-Wrapper. Ein Beispiel des Antwortvertrags:
-\texttt{\{status: 'success', payload: \{gameId: 3, playerId: 7\}\}} bzw.\
-\texttt{\{status: 'error', payload: \{message: '...'\}\}}.
+\texttt{\{status: 'success', payload: \{user\_id: 0, game\_id: 0, status: '1'\}\}} bzw.\
+\texttt{\{status: 'error', payload: \{errorCode: '...', errorMessage: '...'\}\}}.
 %Stimmt ganz noch
 
 \begin{table}[h]
