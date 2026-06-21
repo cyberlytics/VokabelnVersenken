@@ -7,3 +7,8 @@ job_test:
     - cd sys-src
     - docker-compose up -d
     - dotnet test -a x64 "VokabelnVersenken-backend/VokabelnVersenkenServer/VokabelnVersenkenTest/VokabelnVersenkenTest.csproj"
+    - docker-compose down
+    - docker stop $(docker ps -q)
+    - docker kill $(docker ps -q)
+    - docker rm $(docker ps -a -q)
+    - docker volume rm $(docker volume ls -q)
