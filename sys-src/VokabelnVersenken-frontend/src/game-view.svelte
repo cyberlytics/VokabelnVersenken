@@ -1,5 +1,11 @@
 <script>
   import { createEventDispatcher, onDestroy } from 'svelte';
+  import { fetchVocabQuestion } from './lib/vocab-logic.js';
+  import {
+    shoot, fetchEnemyShots, fetchTurn, endTurn,
+    parseShotBoard, parseEnemyShots, isFleetDefeated, sunkShipTypes,
+    keyToXY, mapShipNameToType,
+  } from './lib/game-logic.js';
   export let playerData = null;
 
   const COLS = ['A','B','C','D','E','F','G','H','I','J'];
@@ -13,11 +19,6 @@
   { name: 'Patrol Boat',  size: 2 },
 ];
 
-// we can use this line later to get the shipplacement
-// ships = backendData.map(s => ({ ...s, hits: 0 }));
-
-let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
-
   let cells = {};
   let ownCells = {};
   COLS.forEach(c => ROWS.forEach(r => { cells[c+r] = 'empty'; ownCells[c+r] = 'empty'; }));
@@ -30,21 +31,31 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   let dragShip = null;
   let activeListIndex = null;
 
-  let vocab = {
-    question: 'Übersetze "Baum" ins Englische:',
-    options:  ['Car', 'Tree', 'Train'],
-    correct:  1,
-  };
+  // Aktuelle Vokabelfrage vom Backend (GET /GetVocabularyQuestion via lib/vocab-logic.js).
+  let vocab = null;         // geladene Frage {question, options, correct} oder null
+  let vocabLoading = false; // true, solange die Anfrage läuft
+  let vocabError = '';      // Backend-/Verbindungsfehler für die Anzeige
 
   let selectedAnswer = null;
   let canShoot = false;
   let feedback = '';
   let placementFeedback = `Platziere ${SHIPS[0].name} (${SHIPS[0].size}) auf deinem Feld.`;
 
+  // Spielphase: Zustandsmaschine + Synchronisation über das Backend (B1–B3).
+  let turnPhase = 'waiting';   // 'waiting' | 'myTurn' | 'gameOver' (erst nach der Platzierung relevant)
+  let ownShotOverlay = {};     // Schüsse des Gegners auf mein Brett: key -> 'miss'|'hit'|'sunk'
+  let gameResult = null;       // 'won' | 'lost'
+  let turnCounter = 0;         // lokaler Zähler für den turn-Parameter der API
+  let turnPollId = null;       // setInterval-Handle des Zug-Pollings
+  let pollInFlight = false;    // verhindert überlappende pollTurn-Aufrufe
+  let enemySunkTypes = new Set(); // versenkte Schiffstypen des Gegners (aus /Shoot board)
+  let ownSunkTypes = new Set();   // versenkte eigene Schiffstypen (aus /GetEnemyShots)
+  let revealTimer = null;         // kurze Pause, um das eigene Schussergebnis zu zeigen
+
   const dispatch = createEventDispatcher();
   let timerSeconds = 20;
   const interval = setInterval(() => {
-    if (!placementPhase && timerSeconds > 0) timerSeconds--;
+    if (turnPhase === 'myTurn' && timerSeconds > 0) timerSeconds--;
   }, 1000);
 
   function handleGlobalKeyDown(event) {
@@ -57,6 +68,8 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
   onDestroy(() => {
     clearInterval(interval);
+    clearTimeout(revealTimer);
+    stopTurnPolling();
     window.removeEventListener('keydown', handleGlobalKeyDown);
   });
 
@@ -85,18 +98,24 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     }
   }
 
-  function mapShipNameToType(name) {
-    // Backend ShipType enum: PatrolBoat=0, Submarine=1, Destroyer=2, Battleship=3, Carrier=4
-    return name === 'Carrier' ? 4
-      : name === 'Battleship' ? 3
-      : name === 'Destroyer' ? 2
-      : name === 'Submarine' ? 1
-      : name === 'Patrol Boat' ? 0
-      : 0;
-  }
+  // mapShipNameToType wird aus lib/game-logic.js importiert (siehe oben).
 
-  $: timerLabel = placementPhase ? '--' : '0:' + String(timerSeconds).padStart(2, '0');
-  $: statusLabel = placementPhase ? 'Schiffe platzieren' : 'Du bist am Zug';
+  // Welches Brett wird gezeigt? Eigenes Brett beim Platzieren/Warten (und bei Niederlage),
+  // gegnerisches Brett, wenn ich am Zug bin (bzw. bei Sieg).
+  $: showOwnBoard = placementPhase || turnPhase === 'waiting' || (turnPhase === 'gameOver' && gameResult === 'lost');
+  $: timerLabel = (!placementPhase && turnPhase === 'myTurn')
+    ? '0:' + String(timerSeconds).padStart(2, '0')
+    : '--';
+  $: statusLabel = placementPhase ? 'Schiffe platzieren'
+    : turnPhase === 'myTurn' ? 'Du bist am Zug'
+    : turnPhase === 'gameOver' ? (gameResult === 'won' ? 'Gewonnen' : 'Verloren')
+    : 'Gegner ist am Zug';
+
+  // Flotten-Anzeige in der Spielphase: gegnerische + eigene Flotte mit versenkten Schiffen.
+  $: fleets = [
+    { title: 'Gegnerische Flotte', sunkTypes: enemySunkTypes },
+    { title: 'Meine Flotte', sunkTypes: ownSunkTypes },
+  ];
   $: activeListIndex = dragShip?.placedIndex ?? (placementPhase && !allShipsPlaced ? shipIndex : null);
   $: currentShip = dragShip ? dragShip.ship : SHIPS[shipIndex];
   $: allShipsPlaced = shipIndex >= SHIPS.length;
@@ -104,10 +123,6 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
       ? computeCandidatePositions(hoverKey, currentShip.size, orientation)
       : [];
   $: previewValid = placementPhase && previewPositions.length > 0 && canPlacePositions(previewPositions, dragShip?.placedIndex);
-
-  function shipSunk(s) {
-    return s.hits >= s.size;
-  }
 
   function computeCandidatePositions(startKey, size, orientation) {
     const col = startKey[0];
@@ -285,7 +300,9 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
       if (!confirmRes) return;
 
       placementPhase = false;
-      feedback = 'Deine Flotte ist platziert. Beantworte die Vokabelfrage, um zu schießen.';
+      feedback = 'Warte auf den Gegner …';
+      turnPhase = 'waiting';
+      startTurnPolling(); // pollt /GetTurn, bis ich am Zug bin (lädt dann die Vokabelfrage)
     })();
   }
 
@@ -293,35 +310,126 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     hoverKey = null;
   }
 
-  function handleAnswer(index) {
-    if (placementPhase) return;
+  // Holt die nächste Vokabelfrage vom Backend (lib/vocab-logic.js mischt die Antworten
+  // und liefert den Index der richtigen mit), setzt den Antwortzustand zurück und
+  // schaltet zwischen den UI-Zuständen vocabLoading / vocab / vocabError um.
+  async function loadVocab() {
+    vocabLoading = true;
+    vocabError = '';
+    selectedAnswer = null;
+    const result = await fetchVocabQuestion({ apiBaseUrl: API_BASE_URL, playerData });
+    vocabLoading = false;
+    if (result.ok) {
+      vocab = result.vocab;
+    } else {
+      vocab = null;
+      vocabError = result.error;
+    }
+  }
+
+  async function handleAnswer(index) {
+    if (turnPhase !== 'myTurn') return;
     if (selectedAnswer !== null) return;
+    if (!vocab) return; // ohne geladene Frage ist keine Auswahl möglich
     selectedAnswer = index;
 
     if (index === vocab.correct) {
       canShoot = true;
       feedback = 'Richtig – du darfst schießen!';
     } else {
+      // Falsche Antwort: Zug ohne Schuss an den Gegner abgeben (B3) und auf ihn warten.
       feedback = 'Falsch – Gegner ist am Zug.';
+      canShoot = false;
+      await endTurn({ apiBaseUrl: API_BASE_URL, playerData });
+      turnCounter += 1;
+      turnPhase = 'waiting';
+      startTurnPolling();
     }
   }
 
-  function handleShot(key) {
-    if (placementPhase || !canShoot) return;
+  async function handleShot(key) {
+    if (turnPhase !== 'myTurn' || !canShoot) return;
     if (cells[key] !== 'empty') return;
 
-    const isHit = Math.random() > 0.5;
-    cells[key] = isHit ? 'hit' : 'miss';
-    cells = { ...cells };
+    const { x, y } = keyToXY(key);
+    const res = await shoot({ apiBaseUrl: API_BASE_URL, playerData, turn: turnCounter, x, y });
+    if (!res.ok) { feedback = res.error; return; }
 
+    // board = meine aktualisierte Sicht aufs Gegnerbrett (miss/hit/sunk).
+    cells = { ...cells, ...parseShotBoard(res.payload.board) };
+    enemySunkTypes = sunkShipTypes(res.payload.board);
     canShoot = false;
     selectedAnswer = null;
-    feedback = isHit ? 'Treffer! Gegner ist am Zug.' : 'Wasser! Gegner ist am Zug.';
-    timerSeconds = 20;
+    turnCounter += 1;
+
+    if (isFleetDefeated(res.payload.board)) { endGame('won'); return; }
+
+    // Schussergebnis ~1 s auf dem Gegnerbrett zeigen, bevor zum eigenen Brett gewechselt wird.
+    feedback = 'Schuss abgegeben …';
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(() => {
+      feedback = 'Gegner ist am Zug.';
+      turnPhase = 'waiting';
+      startTurnPolling(); // erst jetzt auf den Gegnerzug warten
+    }, 1000);
+  }
+
+  // Pollt /GetTurn (wer ist dran) + /GetEnemyShots (eigenes Brett), bis ich wieder
+  // am Zug bin oder das Spiel endet. Startet nach jedem eigenen Zugende.
+  function startTurnPolling() {
+    stopTurnPolling();
+    turnPollId = setInterval(pollTurn, 1500);
+    pollTurn(); // sofort, nicht erst nach 1,5 s
+  }
+
+  function stopTurnPolling() {
+    if (turnPollId) { clearInterval(turnPollId); turnPollId = null; }
+  }
+
+  async function pollTurn() {
+    if (turnPhase !== 'waiting' || pollInFlight) return;
+    pollInFlight = true;
+    try {
+      // 1. Eigenes Brett aus den Gegner-Schüssen aktualisieren + eigene Niederlage erkennen.
+      const shotsRes = await fetchEnemyShots({ apiBaseUrl: API_BASE_URL, playerData, turn: turnCounter });
+      if (shotsRes.ok) {
+        ownShotOverlay = parseEnemyShots(shotsRes.payload.enemy_shots);
+        ownSunkTypes = sunkShipTypes(shotsRes.payload.enemy_shots);
+        if (isFleetDefeated(shotsRes.payload.enemy_shots)) { endGame('lost'); return; }
+      }
+      // 2. Zug-Besitz / Sieger abfragen (B1).
+      const turnRes = await fetchTurn({ apiBaseUrl: API_BASE_URL, playerData });
+      if (!turnRes.ok) return; // Endpunkt evtl. noch nicht verfügbar -> weiter pollen
+      const { current_turn, winner } = turnRes.payload;
+      if (winner !== null && winner !== undefined) {
+        endGame(Number(winner) === Number(playerData.user_id) ? 'won' : 'lost');
+        return;
+      }
+      if (Number(current_turn) === Number(playerData.user_id)) {
+        stopTurnPolling();
+        turnPhase = 'myTurn';
+        timerSeconds = 20; // Zug-Timer neu starten
+        feedback = '';
+        await loadVocab(); // Vokabelfrage für meinen Zug laden
+      }
+    } finally {
+      pollInFlight = false;
+    }
+  }
+
+  function endGame(result) {
+    stopTurnPolling();
+    gameResult = result;
+    turnPhase = 'gameOver';
+    canShoot = false;
+    feedback = result === 'won'
+      ? 'Gewonnen! Alle gegnerischen Schiffe versenkt.'
+      : 'Verloren – deine Flotte ist versenkt.';
   }
 
   function optionClass(index) {
-    if (selectedAnswer === null) return 'opt';
+    // neutral, solange keine Frage geladen ist oder noch nicht geantwortet wurde
+    if (!vocab || selectedAnswer === null) return 'opt';
     if (index === vocab.correct) return 'opt correct';
     if (index === selectedAnswer) return 'opt wrong';
     return 'opt';
@@ -333,7 +441,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 </script>
 
 <!-- ── Markup ──────────────────────────────────────────────────────────── -->
-<div class="game">
+<div class="game" class:playing={!placementPhase}>
 
   <!-- Status-Leiste -->
   <header class="status-bar">
@@ -352,8 +460,8 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   <div class="layout">
 
     <!-- Spielfeld links -->
-    <section class="board-section" aria-label={placementPhase ? 'Eigenes Spielfeld' : 'Gegnerisches Spielfeld'}>
-      <h2 class="board-label">{placementPhase ? 'Dein Spielfeld' : 'Das Spielfeld meines Gegners'}</h2>
+    <section class="board-section" aria-label={showOwnBoard ? 'Eigenes Spielfeld' : 'Gegnerisches Spielfeld'}>
+      <h2 class="board-label">{showOwnBoard ? 'Dein Spielfeld' : 'Das Spielfeld meines Gegners'}</h2>
       <div class="board-wrap" on:mouseleave={clearHover}>
         <div class="board-grid">
           <div class="hdr"></div>
@@ -366,27 +474,40 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
               {@const key = col + row}
               <button
                 class="cell"
-                class:own-ship={placementPhase && ownCells[key] === 'ship'}
+                class:own-ship={showOwnBoard && ownCells[key] === 'ship'}
                 class:preview={placementPhase && previewPositions.includes(key) && previewValid}
                 class:invalid={placementPhase && previewPositions.includes(key) && !previewValid}
                 draggable={placementPhase && ownCells[key] === 'ship'}
-                disabled={placementPhase ? false : cells[key] !== 'empty' || !canShoot}
+                disabled={placementPhase
+                  ? false
+                  : turnPhase === 'myTurn' ? (cells[key] !== 'empty' || !canShoot) : true}
                 on:mouseenter={() => hoverKey = key}
                 on:dragstart={(event) => beginDrag(event, key)}
                 on:dragover={(event) => handleDragOver(event, key)}
                 on:drop={(event) => handleDrop(event, key)}
                 on:dragend={handleDragEnd}
-                on:click={() => placementPhase ? placeShip(key) : handleShot(key)}
+                on:click={() => placementPhase ? placeShip(key) : (turnPhase === 'myTurn' ? handleShot(key) : null)}
                 aria-label={`Feld ${key}`}>
-                {#if placementPhase}
+                {#if showOwnBoard}
                   {#if ownCells[key] === 'ship'}
                     <span class="ship-block"></span>
+                  {/if}
+                  {#if !placementPhase}
+                    {#if ownShotOverlay[key] === 'miss'}
+                      <span class="dot"></span>
+                    {:else if ownShotOverlay[key] === 'hit'}
+                      <span class="cross">✕</span>
+                    {:else if ownShotOverlay[key] === 'sunk'}
+                      <span class="cross cross-sunk">✕</span>
+                    {/if}
                   {/if}
                 {:else}
                   {#if cells[key] === 'miss'}
                     <span class="dot"></span>
                   {:else if cells[key] === 'hit'}
                     <span class="cross">✕</span>
+                  {:else if cells[key] === 'sunk'}
+                    <span class="cross cross-sunk">✕</span>
                   {/if}
                 {/if}
               </button>
@@ -397,7 +518,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     </section>
 
     <!-- Rechtes Panel -->
-    <aside class="right-panel">
+    <aside class="right-panel" class:right-panel-play={!placementPhase}>
       {#if placementPhase}
         <div class="card placement-card">
           <p class="vocab-prompt">{placementFeedback}</p>
@@ -411,54 +532,74 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
             <button class="start-btn" on:click={finishPlacement}>Spiel starten</button>
           {/if}
         </div>
+
+        <div class="card ships-card">
+          <h3 class="ships-title">Deine Flotte</h3>
+          {#each SHIPS as ship, index}
+            <div
+              class="ship-row"
+              class:ship-placed={index < placedShips.length}
+              class:ship-active={index === activeListIndex}
+              on:click={() => index < placedShips.length ? selectShipForMove(index) : null}
+            >
+              <span class="ship-name">{ship.name}</span>
+              <div class="ship-visual">
+                {#each { length: ship.size } as _}
+                  <div class="ship-cell" class:placed={index < placedShips.length}></div>
+                {/each}
+              </div>
+              <span class="ship-status">{index < placedShips.length ? 'platziert' : 'offen'}</span>
+            </div>
+          {/each}
+        </div>
       {:else}
         <div class="card vocab-card">
-          <p class="vocab-prompt">{vocab.question}</p>
-          <div class="options">
-            {#each vocab.options as opt, i}
-              <button
-                class={optionClass(i)}
-                disabled={selectedAnswer !== null}
-                on:click={() => handleAnswer(i)}>
-                <span class="opt-key">{String.fromCharCode(65+i)}</span>
-                {opt}
-              </button>
-            {/each}
-          </div>
+          {#if vocabLoading}
+            <p class="vocab-prompt">Lade Vokabel…</p>
+          {:else if vocabError}
+            <p class="vocab-prompt">{vocabError}</p>
+            <button class="opt" on:click={loadVocab}>Erneut versuchen</button>
+          {:else if vocab}
+            <p class="vocab-prompt">{vocab.question}</p>
+            <div class="options">
+              {#each vocab.options as opt, i}
+                <button
+                  class={optionClass(i)}
+                  disabled={selectedAnswer !== null}
+                  on:click={() => handleAnswer(i)}>
+                  <span class="opt-key">{String.fromCharCode(65+i)}</span>
+                  {opt}
+                </button>
+              {/each}
+            </div>
+          {/if}
           {#if feedback}
             <p class="feedback" class:feedback-good={canShoot} class:feedback-bad={!canShoot && selectedAnswer !== null}>
               {feedback}
             </p>
           {/if}
         </div>
-      {/if}
 
-      <div class="card ships-card">
-        <h3 class="ships-title">{placementPhase ? 'Deine Flotte' : 'Gegnerische Flotte'}</h3>
-        {#each placementPhase ? SHIPS : ships as ship, index}
-          <div
-            class="ship-row"
-            class:ship-placed={placementPhase && index < placedShips.length}
-            class:ship-sunk={!placementPhase && shipSunk(ship)}
-            class:ship-active={placementPhase && index === activeListIndex}
-            on:click={() => placementPhase && index < placedShips.length ? selectShipForMove(index) : null}
-          >
-            <span class="ship-name">{ship.name}</span>
-            <div class="ship-visual">
-              {#each { length: ship.size } as _, i}
-                <div class="ship-cell" class:placed={placementPhase && index < placedShips.length} class:hit-cell={!placementPhase && i < ship.hits}></div>
+        <div class="fleet-column">
+          {#each fleets as fleet}
+            <div class="card ships-card">
+              <h3 class="ships-title">{fleet.title}</h3>
+              {#each SHIPS as ship}
+                {@const sunk = fleet.sunkTypes.has(mapShipNameToType(ship.name))}
+                <div class="ship-row" class:ship-sunk={sunk}>
+                  <span class="ship-name">{ship.name}</span>
+                  <div class="ship-visual">
+                    {#each { length: ship.size } as _}
+                      <div class="ship-cell"></div>
+                    {/each}
+                  </div>
+                  <span class="ship-status">{sunk ? 'versenkt' : 'aktiv'}</span>
+                </div>
               {/each}
             </div>
-            <span class="ship-status">
-              {#if placementPhase}
-                {index < placedShips.length ? 'platziert' : 'offen'}
-              {:else}
-                {shipSunk(ship) ? 'versenkt' : 'aktiv'}
-              {/if}
-            </span>
-          </div>
-        {/each}
-      </div>
+          {/each}
+        </div>
+      {/if}
     </aside>
   </div>
 </div>
@@ -545,6 +686,11 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     flex: 1;
   }
 
+  /* Spielphase: breiteres rechtes Panel, damit Vokabel + Flotten nebeneinander passen. */
+  .playing .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(calc(380px * var(--right-scale)), calc(460px * var(--right-scale)));
+  }
+
   /* Spielfeld */
   .board-section { display: flex; flex-direction: column; gap: 0.35rem; min-height: 0; }
   .board-label {
@@ -582,6 +728,7 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     border-radius: 3px;
     border: none;
     cursor: pointer;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -595,19 +742,35 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
 
   .cell-miss { background: rgba(255,255,255,0.06) !important; }
   .dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     width: 35%;
     height: 35%;
     background: rgba(255,255,255,0.3);
     border-radius: 50%;
-    display: block;
   }
   .cell-hit  { background: #c0392b !important; }
-  .cross { font-size: 11px; color: #fff; }
+  .cross {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 11px;
+    line-height: 1;
+    color: #fff;
+  }
+  .cross-sunk { color: #e74c3c; font-weight: 700; } /* versenktes Schiff: rotes X */
   .cell-sunk { background: #7b1e1e !important; }
   .own-ship { background: rgba(46,204,113,0.25); }
   .preview { background: rgba(91,200,245,0.35); }
   .invalid { background: rgba(192,57,43,0.35); }
   .ship-block {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     width: 60%;
     height: 60%;
     border-radius: 3px;
@@ -626,6 +789,21 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
     flex-direction: column;
     gap: calc(0.45rem * var(--right-scale));
     min-height: 0;
+  }
+
+  /* Spielphase: Vokabel-Karte und Flotten-Spalte (Gegnerisch + Eigen) nebeneinander. */
+  .right-panel-play {
+    flex-direction: row;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .right-panel-play .vocab-card { flex: 1 1 200px; }
+  .fleet-column {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.45rem * var(--right-scale));
+    flex: 1 1 calc(190px * var(--right-scale));
+    min-width: 0;
   }
 
   /* Vokabel */
@@ -746,34 +924,36 @@ let ships = SHIPS.map(s => ({ ...s, hits: 0 }));
   .ship-name {
     font-size: calc(10px * var(--right-scale));
     color: #7a9bb5;
-    width: calc(58px * var(--right-scale));
+    width: calc(54px * var(--right-scale));
     flex-shrink: 0;
     margin-right: calc(2px * var(--right-scale));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ship-visual {
     display: flex;
     gap: calc(2px * var(--right-scale));
     align-items: center;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: calc(100% - (106px * var(--right-scale))); /* reserve space for name + status */
+    justify-content: center;
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
   }
   .ship-cell {
-    width: calc(11px * var(--right-scale));
-    height: calc(11px * var(--right-scale));
+    width: calc(10px * var(--right-scale));
+    height: calc(10px * var(--right-scale));
     flex: 0 0 auto;
     border-radius: calc(2px * var(--right-scale));
     background: #378add;
     transition: background 0.2s;
   }
   .hit-cell { background: #c0392b; }
-  .ship-sunk .ship-cell { background: #7b1e1e; }
+  .ship-sunk .ship-cell { background: #e74c3c; }
   .ship-status {
     font-size: calc(10px * var(--right-scale));
     color: #5a7a90;
-    width: calc(48px * var(--right-scale));
+    width: calc(44px * var(--right-scale));
     text-align: right;
     flex-shrink: 0;
     margin-left: auto;

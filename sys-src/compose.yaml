@@ -28,6 +28,8 @@ services:
     build:
       context: ./VokabelnVersenken-backend/VokabelnVersenkenServer
       dockerfile: Dockerfile
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=vokabeln;Username=postgres;Password=example"
     #ports:
     #  - "8081:8080"
     depends_on:

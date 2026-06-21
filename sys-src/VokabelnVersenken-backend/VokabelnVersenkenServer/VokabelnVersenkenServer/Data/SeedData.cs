@@ -6,7 +6,7 @@ namespace VokabelnVersenkenServer
     {
         public static void Initialize(VokabelnContext context)
         {
-            // Verhindert doppeltes Einfügen
+            // Avoid inserting duplicates
             if (context.Vocabulary.Any())
             {
                 return;

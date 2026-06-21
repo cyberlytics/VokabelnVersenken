@@ -6,30 +6,30 @@
 
         public string PlayerName { get; set; } = "";
 
-        // Spiele
+        // Games
         public int GamesPlayed { get; set; }
 
         public int GamesWon { get; set; }
 
         public int GamesLost { get; set; }
 
-        // Züge
+        // Moves
         public int TotalMoves { get; set; }
 
-        // Vokabeln
+        // Vocabulary
         public int VocabularyQuestions { get; set; }
 
         public int VocabularyCorrect { get; set; }
 
-        // Schüsse
+        // Shots
         public int ShotsFired { get; set; }
 
         public int ShotsHit { get; set; }
 
-        // Schiffe
+        // Ships
         public int ShipsSunk { get; set; }
 
-        // Berechnete Werte
+        // Calculated values
         public double VocabularyAccuracy =>
             VocabularyQuestions == 0
                 ? 0

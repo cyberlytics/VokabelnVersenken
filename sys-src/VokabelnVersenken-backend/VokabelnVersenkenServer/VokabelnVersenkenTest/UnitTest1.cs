@@ -2,6 +2,7 @@
 
 using VokabelnVersenkenServer;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 [TestFixture]
 public class GameTests
@@ -46,6 +47,11 @@ public class PlayerTests
         Assert.That(_player.Ready, Is.EqualTo(false));
         Assert.That(_player.Shots.GetType().Name, Is.EqualTo(typeof(int[]).Name));
         Assert.That(_player.Shots.Count, Is.EqualTo(100));
+        Assert.That(_player.ShotsFired, Is.EqualTo(0));
+        Assert.That(_player.ShotsHit, Is.EqualTo(0));
+        Assert.That(_player.ShipsSunk, Is.EqualTo(0));
+        Assert.That(_player.VocabularyQuestions, Is.EqualTo(0));
+        Assert.That(_player.VocabularyCorrect, Is.EqualTo(0));
     }
 
     [TestCase(4, 7, 10)]
@@ -351,6 +357,60 @@ public class ApiTest()
         var responseString31 = await response31.Content.ReadAsStringAsync();
         
         Assert.That(responseString31, Is.EqualTo("""{"status":"success","payload":{"user_id":0,"game_id":0,"enemy_shots":[0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}"""));
+    }
+
+    [Test]
+    public async Task ApiGetTurn_GameNotFound()
+    {
+        using HttpResponseMessage response = await _client.GetAsync("GetTurn?gameId=999999");
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync();
+        Assert.That(json.Contains("ERROR_GAME_NOT_FOUND"));
+    }
+
+    [Test]
+    public async Task ApiGetScoreboardEntry_NotFound()
+    {
+        using HttpResponseMessage response = await _client.GetAsync("GetScoreboardEntry?name=NoSuchPlayer");
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync();
+        Assert.That(json.Contains("ERROR_SCOREBOARD_NOT_FOUND"));
+    }
+
+    [Test]
+    public async Task ApiGetVocabularyQuestion_GameNotFound()
+    {
+        using HttpResponseMessage response = await _client.GetAsync("GetVocabularyQuestion?gameId=999999&playerId=0");
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync();
+        Assert.That(json.Contains("ERROR_GAME_NOT_FOUND"));
+    }
+
+    [Test]
+    public async Task ApiAddShip_GameNotFound()
+    {
+        using HttpResponseMessage response = await _client.GetAsync("AddShip?gameId=999999&playerId=0&type=0&x=0&y=0&orientation=h");
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync();
+        Assert.That(json.Contains("ERROR_GAME_NOT_FOUND"));
+    }
+
+    [Test]
+    public async Task ApiEndTurn_GameNotFound()
+    {
+        using HttpResponseMessage response = await _client.GetAsync("EndTurn?gameId=999999&playerId=0");
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync();
+        Assert.That(json.Contains("ERROR_GAME_NOT_FOUND"));
+    }
+
+    [Test]
+    public async Task ApiShoot_GameNotFound()
+    {
+        using HttpResponseMessage response = await _client.GetAsync("Shoot?gameId=999999&playerId=0&turn=0&x=0&y=0");
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync();
+        Assert.That(json.Contains("ERROR_GAME_NOT_FOUND"));
     }
 
     [TearDown]
