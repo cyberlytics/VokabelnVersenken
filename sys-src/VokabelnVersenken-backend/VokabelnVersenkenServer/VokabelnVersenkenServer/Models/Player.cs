@@ -20,6 +20,12 @@ public class Player
     public List<Ship> Ships { get; set; }
     public bool Ready { get; set; }
     public int[] Shots { get; set; }
+    // Statistics tracked per player during a game
+    public int ShotsFired { get; set; }
+    public int ShotsHit { get; set; }
+    public int ShipsSunk { get; set; }
+    public int VocabularyQuestions { get; set; }
+    public int VocabularyCorrect { get; set; }
 
     /*
      * Constructor
@@ -35,6 +41,11 @@ public class Player
         Ready = false;
 
         Shots = new int[boardSize];
+        ShotsFired = 0;
+        ShotsHit = 0;
+        ShipsSunk = 0;
+        VocabularyQuestions = 0;
+        VocabularyCorrect = 0;
     }
 
     /*
@@ -84,11 +95,6 @@ public class Player
         }
         return shots;
     }
-    
-    private int GetIndex(int x, int y, int boardWidth)
-    {
-        return y * boardWidth + x;
-    }
 
     public int AddShip(Ship newShip)
     {
@@ -104,11 +110,11 @@ public class Player
 
     private AddShipResult IsShipValid(Ship newShip)
     {
-        // Type darf nicht doppelt vorkommen
+        // Type must not appear twice
         if (Ships.Any(s => s.Type == newShip.Type))
             return AddShipResult.ErrorTypeDuplicate;
 
-        // Schiff darf keine anderen Schiffe berühren oder überlappen
+        // Ship must not touch or overlap other ships
         foreach (var ship in Ships)
         {
             if (newShip.CollidesOrTouches(ship))

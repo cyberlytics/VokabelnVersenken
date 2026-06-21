@@ -14,7 +14,7 @@ public class Ship
     public int X { get; set; }
     public int Y { get; set; }
     public int Type { get; set; }
-    public char Orientation { get; set; } //v und h
+    public char Orientation { get; set; } // 'v' and 'h'
     public int Length
     {
         get
@@ -39,7 +39,7 @@ public class Ship
         Orientation = orientation;
     }
 
-    // Gibt alle Felder zurück, die das Schiff belegt
+    // Returns all cells that the ship occupies
     public IEnumerable<(int x, int y)> GetCells()
     {
         for (int i = 0; i < Length; i++)
@@ -50,7 +50,7 @@ public class Ship
         }
     }
 
-    // Gibt alle Felder zurück, die das Schiff berührt (inkl. Rand)
+    // Returns all cells that the ship touches (including border)
     public IEnumerable<(int x, int y)> GetTouchArea()
     {
         foreach (var (x, y) in GetCells())
@@ -65,7 +65,7 @@ public class Ship
         }
     }
 
-    // Prüft Überlappung oder Berührung
+    // Checks for overlap or touching
     public bool CollidesOrTouches(Ship other)
     {
         var myArea = GetTouchArea().ToHashSet();

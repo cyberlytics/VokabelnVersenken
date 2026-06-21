@@ -10,22 +10,22 @@
 
         public int Moves { get; set; }
 
-        // Vokabeln
+        // Vocabulary
         public int VocabularyQuestions { get; set; }
 
         public int VocabularyCorrect { get; set; }
 
-        // Schüsse
+        // Shots
         public int ShotsFired { get; set; }
 
         public int ShotsHit { get; set; }
 
-        // Schiffe
+        // Ships
         public int ShipsSunk { get; set; }
 
         public DateTime PlayedAt { get; set; } = DateTime.UtcNow;
 
-        // Berechnete Werte
+        // Calculated values
         public double VocabularyAccuracy =>
             VocabularyQuestions == 0
                 ? 0

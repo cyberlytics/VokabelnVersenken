@@ -19,10 +19,10 @@ builder.Services.AddOpenApiDocument(config =>
     config.Version = "1.0.0";
 });
 
-// ========== ÄNDERUNG HEUTE: CORS-Konfiguration ==========
-// Grund: Frontend (Vite Dev-Server) läuft auf anderem Port (5173/5174/3000)
-//        und Browser blockiert Cross-Origin Requests ohne CORS-Header.
-//        Diese Policy erlaubt Requests vom lokalen Frontend zum Backend.
+// ========== CHANGE TODAY: CORS configuration ==========
+// Reason: Frontend (Vite Dev-Server) runs on a different port (5173/5174/3000)
+//         and browsers block cross-origin requests without CORS headers.
+//         This policy allows requests from the local frontend to the backend.
 // =========================================================
 builder.Services.AddCors(options =>
 {
@@ -50,22 +50,22 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// Seed-Daten einfügen
+// Seed data initialization.
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<VokabelnContext>();
 
-    context.Database.Migrate(); // Migrationen anwenden
+    context.Database.Migrate(); // apply migrations
     SeedData.Initialize(context);
 }
 
-// ========== ÄNDERUNG HEUTE: CORS-Middleware aktivieren ==========
-// Muss VOR UseHttpsRedirection() kommen, damit CORS-Header gesetzt werden.
+// ========== CHANGE TODAY: enable CORS middleware ==========
+// Must run BEFORE UseHttpsRedirection() so CORS headers are applied.
 // ===================================================================
 app.UseCors("AllowLocal");
 app.UseHttpsRedirection();
 
-VokabelnVersenken vokab = new VokabelnVersenken(); //temp
+VokabelnVersenken vokab = new VokabelnVersenken(); // in-memory game manager
 
 /*
  * Join an existing game if available, otherwise create a new game
@@ -133,8 +133,7 @@ app.MapGet("/CreateGame", (string name) =>
 /*
  * Get a vocabulary question
  */
-app.MapGet("/GetVocabularyQuestion",
-async (int gameId, int playerId, VokabelnContext db) =>
+app.MapGet("/GetVocabularyQuestion", async (int gameId, int playerId, VokabelnContext db) =>
 {
     // check if game exists
     Game? game = vokab.Games.Find(g => g.Id == gameId);
@@ -145,19 +144,18 @@ async (int gameId, int playerId, VokabelnContext db) =>
             Response.ResponseStatus.Error,
             new Error(
                 "ERROR_GAME_NOT_FOUND",
-                "The Provided game ID does not exist."
+                "The provided game ID does not exist."
             )
         );
     }
 
-    // check which player is asking
+    // determine which player is requesting the question
     Player player;
-
-    if (game.PlayerA.Id == playerId)
+    if (game.PlayerA != null && game.PlayerA.Id == playerId)
     {
         player = game.PlayerA;
     }
-    else if (game.PlayerB.Id == playerId)
+    else if (game.PlayerB != null && game.PlayerB.Id == playerId)
     {
         player = game.PlayerB;
     }
@@ -167,10 +165,23 @@ async (int gameId, int playerId, VokabelnContext db) =>
             Response.ResponseStatus.Error,
             new Error(
                 "ERROR_PLAYER_NOT_FOUND",
-                "The Provided player ID does not exist for this game."
+                "The provided player ID does not exist for this game."
             )
         );
     }
+
+    if (game.CurrentTurnPlayerId != player.Id)
+    {
+        return new Response(
+            Response.ResponseStatus.Error,
+            new Error(
+                "ERROR_NOT_PLAYER_TURN",
+                "It's not the turn of the provided player ID."
+            )
+        );
+    }
+
+    player.VocabularyQuestions++;
 
     // Get random vocabulary from database
     var count = await db.Vocabulary.CountAsync();
@@ -219,7 +230,7 @@ app.MapGet("/GetError", () => new Response(Response.ResponseStatus.Error, new Er
 /*
  * Shoot at the enemy
  */
-app.MapGet("/Shoot", (int gameId, int playerId, int turn, int x, int y) =>
+app.MapGet("/Shoot", (int gameId, int playerId, /*int turn,*/ int x, int y) =>
 {
     // check if game exists
     Game? game = vokab.Games.Find(g => g.Id == gameId);
@@ -237,17 +248,26 @@ app.MapGet("/Shoot", (int gameId, int playerId, int turn, int x, int y) =>
         return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
     }
 
-    // update the shots map
-    int[]? shots = player.UpdateShots(x, y, game.BoardSizeX);
-    if (shots == null)
+    var result = game.ProcessShot(playerId, x, y);
+
+    if (!result.Success)
     {
-        return new Response(Response.ResponseStatus.Error, new Error("ERROR_INVALID_COORDINATES", "The Provided Coordinates are either out of bounds or the field has already been fired upon."));
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_SHOOT", result.Error));
     }
 
-    // check which enemy ships are hit/sunken
-    int[] board = enemy.CheckForHits(shots, game.BoardSizeX);
-    
-    return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, turn = player.Turn, board});
+    if (result.GameEnded)
+    {
+        // persist results to DB
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<VokabelnContext>();
+            vokab.PersistGameResult(game, db);
+        }
+
+        return new Response(Response.ResponseStatus.Success, new { user_id = player.Id, game_id = game.Id, turn = player.Turn, board = result.Board, game_finished = true, winner = result.WinnerId });
+    }
+
+    return new Response(Response.ResponseStatus.Success, new { user_id = player.Id, game_id = game.Id, turn = player.Turn, board = result.Board });
     
 }).WithName("Shoot");
 
@@ -276,6 +296,20 @@ app.MapGet("/GetEnemyShots", (int gameId, int playerId, int turn) =>
 }).WithName("GetEnemyShots");
 
 /*
+ * Get scoreboard entry for a player name
+ */
+app.MapGet("/GetScoreboardEntry", (string name, VokabelnContext db) =>
+{
+    var entry = db.ScoreboardEntries.FirstOrDefault(s => s.PlayerName == name);
+    if (entry == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_SCOREBOARD_NOT_FOUND", "No scoreboard entry found for this player."));
+    }
+
+    return new Response(Response.ResponseStatus.Success, entry);
+}).WithName("GetScoreboardEntry");
+
+/*
  * Get the name of a specific player
  */
 app.MapGet("/GetPlayerName", (int gameId, int playerId) =>
@@ -299,33 +333,6 @@ app.MapGet("/GetPlayerName", (int gameId, int playerId) =>
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, player_name = player.Name});
 }).WithName("GetPlayerName");
 
-// ========== ÄNDERUNG HEUTE: Neuer GET /GetGame Endpoint ==========
-// Grund: Frontend braucht einen Weg, um den aktuellen Spielstatus abzufragen.
-//        Nach CreateGame/PlayGame/JoinGame nutzt Frontend Polling (alle 1,5s),
-//        um zu erkennen, wenn der zweite Spieler beitritt (Status wechselt von 1 zu 2).
-//        
-// Funktion:
-//   - Input: gameId (Query-Parameter)
-//   - Output: game_id, status (0=Init, 1=WaitingForPlayer, 2=Running), playerA, playerB
-//   - Error: "The Provided game ID does not exist." falls Spiel nicht existiert.
-// 
-// Frontend Workflow:
-//   1. Spieler erstellt/tritt Partie bei → erhält game_id und status
-//   2. Falls status=1 (WaitingForPlayer), startet Frontend einen Polling-Loop
-//   3. Pollt alle 1,5 Sekunden: GET /GetGame?gameId={id}
-//   4. Sobald status != 1 (also 2=Running), springt Frontend zur GameView
-// 
-// Beispiel Response:
-//   {
-//     "status": "success",
-//     "payload": {
-//       "game_id": 0,
-//       "status": 2,
-//       "playerA": { "id": 0, "name": "Alice" },
-//       "playerB": { "id": 1, "name": "Bob" }
-//     }
-//   }
-// ===================================================================
 /*
  * Get game info / status
  */
@@ -340,10 +347,31 @@ app.MapGet("/GetGame", (int gameId) =>
     return new Response(Response.ResponseStatus.Success, new {
         game_id = game.Id,
         status = game.Status,
+        current_turn_player = game.CurrentTurnPlayerId,
+        winner = game.WinnerId,
         playerA = game.PlayerA != null ? new { id = game.PlayerA.Id, name = game.PlayerA.Name } : null,
         playerB = game.PlayerB != null ? new { id = game.PlayerB.Id, name = game.PlayerB.Name } : null
     });
 }).WithName("GetGame");
+
+/*
+ * Get current turn info for a game
+ */
+app.MapGet("/GetTurn", (int gameId) =>
+{
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The provided game ID does not exist."));
+    }
+
+    return new Response(Response.ResponseStatus.Success, new
+    {
+        current_turn = game.CurrentTurnPlayerId,
+        status = game.Status,
+        winner = game.WinnerId
+    });
+}).WithName("GetTurn");
 
 /*
  * Place a new Ship
@@ -406,7 +434,8 @@ app.MapGet("/ConfirmPlacement", (int gameId, int playerId) =>
                     {
                         game_id = gameId,
                         player_id = playerId,
-                        game_status = game?.Status
+                        game_status = game?.Status,
+                        current_turn_player = game?.CurrentTurnPlayerId
                     }
                 );
             }
@@ -424,5 +453,25 @@ app.MapGet("/ConfirmPlacement", (int gameId, int playerId) =>
     }
 })
 .WithName("ConfirmPlacement");
+
+/*
+ * End the current player's turn and switch to opponent
+ */
+app.MapGet("/EndTurn", (int gameId, int playerId) =>
+{
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The provided game ID does not exist."));
+    }
+
+    var res = game.EndTurn(playerId);
+    if (!res.Success)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_END_TURN", res.Error));
+    }
+
+    return new Response(Response.ResponseStatus.Success, new { game_id = gameId, current_turn_player = game.CurrentTurnPlayerId });
+}).WithName("EndTurn");
 
 app.Run();
