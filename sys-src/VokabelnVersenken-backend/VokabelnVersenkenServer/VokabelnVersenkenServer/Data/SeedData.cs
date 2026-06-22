@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System;
+using System.IO;
+using Microsoft.EntityFrameworkCore;
 
 namespace VokabelnVersenkenServer
 {
@@ -12,7 +14,9 @@ namespace VokabelnVersenkenServer
                 return;
             }
 
-            var lines = File.ReadAllLines("Data/vocabulary.csv");
+            var basePath = AppContext.BaseDirectory; // works with Debug, Publish and Docker
+            var filePath = Path.Combine(basePath, "Data", "vocabulary.csv");
+            var lines = File.ReadAllLines(filePath);
 
             foreach (var line in lines.Skip(1))
             {
