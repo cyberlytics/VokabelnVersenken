@@ -58,6 +58,9 @@
     if (turnPhase === 'myTurn' && timerSeconds > 0) timerSeconds--;
   }, 1000);
 
+  // Handle global key presses while placing ships.
+  // Toggles `orientation` between horizontal/vertical when the user
+  // presses the 'o' key during the placement phase.
   function handleGlobalKeyDown(event) {
     if (!placementPhase) return;
     if (event.key?.toLowerCase() === 'o') {
@@ -140,6 +143,10 @@
     return positions;
   }
 
+  // Compute the list of board positions that a ship of `size` would
+  // occupy starting at `startKey` with the given `orientation`.
+  // Returns an empty array if the computed positions go out of bounds.
+
   function getNeighbors(key) {
     const col = key[0];
     const row = Number(key.slice(1));
@@ -160,9 +167,14 @@
     return result;
   }
 
+  // Return the set of neighbor coordinates around `key` (including
+  // diagonals) used to enforce the rule that ships may not touch.
+
   function findPlacedShipIndex(key) {
     return placedShips.findIndex(ship => ship.positions.includes(key));
   }
+
+  // Find the index of the placed ship that occupies `key`, or -1 if none.
 
   function beginDrag(event, key) {
     const placedIndex = findPlacedShipIndex(key);
@@ -175,11 +187,16 @@
     placementFeedback = `Du hast ${placedShips[placedIndex].name} in der Hand. Ziehe es auf ein neues Feld.`;
   }
 
+  // Begin dragging an already placed ship: set drag state and attach
+  // the ship index to the drag event so it can be moved on drop.
+
   function handleDragOver(event, key) {
     if (!placementPhase || !dragShip) return;
     event.preventDefault();
     hoverKey = key;
   }
+
+  // Handle dragover on a cell during ship dragging and update hover state.
 
   function handleDrop(event, key) {
     event.preventDefault();
@@ -192,11 +209,16 @@
     movePlacedShip(dragShip.placedIndex, positions);
   }
 
+  // Drop handler for repositioning a dragged ship. Validates the new
+  // placement and updates the ship positions if valid.
+
   function handleDragEnd() {
     if (!placementPhase) return;
     dragShip = null;
     hoverKey = null;
   }
+
+  // Clean up drag state when a drag operation ends.
 
   function movePlacedShip(index, positions) {
     const ship = placedShips[index];
@@ -211,12 +233,17 @@
     placementFeedback = `${ship.name} wurde verschoben.`;
   }
 
+  // Move an already placed ship to `positions`: update `ownCells` and
+  // the `placedShips` array, and reset drag/hover UI state.
+
   function selectShipForMove(index) {
     if (!placementPhase) return;
     dragShip = { placedIndex: index, ship: placedShips[index] };
     activeListIndex = index;
     placementFeedback = `Wähle ein neues Startfeld für ${placedShips[index].name}.`;
   }
+
+  // Select a placed ship for manual movement (activate drag mode for it).
 
   function canPlacePositions(positions, ignorePlacedIndex = null) {
     if (!positions.length) return false;
@@ -234,6 +261,10 @@
 
     return true;
   }
+
+  // Validate whether a set of `positions` is a legal ship placement.
+  // Ensures positions are free (except for an optional ignored ship)
+  // and that no other ship touches any of the candidate cells.
 
   function placeShip(startKey) {
     if (allShipsPlaced) return;
@@ -256,6 +287,10 @@
     }
   }
 
+  // Place the currently active ship starting at `startKey` if the
+  // computed positions are valid. Updates `ownCells` and advances the
+  // ship index, adjusting the placement feedback message.
+
   function resetPlacement() {
     ownCells = {};
     COLS.forEach(c => ROWS.forEach(r => { ownCells[c+r] = 'empty'; }));
@@ -265,6 +300,8 @@
     hoverKey = null;
     placementFeedback = `Platziere ${SHIPS[0].name} (${SHIPS[0].size}) auf deinem Feld.`;
   }
+
+  // Reset placement state to the initial empty board and clear placed ships.
 
   function finishPlacement() {
     if (!allShipsPlaced) return;
@@ -310,6 +347,8 @@
     hoverKey = null;
   }
 
+  // Clear any hover preview state for ship placement.
+
   // Holt die nächste Vokabelfrage vom Backend (lib/vocab-logic.js mischt die Antworten
   // und liefert den Index der richtigen mit), setzt den Antwortzustand zurück und
   // schaltet zwischen den UI-Zuständen vocabLoading / vocab / vocabError um.
@@ -347,6 +386,11 @@
     }
   }
 
+  // Handle the player's answer selection for the current vocab question.
+  // If the answer is correct, allow a shot (`canShoot = true`). If
+  // incorrect, immediately end the turn (no shot) and start polling
+  // for the opponent's move.
+
   async function handleShot(key) {
     if (turnPhase !== 'myTurn' || !canShoot) return;
     if (cells[key] !== 'empty') return;
@@ -373,6 +417,11 @@
       startTurnPolling(); // erst jetzt auf den Gegnerzug warten
     }, 1000);
   }
+
+  // Execute a shot at `key` when allowed. Calls the `shoot` helper,
+  // updates the local view of the enemy board, records sunk ship
+  // types, checks for victory, and then switches to polling for the
+  // opponent after briefly showing the shot result.
 
   // Pollt /GetTurn (wer ist dran) + /GetEnemyShots (eigenes Brett), bis ich wieder
   // am Zug bin oder das Spiel endet. Startet nach jedem eigenen Zugende.
@@ -427,6 +476,10 @@
       : 'Verloren – deine Flotte ist versenkt.';
   }
 
+  // Finalize the game with `result` either 'won' or 'lost'. Stops
+  // polling, sets the game-over state and displays appropriate
+  // feedback to the user.
+
   function optionClass(index) {
     // neutral, solange keine Frage geladen ist oder noch nicht geantwortet wurde
     if (!vocab || selectedAnswer === null) return 'opt';
@@ -435,9 +488,16 @@
     return 'opt';
   }
 
+  // Compute the CSS class for an answer option button based on whether
+  // the question has been answered and whether this option is correct
+  // or was chosen by the player.
+
   function handleBack() {
     dispatch('back');
   }
+
+  // Notify the parent component that the user wants to go back to the
+  // main menu by dispatching a 'back' event.
 </script>
 
 <!-- ── Markup ──────────────────────────────────────────────────────────── -->
