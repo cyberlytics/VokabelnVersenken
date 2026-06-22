@@ -202,8 +202,9 @@
     event.preventDefault();
     if (!placementPhase || !dragShip) return;
     const positions = computeCandidatePositions(key, dragShip.ship.size, orientation);
-    if (!canPlacePositions(positions, dragShip.placedIndex)) {
-      placementFeedback = 'Ungültige neue Position. Schiffe dürfen sich nicht berühren.';
+    const dropError = getPlacementError(positions, dragShip.placedIndex);
+    if (dropError) {
+      placementFeedback = dropError;
       return;
     }
     movePlacedShip(dragShip.placedIndex, positions);
@@ -245,21 +246,26 @@
 
   // Select a placed ship for manual movement (activate drag mode for it).
 
-  function canPlacePositions(positions, ignorePlacedIndex = null) {
-    if (!positions.length) return false;
+  function getPlacementError(positions, ignorePlacedIndex = null) {
+    if (!positions.length) return 'Das Schiff ragt über das Spielfeld hinaus.';
     const candidateSet = new Set(positions);
     const ignorePositions = new Set(ignorePlacedIndex !== null ? placedShips[ignorePlacedIndex].positions : []);
 
     for (const key of positions) {
-      if (ownCells[key] !== 'empty' && !ignorePositions.has(key)) return false;
+      if (ownCells[key] !== 'empty' && !ignorePositions.has(key))
+        return 'Hier liegt bereits ein anderes Schiff.';
       for (const neighbor of getNeighbors(key)) {
         if (!candidateSet.has(neighbor) && !ignorePositions.has(neighbor) && ownCells[neighbor] === 'ship') {
-          return false;
+          return 'Schiffe dürfen sich nicht berühren.';
         }
       }
     }
 
-    return true;
+    return null;
+  }
+
+  function canPlacePositions(positions, ignorePlacedIndex = null) {
+    return getPlacementError(positions, ignorePlacedIndex) === null;
   }
 
   // Validate whether a set of `positions` is a legal ship placement.
@@ -269,8 +275,9 @@
   function placeShip(startKey) {
     if (allShipsPlaced) return;
     const positions = computeCandidatePositions(startKey, currentShip.size, orientation);
-    if (!canPlacePositions(positions)) {
-      placementFeedback = 'Ungültige Platzierung. Schiffe dürfen sich nicht berühren, müssen gerade liegen und dürfen nicht diagonal stehen.';
+    const placementError = getPlacementError(positions);
+    if (placementError) {
+      placementFeedback = placementError;
       return;
     }
 
