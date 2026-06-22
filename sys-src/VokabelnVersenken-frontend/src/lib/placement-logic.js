@@ -70,9 +70,39 @@ export function computeCandidatePositions(startKey, size, orientation) {
 }
 
 /**
+ * Liefert die konkrete Fehlermeldung, warum ein Schiff nicht auf den gegebenen
+ * Positionen platziert werden darf – oder null, wenn die Platzierung gültig ist.
+ * Spiegelt getPlacementError aus game-view.svelte (identische Meldungen).
+ *
+ * @param {string[]} positions
+ * @param {Record<string,string>} grid
+ * @param {string[]} [ignorePositions]  Felder, die beim Verschieben ignoriert
+ *                                      werden (das zu bewegende Schiff selbst).
+ * @returns {string|null}
+ */
+export function getPlacementError(positions, grid, ignorePositions = []) {
+    if (!positions.length) return 'Das Schiff ragt über das Spielfeld hinaus.';
+    const candidateSet = new Set(positions);
+    const ignore = new Set(ignorePositions);
+
+    for (const key of positions) {
+        if (grid[key] !== 'empty' && !ignore.has(key)) {
+            return 'Hier liegt bereits ein anderes Schiff.';
+        }
+        for (const neighbor of getNeighbors(key)) {
+            if (!candidateSet.has(neighbor) && !ignore.has(neighbor) && grid[neighbor] === 'ship') {
+                return 'Schiffe dürfen sich nicht berühren.';
+            }
+        }
+    }
+
+    return null;
+}
+
+/**
  * Prüft, ob ein Schiff auf den gegebenen Positionen platziert werden darf:
  * keine Überschneidung mit belegten Feldern und kein Berühren (inkl. diagonal)
- * anderer Schiffe.
+ * anderer Schiffe. Dünner Wrapper um getPlacementError.
  *
  * @param {string[]} positions
  * @param {Record<string,string>} grid
@@ -80,20 +110,7 @@ export function computeCandidatePositions(startKey, size, orientation) {
  *                                      werden (das zu bewegende Schiff selbst).
  */
 export function canPlacePositions(positions, grid, ignorePositions = []) {
-    if (!positions.length) return false;
-    const candidateSet = new Set(positions);
-    const ignore = new Set(ignorePositions);
-
-    for (const key of positions) {
-        if (grid[key] !== 'empty' && !ignore.has(key)) return false;
-        for (const neighbor of getNeighbors(key)) {
-            if (!candidateSet.has(neighbor) && !ignore.has(neighbor) && grid[neighbor] === 'ship') {
-                return false;
-            }
-        }
-    }
-
-    return true;
+    return getPlacementError(positions, grid, ignorePositions) === null;
 }
 
 /**
@@ -137,4 +154,28 @@ export function movePlacedShip(grid, placedShips, index, newPositions, orientati
         : s);
 
     return { ownCells, placedShips: updated };
+}
+
+/**
+ * Prüft, ob ein Schiff mit dem gegebenen Namen bereits platziert wurde.
+ * Spiegelt isShipPlaced aus game-view.svelte (freie Platzierungsreihenfolge).
+ *
+ * @param {{name:string}[]} placedShips
+ * @param {string} shipName
+ */
+export function isShipPlaced(placedShips, shipName) {
+    return placedShips.some(s => s.name === shipName);
+}
+
+/**
+ * Index des nächsten noch nicht platzierten Schiffs in der Flottenliste `ships`
+ * oder -1, wenn bereits alle platziert sind. Da Schiffe in beliebiger Reihenfolge
+ * gesetzt werden können, ist das nicht zwingend placedShips.length.
+ * Spiegelt nextUnplacedIdx aus game-view.svelte.
+ *
+ * @param {{name:string}[]} placedShips
+ * @param {{name:string}[]} [ships]
+ */
+export function nextUnplacedIndex(placedShips, ships = SHIPS) {
+    return ships.findIndex(s => !isShipPlaced(placedShips, s.name));
 }

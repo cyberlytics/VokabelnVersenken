@@ -16,8 +16,11 @@ import {
     getNeighbors,
     computeCandidatePositions,
     canPlacePositions,
+    getPlacementError,
     placeShip,
     movePlacedShip,
+    isShipPlaced,
+    nextUnplacedIndex,
 } from '../lib/placement-logic.js';
 
 // ─── Hilfsfunktion ───────────────────────────────────────────────────────────
@@ -205,6 +208,56 @@ describe('canPlacePositions', () => {
 });
 
 
+describe('getPlacementError', () => {
+    let grid;
+    beforeEach(() => { grid = createEmptyGrid(); });
+
+    it('gültige Platzierung auf leerem Feld → null', () => {
+        const positions = computeCandidatePositions('D4', 3, 'horizontal');
+        expect(getPlacementError(positions, grid)).toBeNull();
+    });
+
+    it('leere Positions-Liste → Spielfeld-Meldung', () => {
+        expect(getPlacementError([], grid)).toBe('Das Schiff ragt über das Spielfeld hinaus.');
+    });
+
+    it('über den Rand hinaus (computeCandidatePositions liefert []) → Spielfeld-Meldung', () => {
+        const positions = computeCandidatePositions('G1', 5, 'horizontal');
+        expect(getPlacementError(positions, grid)).toBe('Das Schiff ragt über das Spielfeld hinaus.');
+    });
+
+    it('Feld bereits belegt → Belegt-Meldung', () => {
+        grid['D4'] = 'ship';
+        expect(getPlacementError(['D3', 'D4', 'D5'], grid)).toBe('Hier liegt bereits ein anderes Schiff.');
+    });
+
+    it('berührt ein anderes Schiff orthogonal → Berühren-Meldung', () => {
+        ['E5', 'E6', 'E7'].forEach(k => { grid[k] = 'ship'; });
+        const candidate = computeCandidatePositions('F5', 3, 'vertical');
+        expect(getPlacementError(candidate, grid)).toBe('Schiffe dürfen sich nicht berühren.');
+    });
+
+    it('berührt ein anderes Schiff diagonal → Berühren-Meldung', () => {
+        grid['E5'] = 'ship';
+        expect(getPlacementError(['D4', 'D5'], grid)).toBe('Schiffe dürfen sich nicht berühren.');
+    });
+
+    it('ignorierte Felder beim Verschieben → null', () => {
+        ['E5', 'E6', 'E7'].forEach(k => { grid[k] = 'ship'; });
+        const candidate = computeCandidatePositions('F5', 3, 'vertical');
+        expect(getPlacementError(candidate, grid, ['E5', 'E6', 'E7'])).toBeNull();
+    });
+
+    it('ist konsistent mit canPlacePositions (null ⇔ true)', () => {
+        ['E5', 'E6', 'E7'].forEach(k => { grid[k] = 'ship'; });
+        const ok = computeCandidatePositions('G5', 3, 'vertical');   // 2 Felder Abstand → gültig
+        const bad = computeCandidatePositions('F5', 3, 'vertical');  // direkt daneben → ungültig
+        expect(getPlacementError(ok, grid) === null).toBe(canPlacePositions(ok, grid));
+        expect(getPlacementError(bad, grid) === null).toBe(canPlacePositions(bad, grid));
+    });
+});
+
+
 describe('placeShip', () => {
     let grid;
     beforeEach(() => { grid = createEmptyGrid(); });
@@ -363,5 +416,46 @@ describe('Vollständige Flotte platzieren (Integrationstest)', () => {
             grid, placedShips, 4, newPositions, 'vertical'
         );
         expect(updated[4].positions).toEqual(newPositions);
+    });
+});
+
+
+describe('isShipPlaced', () => {
+    it('leere Flotte: kein Schiff ist platziert', () => {
+        expect(isShipPlaced([], 'Carrier')).toBe(false);
+    });
+
+    it('erkennt platzierte Schiffe am Namen', () => {
+        const placed = [{ name: 'Carrier' }, { name: 'Destroyer' }];
+        expect(isShipPlaced(placed, 'Carrier')).toBe(true);
+        expect(isShipPlaced(placed, 'Destroyer')).toBe(true);
+    });
+
+    it('noch nicht platzierte Schiffe ergeben false', () => {
+        const placed = [{ name: 'Carrier' }];
+        expect(isShipPlaced(placed, 'Battleship')).toBe(false);
+    });
+});
+
+
+describe('nextUnplacedIndex', () => {
+    it('leere Flotte → 0 (erstes Schiff der Liste)', () => {
+        expect(nextUnplacedIndex([])).toBe(0);
+    });
+
+    it('liefert den ersten offenen Index, auch bei freier Reihenfolge', () => {
+        // Carrier (0) und Destroyer (2) platziert, Battleship (1) noch offen
+        const placed = [{ name: 'Carrier' }, { name: 'Destroyer' }];
+        expect(nextUnplacedIndex(placed)).toBe(1);
+    });
+
+    it('überspringt zusammenhängend platzierte Schiffe am Anfang', () => {
+        const placed = [{ name: 'Carrier' }, { name: 'Battleship' }];
+        expect(nextUnplacedIndex(placed)).toBe(2); // Destroyer
+    });
+
+    it('alle Schiffe platziert → -1', () => {
+        const placed = SHIPS.map(s => ({ name: s.name }));
+        expect(nextUnplacedIndex(placed)).toBe(-1);
     });
 });
