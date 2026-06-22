@@ -25,11 +25,19 @@
 
   let placementPhase = true;
   let orientation = 'horizontal';
-  let shipIndex = 0;
+  let selectedShipIdx = 0;
   let placedShips = [];
   let hoverKey = null;
   let dragShip = null;
   let activeListIndex = null;
+
+  function isShipPlaced(index) {
+    return placedShips.some(p => p.name === SHIPS[index].name);
+  }
+
+  function nextUnplacedIdx() {
+    return SHIPS.findIndex((_, i) => !isShipPlaced(i));
+  }
 
   // Aktuelle Vokabelfrage vom Backend (GET /GetVocabularyQuestion via lib/vocab-logic.js).
   let vocab = null;         // geladene Frage {question, options, correct} oder null
@@ -119,9 +127,16 @@
     { title: 'Gegnerische Flotte', sunkTypes: enemySunkTypes },
     { title: 'Meine Flotte', sunkTypes: ownSunkTypes },
   ];
-  $: activeListIndex = dragShip?.placedIndex ?? (placementPhase && !allShipsPlaced ? shipIndex : null);
-  $: currentShip = dragShip ? dragShip.ship : SHIPS[shipIndex];
-  $: allShipsPlaced = shipIndex >= SHIPS.length;
+  $: allShipsPlaced = placedShips.length >= SHIPS.length;
+  // Reaktives Set der platzierten Schiffsnamen, damit das Template (class:ship-placed
+  // etc.) bei Änderungen von placedShips zuverlässig aktualisiert wird.
+  $: placedNames = new Set(placedShips.map(p => p.name));
+  $: activeListIndex = dragShip
+    ? SHIPS.findIndex(s => s.name === dragShip.ship.name)
+    : (placementPhase && !allShipsPlaced ? selectedShipIdx : null);
+  // Kein aktives Schiff (und damit keine Hover-Vorschau), wenn alle platziert sind
+  // und nichts zum Verschieben „in der Hand" ist.
+  $: currentShip = dragShip ? dragShip.ship : (allShipsPlaced ? null : SHIPS[selectedShipIdx]);
   $: previewPositions = placementPhase && hoverKey && currentShip
       ? computeCandidatePositions(hoverKey, currentShip.size, orientation)
       : [];
@@ -180,7 +195,6 @@
     const placedIndex = findPlacedShipIndex(key);
     if (placedIndex === -1) return;
     dragShip = { placedIndex, ship: placedShips[placedIndex] };
-    activeListIndex = placedIndex;
     event.dataTransfer?.setData('text/plain', key);
     event.dataTransfer?.setData('application/x-ship', String(placedIndex));
     event.dataTransfer.effectAllowed = 'move';
@@ -237,14 +251,21 @@
   // Move an already placed ship to `positions`: update `ownCells` and
   // the `placedShips` array, and reset drag/hover UI state.
 
-  function selectShipForMove(index) {
+  function selectShipForMove(shipsIdx) {
     if (!placementPhase) return;
-    dragShip = { placedIndex: index, ship: placedShips[index] };
-    activeListIndex = index;
-    placementFeedback = `Wähle ein neues Startfeld für ${placedShips[index].name}.`;
+    const placedIndex = placedShips.findIndex(p => p.name === SHIPS[shipsIdx].name);
+    if (placedIndex === -1) return;
+    dragShip = { placedIndex, ship: placedShips[placedIndex] };
+    placementFeedback = `Wähle ein neues Startfeld für ${SHIPS[shipsIdx].name}.`;
   }
 
-  // Select a placed ship for manual movement (activate drag mode for it).
+  function selectShipForPlacement(shipsIdx) {
+    if (!placementPhase || allShipsPlaced) return;
+    if (isShipPlaced(shipsIdx)) return;
+    selectedShipIdx = shipsIdx;
+    dragShip = null;
+    placementFeedback = `Platziere ${SHIPS[shipsIdx].name} (${SHIPS[shipsIdx].size}).`;
+  }
 
   function getPlacementError(positions, ignorePlacedIndex = null) {
     if (!positions.length) return 'Das Schiff ragt über das Spielfeld hinaus.';
@@ -284,13 +305,14 @@
     positions.forEach(key => { ownCells[key] = 'ship'; });
     ownCells = { ...ownCells };
     placedShips = [...placedShips, { ...currentShip, orientation, positions }];
-    shipIndex += 1;
     hoverKey = null;
 
-    if (shipIndex >= SHIPS.length) {
-      placementFeedback = 'Alle Schiffe sind platziert. Drücke „Spiel starten“.';
+    const next = nextUnplacedIdx();
+    if (next === -1) {
+      placementFeedback = 'Alle Schiffe sind platziert. Drücke „Spiel starten”.';
     } else {
-      placementFeedback = `Platziere ${SHIPS[shipIndex].name} (${SHIPS[shipIndex].size}).`;
+      selectedShipIdx = next;
+      placementFeedback = `Platziere ${SHIPS[next].name} (${SHIPS[next].size}).`;
     }
   }
 
@@ -298,13 +320,35 @@
   // computed positions are valid. Updates `ownCells` and advances the
   // ship index, adjusting the placement feedback message.
 
+  // Klick auf ein Spielfeld: in der Platzierungsphase ein „in der Hand"
+  // gehaltenes Schiff (per Liste oder Drag gewählt) an die neue Position
+  // verschieben, sonst das aktuelle Schiff platzieren; in der Spielphase schießen.
+  function handleCellClick(key) {
+    if (placementPhase) {
+      if (dragShip) {
+        const positions = computeCandidatePositions(key, dragShip.ship.size, orientation);
+        const moveError = getPlacementError(positions, dragShip.placedIndex);
+        if (moveError) {
+          placementFeedback = moveError;
+          return;
+        }
+        movePlacedShip(dragShip.placedIndex, positions);
+        return;
+      }
+      placeShip(key);
+      return;
+    }
+    if (turnPhase === 'myTurn') handleShot(key);
+  }
+
   function resetPlacement() {
     ownCells = {};
     COLS.forEach(c => ROWS.forEach(r => { ownCells[c+r] = 'empty'; }));
     placedShips = [];
-    shipIndex = 0;
+    selectedShipIdx = 0;
     orientation = 'horizontal';
     hoverKey = null;
+    dragShip = null;
     placementFeedback = `Platziere ${SHIPS[0].name} (${SHIPS[0].size}) auf deinem Feld.`;
   }
 
@@ -553,7 +597,7 @@
                 on:dragover={(event) => handleDragOver(event, key)}
                 on:drop={(event) => handleDrop(event, key)}
                 on:dragend={handleDragEnd}
-                on:click={() => placementPhase ? placeShip(key) : (turnPhase === 'myTurn' ? handleShot(key) : null)}
+                on:click={() => handleCellClick(key)}
                 aria-label={`Feld ${key}`}>
                 {#if showOwnBoard}
                   {#if ownCells[key] === 'ship'}
@@ -603,19 +647,20 @@
         <div class="card ships-card">
           <h3 class="ships-title">Deine Flotte</h3>
           {#each SHIPS as ship, index}
+            {@const placed = placedNames.has(ship.name)}
             <div
               class="ship-row"
-              class:ship-placed={index < placedShips.length}
+              class:ship-placed={placed}
               class:ship-active={index === activeListIndex}
-              on:click={() => index < placedShips.length ? selectShipForMove(index) : null}
+              on:click={() => placed ? selectShipForMove(index) : selectShipForPlacement(index)}
             >
               <span class="ship-name">{ship.name}</span>
               <div class="ship-visual">
                 {#each { length: ship.size } as _}
-                  <div class="ship-cell" class:placed={index < placedShips.length}></div>
+                  <div class="ship-cell" class:placed={placed}></div>
                 {/each}
               </div>
-              <span class="ship-status">{index < placedShips.length ? 'platziert' : 'offen'}</span>
+              <span class="ship-status">{placed ? 'platziert' : 'offen'}</span>
             </div>
           {/each}
         </div>
