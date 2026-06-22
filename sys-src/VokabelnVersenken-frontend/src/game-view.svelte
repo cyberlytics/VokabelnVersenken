@@ -740,7 +740,7 @@
   /* Layout */
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(calc(200px * var(--right-scale)), calc(220px * var(--right-scale)));
+    grid-template-columns: minmax(0, 1fr) minmax(calc(240px * var(--right-scale)), calc(260px * var(--right-scale)));
     gap: 0.6rem;
     min-height: 0;
     flex: 1;
@@ -998,7 +998,6 @@
     justify-content: center;
     flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
   }
   .ship-cell {
     width: calc(10px * var(--right-scale));
