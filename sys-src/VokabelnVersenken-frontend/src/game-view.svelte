@@ -6,18 +6,17 @@
     parseShotBoard, parseEnemyShots, isFleetDefeated, sunkShipTypes,
     keyToXY, mapShipNameToType,
   } from './lib/game-logic.js';
+  // Reine Platzierungslogik (Battleship-Regeln) – einzige Quelle der Wahrheit,
+  // separat getestet in tests/placement.test.js. Diese Komponente hält nur den
+  // reaktiven Zustand und reicht ihn (ownCells, placedShips) an die Funktionen durch.
+  import {
+    COLS, ROWS, SHIPS,
+    computeCandidatePositions,
+    getPlacementError as placementErrorPure,
+    isShipPlaced as isShipNamePlaced,
+    nextUnplacedIndex,
+  } from './lib/placement-logic.js';
   export let playerData = null;
-
-  const COLS = ['A','B','C','D','E','F','G','H','I','J'];
-  const ROWS  = [1,2,3,4,5,6,7,8,9,10];
-
-  const SHIPS = [
-  { name: 'Carrier',      size: 5 },
-  { name: 'Battleship',   size: 4 },
-  { name: 'Destroyer',    size: 3 },
-  { name: 'Submarine',    size: 3 },
-  { name: 'Patrol Boat',  size: 2 },
-];
 
   let cells = {};
   let ownCells = {};
@@ -31,12 +30,24 @@
   let dragShip = null;
   let activeListIndex = null;
 
+  // Zustandsgebundene Wrapper um die reine lib-Logik: kein eigenes Regelwissen,
+  // sie setzen nur ownCells/placedShips ein und mappen die Komponenten-Indexsemantik
+  // (ignorePlacedIndex bzw. SHIPS-Index) auf die parameterbasierte lib-API.
+  function getPlacementError(positions, ignorePlacedIndex = null) {
+    const ignore = ignorePlacedIndex != null ? placedShips[ignorePlacedIndex].positions : [];
+    return placementErrorPure(positions, ownCells, ignore);
+  }
+
+  function canPlacePositions(positions, ignorePlacedIndex = null) {
+    return getPlacementError(positions, ignorePlacedIndex) === null;
+  }
+
   function isShipPlaced(index) {
-    return placedShips.some(p => p.name === SHIPS[index].name);
+    return isShipNamePlaced(placedShips, SHIPS[index].name);
   }
 
   function nextUnplacedIdx() {
-    return SHIPS.findIndex((_, i) => !isShipPlaced(i));
+    return nextUnplacedIndex(placedShips, SHIPS);
   }
 
   // Aktuelle Vokabelfrage vom Backend (GET /GetVocabularyQuestion via lib/vocab-logic.js).
@@ -142,49 +153,6 @@
       : [];
   $: previewValid = placementPhase && previewPositions.length > 0 && canPlacePositions(previewPositions, dragShip?.placedIndex);
 
-  function computeCandidatePositions(startKey, size, orientation) {
-    const col = startKey[0];
-    const row = Number(startKey.slice(1));
-    const startIndex = COLS.indexOf(col);
-    const positions = [];
-
-    for (let i = 0; i < size; i += 1) {
-      const c = orientation === 'horizontal' ? COLS[startIndex + i] : col;
-      const r = orientation === 'vertical' ? row + i : row;
-      if (!c || r < 1 || r > ROWS.length) return [];
-      positions.push(`${c}${r}`);
-    }
-
-    return positions;
-  }
-
-  // Compute the list of board positions that a ship of `size` would
-  // occupy starting at `startKey` with the given `orientation`.
-  // Returns an empty array if the computed positions go out of bounds.
-
-  function getNeighbors(key) {
-    const col = key[0];
-    const row = Number(key.slice(1));
-    const colIndex = COLS.indexOf(col);
-    const result = [];
-
-    for (let dc = -1; dc <= 1; dc += 1) {
-      for (let dr = -1; dr <= 1; dr += 1) {
-        if (dc === 0 && dr === 0) continue;
-        const nc = COLS[colIndex + dc];
-        const nr = row + dr;
-        if (nc && nr >= 1 && nr <= ROWS.length) {
-          result.push(`${nc}${nr}`);
-        }
-      }
-    }
-
-    return result;
-  }
-
-  // Return the set of neighbor coordinates around `key` (including
-  // diagonals) used to enforce the rule that ships may not touch.
-
   function findPlacedShipIndex(key) {
     return placedShips.findIndex(ship => ship.positions.includes(key));
   }
@@ -266,32 +234,6 @@
     dragShip = null;
     placementFeedback = `Platziere ${SHIPS[shipsIdx].name} (${SHIPS[shipsIdx].size}).`;
   }
-
-  function getPlacementError(positions, ignorePlacedIndex = null) {
-    if (!positions.length) return 'Das Schiff ragt über das Spielfeld hinaus.';
-    const candidateSet = new Set(positions);
-    const ignorePositions = new Set(ignorePlacedIndex !== null ? placedShips[ignorePlacedIndex].positions : []);
-
-    for (const key of positions) {
-      if (ownCells[key] !== 'empty' && !ignorePositions.has(key))
-        return 'Hier liegt bereits ein anderes Schiff.';
-      for (const neighbor of getNeighbors(key)) {
-        if (!candidateSet.has(neighbor) && !ignorePositions.has(neighbor) && ownCells[neighbor] === 'ship') {
-          return 'Schiffe dürfen sich nicht berühren.';
-        }
-      }
-    }
-
-    return null;
-  }
-
-  function canPlacePositions(positions, ignorePlacedIndex = null) {
-    return getPlacementError(positions, ignorePlacedIndex) === null;
-  }
-
-  // Validate whether a set of `positions` is a legal ship placement.
-  // Ensures positions are free (except for an optional ignored ship)
-  // and that no other ship touches any of the candidate cells.
 
   function placeShip(startKey) {
     if (allShipsPlaced) return;
