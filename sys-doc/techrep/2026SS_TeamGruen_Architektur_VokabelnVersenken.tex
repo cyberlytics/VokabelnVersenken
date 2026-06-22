@@ -127,7 +127,7 @@
     \acro{sse}[SSE]{Server-Sent Events}
 \end{acronym}
 
-\hyphenation{Vo-ka-beln-Ver-sen-ken Plat-zie-rungs-lo-gik Schiffs-plat-zie-rungs-va-li-die-rung PostgreSQL}
+\babelhyphenation[ngerman]{Vo-ka-beln-Ver-sen-ken Plat-zie-rungs-lo-gik Schiffs-plat-zie-rungs-va-li-die-rung Post-gre-SQL}
 
 \begin{document}
 \selectlanguage{\cstechrepLang}
@@ -159,7 +159,14 @@ Behaltensleistung \cite{duolingo-gamification}. VokabelnVersenken koppelt Vokabe
 direkt an Spielfortschritt: Wer eine Vokabelfrage richtig beantwortet, darf schießen;
 wer falsch antwortet, gibt den Zug ab. Ob diese Pflichtverknüpfung die langfristige Lern- bzw. Behaltensleistung der Lerninhalte im Vergleich zu isolierten Übungsformen messbar erhöht, ist eine offene Forschungsfrage, die erst nach vollständiger Implementierung und einer Nutzerstudie beantwortet werden kann.
 
-\textbf{Funktionale Anforderungen:} Zwei-Spieler-Sessions mit Raumcode;
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[scale=0.7]{Systemkontext.png}
+    \caption{Systemkontext: VokabelnVersenken interagiert mit zwei Spielern als externen Akteuren.}
+    \label{fig:systemkontext}
+\end{figure}
+
+\textbf{Funktionale Anforderungen:} Zwei-Spieler-Sessions mit Raumcode (vgl. Abb. \ref{fig:systemkontext});
 Platzierungsphase nach Schiffe-Versenken-Regeln (fünf Schiffstypen, kein Berühren);
 Spielablauf Vokabelfrage $\rightarrow$ Antwort $\rightarrow$ Schuss $\rightarrow$
 Ergebnis; serverseitige Regelerzwingung; Vokabeldatenbank mit falschen Antwortoptionen;
@@ -209,15 +216,8 @@ vollständiger Persistenz priorisiert (In-Memory statt Datenbank).
 
 VokabelnVersenken folgt einer dreischichtigen Client-Server-Architektur:
 Präsentationsschicht (Svelte-\ac{spa}), Anwendungsschicht (ASP.NET Core) und
-Datenhaltungsschicht (PostgreSQL). Kommunikation erfolgt synchron über
+Datenhaltungsschicht (PostgreSQL) (vgl. Tab. \ref{tab:stack}). Kommunikation erfolgt synchron über
 \ac{rest}/HTTP.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[scale=0.7]{Systemkontext.png}
-    \caption{Systemkontext: VokabelnVersenken interagiert mit zwei Spielern als externen Akteuren.}
-    \label{fig:systemkontext}
-\end{figure}
 
 % ======================================================================
 \section{Architektur}
@@ -265,7 +265,7 @@ ein Sicherheitsrisiko darstellt.
 \subsection{Frontend}
 \label{sec:frontend}
 
-Das Frontend ist eine Svelte-\ac{spa} mit flacher Komponentenhierarchie.
+Das Frontend ist eine Svelte-\ac{spa} mit flacher Komponentenhierarchie (vgl. Abb. \ref{fig:systemarchitektur}, \ref{fig:komponenten}).
 Das Routing zwischen den drei Ansichten (Lobby, Platzierung, Spielphase)
 wird nicht über einen dedizierten Router realisiert, sondern über eine reaktive
 \texttt{activeView}-Variable in \texttt{App.svelte}. Dieser Ansatz ist bei
@@ -297,7 +297,7 @@ deklariert alle Endpunkte und hält eine Singleton-Instanz der Klasse
 (Spielverwaltung, ID-Zähler), \texttt{Game} (\texttt{GameStatus}-Automat),
 \texttt{Player} (Flotte als Integer-Array), \texttt{Ship}
 (\texttt{CollidesOrTouches()}) sowie \texttt{Response<T>}/\texttt{Error}
-als einheitliche \ac{dto}-Wrapper. Ein Beispiel des Antwortvertrags:
+als einheitliche \ac{dto}-Wrapper (vgl. Abb. \ref{fig:systemarchitektur}, \ref{fig:komponenten}). Ein Beispiel des Antwortvertrags:
 \texttt{\{status: 'success', payload: \{user\_id: 0, game\_id: 0, status: '1'\}\}} bzw.\
 \texttt{\{status: 'error', payload: \{errorCode: '...', errorMessage: '...'\}\}}.
 %Stimmt ganz noch
@@ -328,7 +328,7 @@ als einheitliche \ac{dto}-Wrapper. Ein Beispiel des Antwortvertrags:
 \end{tabular}
 \end{table}
 
-\texttt{GET /PlayGame} ist ein Join-or-Create-Endpunkt: Er sucht ein offenes
+\texttt{GET /PlayGame} (vgl. Tab. \ref{tab:endpoints}) ist ein Join-or-Create-Endpunkt: Er sucht ein offenes
 Spiel mit Status \texttt{WaitingForPlayer}; findet er keines, legt er ein neues
 an. \texttt{GET /CreateGame} erzeugt stets ein neues Spiel mit Status
 \texttt{WaitingForPlayerPrivate}. Beide Endpunkte sind für öffentliche bzw.\
@@ -344,7 +344,7 @@ HTTP-Methodensemantik (POST/PUT für mutierende Operationen).
     \label{fig:container}
 \end{figure}
 
-Zwei Docker-Container (Version 28.5.1) werden per Compose verwaltet: NGINX
+Zwei Docker-Container (Version 28.5.1) werden per Compose verwaltet (vgl. Abb. \ref{fig:container}): NGINX
 liefert das Vite-Bundle aus und leitet \texttt{/api/*}-Anfragen an den
 Backend-Container weiter. Eine \ac{ci}/\ac{cd}-Pipeline ist bereits vorhanden, jedoch sind noch nicht alle Build- und Testschritte vollständig integriert beziehungsweise funktionsfähig; die
 empfohlene Minimalpipeline lautet Lint $\rightarrow$ Unit-Tests $\rightarrow$
