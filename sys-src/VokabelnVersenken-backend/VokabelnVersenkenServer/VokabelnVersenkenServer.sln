@@ -2,6 +2,8 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VokabelnVersenkenServer", "VokabelnVersenkenServer\VokabelnVersenkenServer.csproj", "{87DAF6BF-0D2C-48F7-8B51-6194AD14B0EF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VokabelnVersenkenTest", "VokabelnVersenkenTest\VokabelnVersenkenTest.csproj", "{C56444E4-07CE-44AE-915A-A44E2EBA9AE9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +14,9 @@ Global
 		{87DAF6BF-0D2C-48F7-8B51-6194AD14B0EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{87DAF6BF-0D2C-48F7-8B51-6194AD14B0EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{87DAF6BF-0D2C-48F7-8B51-6194AD14B0EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C56444E4-07CE-44AE-915A-A44E2EBA9AE9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C56444E4-07CE-44AE-915A-A44E2EBA9AE9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C56444E4-07CE-44AE-915A-A44E2EBA9AE9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C56444E4-07CE-44AE-915A-A44E2EBA9AE9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
