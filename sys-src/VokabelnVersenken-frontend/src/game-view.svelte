@@ -119,6 +119,16 @@
     { title: 'Gegnerische Flotte', sunkTypes: enemySunkTypes },
     { title: 'Meine Flotte', sunkTypes: ownSunkTypes },
   ];
+  $: gameOverShots = Object.values(cells).filter(value => value === 'miss' || value === 'hit' || value === 'sunk');
+  $: gameOverShotCount = gameOverShots.length;
+  $: gameOverHitCount = gameOverShots.filter(value => value === 'hit' || value === 'sunk').length;
+  $: gameOverMissCount = gameOverShots.filter(value => value === 'miss').length;
+  $: gameOverAccuracy = gameOverShotCount > 0 ? Math.round(gameOverHitCount * 100 / gameOverShotCount) : 0;
+  $: gameOverShipCount = enemySunkTypes.size;
+  $: gameOverTitle = gameResult === 'won' ? 'Du hast gewonnen!' : 'Du hast verloren.';
+  $: gameOverDescription = gameResult === 'won'
+    ? 'Glückwunsch – alle gegnerischen Schiffe wurden versenkt.'
+    : 'Schade, deine Flotte ist untergegangen.';
   $: activeListIndex = dragShip?.placedIndex ?? (placementPhase && !allShipsPlaced ? shipIndex : null);
   $: currentShip = dragShip ? dragShip.ship : SHIPS[shipIndex];
   $: allShipsPlaced = shipIndex >= SHIPS.length;
@@ -612,6 +622,30 @@
             </div>
           {/each}
         </div>
+      {:else if turnPhase === 'gameOver'}
+        <div class="card game-over-card">
+          <div class="game-over-header">
+            <div class="game-over-icon" class:won={gameResult === 'won'} class:lost={gameResult === 'lost'}>
+              {gameResult === 'won' ? '🏆' : '💀'}
+            </div>
+            <div>
+              <h2 class="game-over-title">{gameOverTitle}</h2>
+              <p class="game-over-text">{gameOverDescription}</p>
+            </div>
+          </div>
+
+          <div class="game-over-stats">
+            <div class="stat-row"><span>Runden</span><strong>{turnCounter}</strong></div>
+            <div class="stat-row"><span>Schüsse</span><strong>{gameOverShotCount}</strong></div>
+            <div class="stat-row"><span>Treffer</span><strong>{gameOverHitCount}</strong></div>
+            <div class="stat-row"><span>Trefferquote</span><strong>{gameOverAccuracy}%</strong></div>
+            <div class="stat-row"><span>Versenkte Schiffe</span><strong>{gameOverShipCount}/{SHIPS.length}</strong></div>
+          </div>
+
+          <div class="game-over-actions">
+            <button class="start-btn" on:click={handleBack}>Zurück zum Hauptmenü</button>
+          </div>
+        </div>
       {:else}
         <div class="card vocab-card">
           {#if vocabLoading}
@@ -1007,6 +1041,65 @@
     border-radius: calc(2px * var(--right-scale));
     background: #378add;
     transition: background 0.2s;
+  }
+
+  .game-over-card {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.8rem * var(--right-scale));
+    text-align: center;
+  }
+  .game-over-header {
+    display: flex;
+    align-items: center;
+    gap: calc(0.9rem * var(--right-scale));
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .game-over-icon {
+    width: calc(70px * var(--right-scale));
+    height: calc(70px * var(--right-scale));
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.12);
+    font-size: calc(32px * var(--right-scale));
+    background: rgba(255,255,255,0.06);
+  }
+  .game-over-icon.won { background: rgba(46,204,113,0.15); border-color: rgba(46,204,113,0.35); }
+  .game-over-icon.lost { background: rgba(192,57,43,0.15); border-color: rgba(192,57,43,0.35); }
+  .game-over-title {
+    font-size: calc(18px * var(--right-scale));
+    margin: 0;
+    color: #ffffff;
+  }
+  .game-over-text {
+    margin: 0;
+    color: #9db0c5;
+    font-size: calc(13px * var(--right-scale));
+  }
+  .game-over-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(0.7rem * var(--right-scale));
+  }
+  .stat-row {
+    padding: calc(0.75rem * var(--right-scale));
+    border-radius: calc(10px * var(--right-scale));
+    background: rgba(255,255,255,0.04);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: calc(13px * var(--right-scale));
+    color: #c8d8e8;
+  }
+  .stat-row strong {
+    font-size: calc(14px * var(--right-scale));
+    color: #ffffff;
+  }
+  .game-over-actions {
+    display: grid;
+    gap: calc(0.6rem * var(--right-scale));
   }
   .hit-cell { background: #c0392b; }
   .ship-sunk .ship-cell { background: #e74c3c; }
