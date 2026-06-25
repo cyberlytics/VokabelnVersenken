@@ -100,7 +100,9 @@
     if (result) {
       playerData = result;
       const statusNum = Number(result.status);
-      if (statusNum === 1) {
+      // 1 = WaitingForPlayer (öffentlich), 2 = WaitingForPlayerPrivate (per "Erstellen"):
+      // in beiden Fällen auf der Startseite warten und die Spiel-ID anzeigen.
+      if (statusNum === 1 || statusNum === 2) {
         startPollingGame(result.game_id);
       } else {
         showGame = true;
@@ -117,9 +119,10 @@
   // game ID and player name, calls `/JoinGame`, handles waiting state
   // and transitions to polling or the game view depending on response.
   async function handleJoinSubmit() {
-    // normalize joinGameId to string for trimming, allow numeric input bindings
-    const gameIdStr = String(joinGameId || '').trim();
-    if (!gameIdStr) {
+    // normalize joinGameId to string for trimming, allow numeric input bindings.
+    // ?? (nicht ||), damit die gültige Spiel-ID 0 nicht als "leer" gilt.
+    const gameIdStr = String(joinGameId ?? '').trim();
+    if (gameIdStr === '') {
       error = 'Bitte gib eine Spiel-ID ein.';
       return;
     }
@@ -162,7 +165,9 @@
     pollIntervalId = setInterval(async () => {
       const statusRes = await callApi('/GetGame', { gameId });
       if (statusRes && typeof statusRes.status !== 'undefined') {
-        if (statusRes.status !== 1) {
+        // Weiter warten, solange das Spiel auf einen Mitspieler wartet
+        // (1 = öffentlich, 2 = privat). Erst bei Statuswechsel (z. B. 3 = Running) starten.
+        if (statusRes.status !== 1 && statusRes.status !== 2) {
           // game started or changed
           clearInterval(pollIntervalId);
           pollIntervalId = undefined;

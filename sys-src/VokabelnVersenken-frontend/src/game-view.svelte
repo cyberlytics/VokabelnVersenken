@@ -6,18 +6,17 @@
     parseShotBoard, parseEnemyShots, isFleetDefeated, sunkShipTypes,
     keyToXY, mapShipNameToType,
   } from './lib/game-logic.js';
+  // Reine Platzierungslogik (Battleship-Regeln) – einzige Quelle der Wahrheit,
+  // separat getestet in tests/placement.test.js. Diese Komponente hält nur den
+  // reaktiven Zustand und reicht ihn (ownCells, placedShips) an die Funktionen durch.
+  import {
+    COLS, ROWS, SHIPS,
+    computeCandidatePositions,
+    getPlacementError as placementErrorPure,
+    isShipPlaced as isShipNamePlaced,
+    nextUnplacedIndex,
+  } from './lib/placement-logic.js';
   export let playerData = null;
-
-  const COLS = ['A','B','C','D','E','F','G','H','I','J'];
-  const ROWS  = [1,2,3,4,5,6,7,8,9,10];
-
-  const SHIPS = [
-  { name: 'Carrier',      size: 5 },
-  { name: 'Battleship',   size: 4 },
-  { name: 'Destroyer',    size: 3 },
-  { name: 'Submarine',    size: 3 },
-  { name: 'Patrol Boat',  size: 2 },
-];
 
   let cells = {};
   let ownCells = {};
@@ -25,11 +24,31 @@
 
   let placementPhase = true;
   let orientation = 'horizontal';
-  let shipIndex = 0;
+  let selectedShipIdx = 0;
   let placedShips = [];
   let hoverKey = null;
   let dragShip = null;
   let activeListIndex = null;
+
+  // Zustandsgebundene Wrapper um die reine lib-Logik: kein eigenes Regelwissen,
+  // sie setzen nur ownCells/placedShips ein und mappen die Komponenten-Indexsemantik
+  // (ignorePlacedIndex bzw. SHIPS-Index) auf die parameterbasierte lib-API.
+  function getPlacementError(positions, ignorePlacedIndex = null) {
+    const ignore = ignorePlacedIndex != null ? placedShips[ignorePlacedIndex].positions : [];
+    return placementErrorPure(positions, ownCells, ignore);
+  }
+
+  function canPlacePositions(positions, ignorePlacedIndex = null) {
+    return getPlacementError(positions, ignorePlacedIndex) === null;
+  }
+
+  function isShipPlaced(index) {
+    return isShipNamePlaced(placedShips, SHIPS[index].name);
+  }
+
+  function nextUnplacedIdx() {
+    return nextUnplacedIndex(placedShips, SHIPS);
+  }
 
   // Aktuelle Vokabelfrage vom Backend (GET /GetVocabularyQuestion via lib/vocab-logic.js).
   let vocab = null;         // geladene Frage {question, options, correct} oder null
@@ -119,56 +138,20 @@
     { title: 'Gegnerische Flotte', sunkTypes: enemySunkTypes },
     { title: 'Meine Flotte', sunkTypes: ownSunkTypes },
   ];
-  $: activeListIndex = dragShip?.placedIndex ?? (placementPhase && !allShipsPlaced ? shipIndex : null);
-  $: currentShip = dragShip ? dragShip.ship : SHIPS[shipIndex];
-  $: allShipsPlaced = shipIndex >= SHIPS.length;
+  $: allShipsPlaced = placedShips.length >= SHIPS.length;
+  // Reaktives Set der platzierten Schiffsnamen, damit das Template (class:ship-placed
+  // etc.) bei Änderungen von placedShips zuverlässig aktualisiert wird.
+  $: placedNames = new Set(placedShips.map(p => p.name));
+  $: activeListIndex = dragShip
+    ? SHIPS.findIndex(s => s.name === dragShip.ship.name)
+    : (placementPhase && !allShipsPlaced ? selectedShipIdx : null);
+  // Kein aktives Schiff (und damit keine Hover-Vorschau), wenn alle platziert sind
+  // und nichts zum Verschieben „in der Hand" ist.
+  $: currentShip = dragShip ? dragShip.ship : (allShipsPlaced ? null : SHIPS[selectedShipIdx]);
   $: previewPositions = placementPhase && hoverKey && currentShip
       ? computeCandidatePositions(hoverKey, currentShip.size, orientation)
       : [];
   $: previewValid = placementPhase && previewPositions.length > 0 && canPlacePositions(previewPositions, dragShip?.placedIndex);
-
-  function computeCandidatePositions(startKey, size, orientation) {
-    const col = startKey[0];
-    const row = Number(startKey.slice(1));
-    const startIndex = COLS.indexOf(col);
-    const positions = [];
-
-    for (let i = 0; i < size; i += 1) {
-      const c = orientation === 'horizontal' ? COLS[startIndex + i] : col;
-      const r = orientation === 'vertical' ? row + i : row;
-      if (!c || r < 1 || r > ROWS.length) return [];
-      positions.push(`${c}${r}`);
-    }
-
-    return positions;
-  }
-
-  // Compute the list of board positions that a ship of `size` would
-  // occupy starting at `startKey` with the given `orientation`.
-  // Returns an empty array if the computed positions go out of bounds.
-
-  function getNeighbors(key) {
-    const col = key[0];
-    const row = Number(key.slice(1));
-    const colIndex = COLS.indexOf(col);
-    const result = [];
-
-    for (let dc = -1; dc <= 1; dc += 1) {
-      for (let dr = -1; dr <= 1; dr += 1) {
-        if (dc === 0 && dr === 0) continue;
-        const nc = COLS[colIndex + dc];
-        const nr = row + dr;
-        if (nc && nr >= 1 && nr <= ROWS.length) {
-          result.push(`${nc}${nr}`);
-        }
-      }
-    }
-
-    return result;
-  }
-
-  // Return the set of neighbor coordinates around `key` (including
-  // diagonals) used to enforce the rule that ships may not touch.
 
   function findPlacedShipIndex(key) {
     return placedShips.findIndex(ship => ship.positions.includes(key));
@@ -180,7 +163,6 @@
     const placedIndex = findPlacedShipIndex(key);
     if (placedIndex === -1) return;
     dragShip = { placedIndex, ship: placedShips[placedIndex] };
-    activeListIndex = placedIndex;
     event.dataTransfer?.setData('text/plain', key);
     event.dataTransfer?.setData('application/x-ship', String(placedIndex));
     event.dataTransfer.effectAllowed = 'move';
@@ -202,8 +184,9 @@
     event.preventDefault();
     if (!placementPhase || !dragShip) return;
     const positions = computeCandidatePositions(key, dragShip.ship.size, orientation);
-    if (!canPlacePositions(positions, dragShip.placedIndex)) {
-      placementFeedback = 'Ungültige neue Position. Schiffe dürfen sich nicht berühren.';
+    const dropError = getPlacementError(positions, dragShip.placedIndex);
+    if (dropError) {
+      placementFeedback = dropError;
       return;
     }
     movePlacedShip(dragShip.placedIndex, positions);
@@ -236,54 +219,42 @@
   // Move an already placed ship to `positions`: update `ownCells` and
   // the `placedShips` array, and reset drag/hover UI state.
 
-  function selectShipForMove(index) {
+  function selectShipForMove(shipsIdx) {
     if (!placementPhase) return;
-    dragShip = { placedIndex: index, ship: placedShips[index] };
-    activeListIndex = index;
-    placementFeedback = `Wähle ein neues Startfeld für ${placedShips[index].name}.`;
+    const placedIndex = placedShips.findIndex(p => p.name === SHIPS[shipsIdx].name);
+    if (placedIndex === -1) return;
+    dragShip = { placedIndex, ship: placedShips[placedIndex] };
+    placementFeedback = `Wähle ein neues Startfeld für ${SHIPS[shipsIdx].name}.`;
   }
 
-  // Select a placed ship for manual movement (activate drag mode for it).
-
-  function canPlacePositions(positions, ignorePlacedIndex = null) {
-    if (!positions.length) return false;
-    const candidateSet = new Set(positions);
-    const ignorePositions = new Set(ignorePlacedIndex !== null ? placedShips[ignorePlacedIndex].positions : []);
-
-    for (const key of positions) {
-      if (ownCells[key] !== 'empty' && !ignorePositions.has(key)) return false;
-      for (const neighbor of getNeighbors(key)) {
-        if (!candidateSet.has(neighbor) && !ignorePositions.has(neighbor) && ownCells[neighbor] === 'ship') {
-          return false;
-        }
-      }
-    }
-
-    return true;
+  function selectShipForPlacement(shipsIdx) {
+    if (!placementPhase || allShipsPlaced) return;
+    if (isShipPlaced(shipsIdx)) return;
+    selectedShipIdx = shipsIdx;
+    dragShip = null;
+    placementFeedback = `Platziere ${SHIPS[shipsIdx].name} (${SHIPS[shipsIdx].size}).`;
   }
-
-  // Validate whether a set of `positions` is a legal ship placement.
-  // Ensures positions are free (except for an optional ignored ship)
-  // and that no other ship touches any of the candidate cells.
 
   function placeShip(startKey) {
     if (allShipsPlaced) return;
     const positions = computeCandidatePositions(startKey, currentShip.size, orientation);
-    if (!canPlacePositions(positions)) {
-      placementFeedback = 'Ungültige Platzierung. Schiffe dürfen sich nicht berühren, müssen gerade liegen und dürfen nicht diagonal stehen.';
+    const placementError = getPlacementError(positions);
+    if (placementError) {
+      placementFeedback = placementError;
       return;
     }
 
     positions.forEach(key => { ownCells[key] = 'ship'; });
     ownCells = { ...ownCells };
     placedShips = [...placedShips, { ...currentShip, orientation, positions }];
-    shipIndex += 1;
     hoverKey = null;
 
-    if (shipIndex >= SHIPS.length) {
-      placementFeedback = 'Alle Schiffe sind platziert. Drücke „Spiel starten“.';
+    const next = nextUnplacedIdx();
+    if (next === -1) {
+      placementFeedback = 'Alle Schiffe sind platziert. Drücke „Spiel starten”.';
     } else {
-      placementFeedback = `Platziere ${SHIPS[shipIndex].name} (${SHIPS[shipIndex].size}).`;
+      selectedShipIdx = next;
+      placementFeedback = `Platziere ${SHIPS[next].name} (${SHIPS[next].size}).`;
     }
   }
 
@@ -291,13 +262,35 @@
   // computed positions are valid. Updates `ownCells` and advances the
   // ship index, adjusting the placement feedback message.
 
+  // Klick auf ein Spielfeld: in der Platzierungsphase ein „in der Hand"
+  // gehaltenes Schiff (per Liste oder Drag gewählt) an die neue Position
+  // verschieben, sonst das aktuelle Schiff platzieren; in der Spielphase schießen.
+  function handleCellClick(key) {
+    if (placementPhase) {
+      if (dragShip) {
+        const positions = computeCandidatePositions(key, dragShip.ship.size, orientation);
+        const moveError = getPlacementError(positions, dragShip.placedIndex);
+        if (moveError) {
+          placementFeedback = moveError;
+          return;
+        }
+        movePlacedShip(dragShip.placedIndex, positions);
+        return;
+      }
+      placeShip(key);
+      return;
+    }
+    if (turnPhase === 'myTurn') handleShot(key);
+  }
+
   function resetPlacement() {
     ownCells = {};
     COLS.forEach(c => ROWS.forEach(r => { ownCells[c+r] = 'empty'; }));
     placedShips = [];
-    shipIndex = 0;
+    selectedShipIdx = 0;
     orientation = 'horizontal';
     hoverKey = null;
+    dragShip = null;
     placementFeedback = `Platziere ${SHIPS[0].name} (${SHIPS[0].size}) auf deinem Feld.`;
   }
 
@@ -546,7 +539,7 @@
                 on:dragover={(event) => handleDragOver(event, key)}
                 on:drop={(event) => handleDrop(event, key)}
                 on:dragend={handleDragEnd}
-                on:click={() => placementPhase ? placeShip(key) : (turnPhase === 'myTurn' ? handleShot(key) : null)}
+                on:click={() => handleCellClick(key)}
                 aria-label={`Feld ${key}`}>
                 {#if showOwnBoard}
                   {#if ownCells[key] === 'ship'}
@@ -596,19 +589,20 @@
         <div class="card ships-card">
           <h3 class="ships-title">Deine Flotte</h3>
           {#each SHIPS as ship, index}
+            {@const placed = placedNames.has(ship.name)}
             <div
               class="ship-row"
-              class:ship-placed={index < placedShips.length}
+              class:ship-placed={placed}
               class:ship-active={index === activeListIndex}
-              on:click={() => index < placedShips.length ? selectShipForMove(index) : null}
+              on:click={() => placed ? selectShipForMove(index) : selectShipForPlacement(index)}
             >
               <span class="ship-name">{ship.name}</span>
               <div class="ship-visual">
                 {#each { length: ship.size } as _}
-                  <div class="ship-cell" class:placed={index < placedShips.length}></div>
+                  <div class="ship-cell" class:placed={placed}></div>
                 {/each}
               </div>
-              <span class="ship-status">{index < placedShips.length ? 'platziert' : 'offen'}</span>
+              <span class="ship-status">{placed ? 'platziert' : 'offen'}</span>
             </div>
           {/each}
         </div>
@@ -740,7 +734,7 @@
   /* Layout */
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(calc(200px * var(--right-scale)), calc(220px * var(--right-scale)));
+    grid-template-columns: minmax(0, 1fr) minmax(calc(240px * var(--right-scale)), calc(260px * var(--right-scale)));
     gap: 0.6rem;
     min-height: 0;
     flex: 1;
@@ -998,7 +992,6 @@
     justify-content: center;
     flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
   }
   .ship-cell {
     width: calc(10px * var(--right-scale));
