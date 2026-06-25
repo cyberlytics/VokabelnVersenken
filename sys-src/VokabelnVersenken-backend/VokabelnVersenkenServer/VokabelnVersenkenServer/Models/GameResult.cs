@@ -5,6 +5,7 @@
         public int Id { get; set; }
 
         public string PlayerName { get; set; } = "";
+        public int PlayerId { get; set; }
 
         public bool Won { get; set; }
 

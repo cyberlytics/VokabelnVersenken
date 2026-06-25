@@ -101,6 +101,7 @@ public class VokabelnVersenken
             var gr = new GameResult
             {
                 PlayerName = p.Name,
+                PlayerId = p.Id,
                 Won = p.Id == game.WinnerId,
                 Moves = p.Turn,
                 ShotsFired = p.ShotsFired,
