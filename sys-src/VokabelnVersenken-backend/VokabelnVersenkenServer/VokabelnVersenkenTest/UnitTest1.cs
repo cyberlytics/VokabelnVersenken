@@ -245,7 +245,8 @@ public class ApiTest()
         Assert.DoesNotThrow(() => response7.EnsureSuccessStatusCode());
         var responseString7 = await response7.Content.ReadAsStringAsync();
         
-        Assert.That(responseString7, Is.EqualTo("""{"status":"success","payload":{"game_id":1,"status":3,"playerA":{"id":2,"name":"TestPlayerC"},"playerB":{"id":3,"name":"TestPlayerD"}}}"""));
+        //Assert.That(responseString7, Is.EqualTo("""{"status":"success","payload":{"game_id":1,"status":3,"playerA":{"id":2,"name":"TestPlayerC"},"playerB":{"id":3,"name":"TestPlayerD"}}}"""));
+        Assert.That(responseString7, Is.EqualTo("""{"status":"success","payload":{"game_id":1,"status":3,"current_turn_player":-1,"winner":null,"playerA":{"id":2,"name":"TestPlayerC"},"playerB":{"id":3,"name":"TestPlayerD"}}}"""));
         
         // Place Ship
         using HttpResponseMessage response8 = await _client.GetAsync("AddShip?gameId=0&playerId=0&type=0&x=1&y=1&orientation=v");
@@ -286,7 +287,7 @@ public class ApiTest()
         Assert.DoesNotThrow(() => response16.EnsureSuccessStatusCode());
         var responseString16 = await response16.Content.ReadAsStringAsync();
         
-        Assert.That(responseString16, Is.EqualTo("""{"status":"success","payload":{"game_id":0,"player_id":0,"game_status":3}}"""));
+        Assert.That(responseString16, Is.EqualTo("""{"status":"success","payload":{"game_id":0,"player_id":0,"game_status":3,"current_turn_player":-1}}"""));
         
         // Place Ships for Player2
         using HttpResponseMessage response17 = await _client.GetAsync("AddShip?gameId=0&playerId=1&type=0&x=1&y=1&orientation=v");
@@ -305,19 +306,19 @@ public class ApiTest()
         using HttpResponseMessage response22 = await _client.GetAsync("AddShip?gameId=0&playerId=1&type=4&x=1&y=4&orientation=h");
         using HttpResponseMessage response23 = await _client.GetAsync("ConfirmPlacement?gameId=0&playerId=1");
         
-//        // GetVocabularyQuestion
-//        using HttpResponseMessage response24 = await _client.GetAsync("GetVocabularyQuestion?gameId=0&playerId=1");
-//        Assert.DoesNotThrow(() => response24.EnsureSuccessStatusCode());
-//        var responseString24 = await response24.Content.ReadAsStringAsync();
-//        
-//        Assert.That(responseString24, Is.EqualTo(""""""));
+        // GetVocabularyQuestion
+        using HttpResponseMessage response24 = await _client.GetAsync("GetVocabularyQuestion?gameId=0&playerId=0");
+        Assert.DoesNotThrow(() => response24.EnsureSuccessStatusCode());
+        var responseString24 = await response24.Content.ReadAsStringAsync();
+        
+        Assert.That(responseString24, Does.Contain("""{"status":"success","payload":{"user_id":0,"game_id":0,"question":"""));
         
         // Shoot into water
         using HttpResponseMessage response25 = await _client.GetAsync("Shoot?gameId=0&playerId=0&turn=0&x=0&y=0");
         Assert.DoesNotThrow(() => response25.EnsureSuccessStatusCode());
         var responseString25 = await response25.Content.ReadAsStringAsync();
         
-        Assert.That(responseString25, Is.EqualTo("""{"status":"success","payload":{"user_id":0,"game_id":0,"turn":0,"board":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}"""));
+        Assert.That(responseString25, Is.EqualTo("""{"status":"success","payload":{"user_id":0,"game_id":0,"turn":1,"board":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}"""));
         
         // GetEnemyShots
         using HttpResponseMessage response26 = await _client.GetAsync("GetEnemyShots?gameId=0&playerId=1&turn=0");
@@ -331,7 +332,7 @@ public class ApiTest()
         Assert.DoesNotThrow(() => response27.EnsureSuccessStatusCode());
         var responseString27 = await response27.Content.ReadAsStringAsync();
         
-        Assert.That(responseString27, Is.EqualTo("""{"status":"success","payload":{"user_id":1,"game_id":0,"turn":0,"board":[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}"""));
+        Assert.That(responseString27, Is.EqualTo("""{"status":"success","payload":{"user_id":1,"game_id":0,"turn":1,"board":[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}"""));
         
         // GetEnemyShots
         using HttpResponseMessage response28 = await _client.GetAsync("GetEnemyShots?gameId=0&playerId=0&turn=0");
@@ -349,7 +350,7 @@ public class ApiTest()
         Assert.DoesNotThrow(() => response30.EnsureSuccessStatusCode());
         var responseString30 = await response30.Content.ReadAsStringAsync();
         
-        Assert.That(responseString30, Is.EqualTo("""{"status":"success","payload":{"user_id":1,"game_id":0,"turn":0,"board":[0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}"""));
+        Assert.That(responseString30, Is.EqualTo("""{"status":"success","payload":{"user_id":1,"game_id":0,"turn":2,"board":[0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}"""));
         
         // GetEnemyShots with sunken ship
         using HttpResponseMessage response31 = await _client.GetAsync("GetEnemyShots?gameId=0&playerId=0&turn=0");
