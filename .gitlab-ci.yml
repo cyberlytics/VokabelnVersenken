@@ -1,24 +1,12 @@
 stages:
-  - .pre
   - test
-  - .post
-
-docker_setup:
-  stage: .pre
-  script:
-    - cd sys-src
-    - docker-compose up -d --build
 
 job_test:
   stage: test
   script:
-    - dotnet test -a x64 "sys-src/VokabelnVersenken-backend/VokabelnVersenkenServer/VokabelnVersenkenTest/VokabelnVersenkenTest.csproj"
-    
-
-docker_cleanup:
-  stage: .post
-  script:
     - cd sys-src
+    - docker-compose up -d --build
+    - dotnet test -a x64 "VokabelnVersenken-backend/VokabelnVersenkenServer/VokabelnVersenkenTest/VokabelnVersenkenTest.csproj"
     - docker-compose down
     - docker ps -q | xargs -r docker stop
     - docker ps -q | xargs -r docker kill
