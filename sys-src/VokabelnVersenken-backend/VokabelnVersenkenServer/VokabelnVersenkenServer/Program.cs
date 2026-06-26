@@ -296,6 +296,45 @@ app.MapGet("/GetEnemyShots", (int gameId, int playerId, int turn) =>
 }).WithName("GetEnemyShots");
 
 /*
+ * Get game result for a player
+ */
+app.MapGet("/GetGameResult", (int gameId, int playerId, string name, VokabelnContext db) =>
+{
+    // check if game exists
+    Game? game = vokab.Games.Find(g => g.Id == gameId);
+
+    if (game == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FOUND", "The provided game ID does not exist."));
+    }
+
+    // check if player exists in this game
+    if (game.PlayerA == null || game.PlayerB == null || (game.PlayerA.Id != playerId && game.PlayerB.Id != playerId))
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The provided player ID does not exist for this game."));
+    }
+
+    // Check if game is finished
+    if (game.Status != (int)Game.GameStatus.Finished)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_NOT_FINISHED", "The game is not finished yet."));
+    }
+
+    var gameResult = db.GameResults
+        .Where(g => g.PlayerId == playerId && g.PlayerName == name)
+        .OrderByDescending(g => g.PlayedAt)
+        .FirstOrDefault();
+
+    if (gameResult == null)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_RESULT_NOT_FOUND", "No game result found for this player."));
+    }
+
+    return new Response(Response.ResponseStatus.Success, gameResult);
+})
+.WithName("GetGameResult");
+
+/*
  * Get scoreboard entry for a player name
  */
 app.MapGet("/GetScoreboardEntry", (string name, VokabelnContext db) =>

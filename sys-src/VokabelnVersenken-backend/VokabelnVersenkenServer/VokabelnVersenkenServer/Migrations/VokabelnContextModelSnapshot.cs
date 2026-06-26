@@ -36,6 +36,9 @@ namespace VokabelnVersenkenServer.Migrations
                     b.Property<DateTime>("PlayedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("PlayerName")
                         .IsRequired()
                         .HasColumnType("text");

@@ -1,0 +1,467 @@
+\PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
+\documentclass[conference,a4paper]{cs-techrep}
+\pdfoutput=1
+
+\addbibresource{embedded.bib}
+\addbibresource{webdev_commons.bib}
+\addbibresource{cpn_all_all.bib}
+
+% ======================================================================
+\cstechrepAuthorListTex{Martina Dotzler, Lukas Heberl, Franziska Kugler, Niklas Schmitt, Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
+\cstechrepAuthorListBib{Martina Dotzler and Lukas Heberl and Franziska Kugler and Niklas Schmitt and Christoph P. Neumann}
+
+\cstechrepTitleTex{VokabelnVersenken: Ein Svelte- und ASP.NET-basiertes Multiplayer-Vokabellernspiel}
+\cstechrepTitleBib{{\cstechrepTitleTex}}
+
+\cstechrepDepartment{CyberLytics\-/Lab an der Fakult\"{a}t Elektrotechnik, Medien und Informatik}
+\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepAddress{Amberg, Deutschland}
+\cstechrepType{Technischer Bericht}
+\cstechrepYear{2026}
+\cstechrepMonth{6}
+\cstechrepNumber{CL-TR-\cstechrepYear{}-XX}
+\cstechrepLang{ngerman}
+
+\filecontentsForceExpansion|[]
+\begin{filecontents*}[overwrite]{selfref.bib}
+    @TECHREPORT{selfref,
+        author = {|cstechrepAuthorListBib},
+        title  = {\cstechrepTitleBib},
+        institution = {\cstechrepInstitution, \cstechrepDepartment},
+        type   = {\cstechrepType},
+        number = {\cstechrepNumber},
+        year   = {|cstechrepYear},
+        month  = {|cstechrepMonth},
+        langid  = {|cstechrepLang},
+    }
+\end{filecontents*}
+
+% ======================================================================
+\begin{filecontents}[overwrite]{embedded.bib}
+@online{aspnetcore,
+    author  = {{Microsoft}},
+    title   = {{ASP.NET Core Minimal APIs}},
+    url     = {https://learn.microsoft.com/de-de/aspnet/core/fundamentals/minimal-apis},
+    year    = {2025},
+    urldate = {2026-06-01}
+}
+@online{openapi,
+    author  = {{OpenAPI Initiative}},
+    title   = {{OpenAPI Specification}},
+    url     = {https://spec.openapis.org/oas/latest.html},
+    year    = {2024},
+    urldate = {2026-06-01}
+}
+@online{nginx,
+    author  = {{F5 Inc.}},
+    title   = {{NGINX Dokumentation}},
+    url     = {https://nginx.org/en/docs/},
+    year    = {2024},
+    urldate = {2026-06-01}
+}
+@online{svelte,
+    author  = {{Svelte Contributors}},
+    title   = {{Svelte -- Cybernetically enhanced web apps}},
+    url     = {https://svelte.dev},
+    year    = {2024},
+    urldate = {2026-06-01}
+}
+@online{vite,
+    author  = {{Evan You and Vite Contributors}},
+    title   = {{Vite -- Next Generation Frontend Tooling}},
+    url     = {https://vitejs.dev},
+    year    = {2024},
+    urldate = {2026-06-01}
+}
+@online{vitest,
+    author  = {{Vitest Contributors}},
+    title   = {{Vitest -- A Vite-native testing framework}},
+    url     = {https://vitest.dev},
+    year    = {2024},
+    urldate = {2026-06-01}
+}
+@online{docker,
+    author  = {{Docker Inc.}},
+    title   = {{Docker Documentation}},
+    url     = {https://docs.docker.com},
+    year    = {2024},
+    urldate = {2026-06-01}
+}
+@article{duolingo-gamification,
+    author  = {Shortt, M. and Tilak, S. and Khaager, I. and Doroudi, S. and Bassen, J.},
+    title   = {Gamification in Mobile-Assisted Language Learning: a Systematic Review
+               of Duolingo Literature from Public Release of 2012 to Early 2020},
+    journal = {Computer-Assisted Language Learning Electronic Journal},
+    volume  = {22},
+    number  = {3},
+    year    = {2021},
+    pages   = {1--47}
+}
+@article{kahoot,
+    author  = {Wang, A. I.},
+    title   = {The wear out effect of a game-based student response system},
+    journal = {Computers \& Education},
+    volume  = {82},
+    year    = {2015},
+    pages   = {217--227}
+}
+\end{filecontents}
+
+\usepackage{relsize}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+
+\graphicspath{{assets/}}
+
+% ======================================================================
+\begin{acronym}
+    \acro{spa}[SPA]{Single Page Application}
+    \acro{api}[API]{Application Programming Interface}
+    \acro{rest}[REST]{Representational State Transfer}
+    \acro{ui}[UI]{Benutzeroberfl\"{a}che}
+    \acro{dto}[DTO]{Data Transfer Object}
+    \acro{ci}[CI]{Continuous Integration}
+    \acro{cd}[CD]{Continuous Deployment}
+    \acro{sse}[SSE]{Server-Sent Events}
+\end{acronym}
+
+\babelhyphenation[ngerman]{Vo-ka-beln-Ver-sen-ken Plat-zie-rungs-lo-gik Schiffs-plat-zie-rungs-va-li-die-rung Post-gre-SQL}
+
+\begin{document}
+\selectlanguage{\cstechrepLang}
+\maketitle
+
+% ======================================================================
+\begin{abstract}
+VokabelnVersenken ist ein browserbasiertes Multiplayer-Spiel, das klassisches
+Schiffe-Versenken mit Vokabelübungen verbindet. Das Alleinstellungsmerkmal:
+Eine korrekt beantwortete Vokabelfrage schaltet den Schuss auf die gegnerische
+Flotte frei -- eine falsche Antwort gibt den Zug ab. Der Prototyp ist als
+\ac{spa} mit Svelte~5 und Vite~6 im Frontend sowie als ASP.NET Core Minimal
+\ac{api} unter .NET~10 im Backend realisiert. Der Bericht
+beschreibt Architekturentscheidungen, Implementierungsdetails, Teststrategie
+sowie den Ausblick auf die Arbeiten bis zur Produktionsreife.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Svelte; ASP.NET Core; .NET; C\#; JavaScript; HTML; CSS; Minimal API; Multiplayer; Vokabellernen; Schiffe-Versenken; Single Page Application; .NET~10
+\end{IEEEkeywords}
+
+% ======================================================================
+\section{Einleitung und Zielsetzung}
+
+Klassische Drill-and-Practice-Methoden motivieren Lernende beim Fremdsprachenerwerb
+häufig nicht langfristig. Gamification, die Einbettung von Lernaufgaben in
+spielerische Mechaniken, steigert nachweislich intrinsische Motivation und
+Behaltensleistung \cite{duolingo-gamification}. VokabelnVersenken koppelt Vokabelabruf
+direkt an Spielfortschritt: Wer eine Vokabelfrage richtig beantwortet, darf schießen;
+wer falsch antwortet, gibt den Zug ab. Ob diese Pflichtverknüpfung die langfristige Lern- bzw. Behaltensleistung der Lerninhalte im Vergleich zu isolierten Übungsformen messbar erhöht, ist eine offene Forschungsfrage, die erst nach vollständiger Implementierung und einer Nutzerstudie beantwortet werden kann.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[scale=0.7]{Systemkontext.png}
+    \caption{Systemkontext: VokabelnVersenken interagiert mit zwei Spielern als externen Akteuren.}
+    \label{fig:systemkontext}
+\end{figure}
+
+\textbf{Funktionale Anforderungen:} Zwei-Spieler-Sessions mit Raumcode (vgl. Abb. \ref{fig:systemkontext});
+Platzierungsphase nach Schiffe-Versenken-Regeln (fünf Schiffstypen, kein Berühren);
+Spielablauf Vokabelfrage $\rightarrow$ Antwort $\rightarrow$ Schuss $\rightarrow$
+Ergebnis; serverseitige Regelerzwingung; Vokabeldatenbank mit falschen Antwortoptionen;
+Spielende-Overlay. \textbf{Nicht-funktionale Anforderungen:}
+Containerisierbarkeit per Docker; Verständlichkeit des Quellcodes für alle
+Teammitglieder; Trennbarkeit von Domänenlogik und \ac{ui}-Code als
+Testvoraussetzung. Explizite Latenz- und Nutzerzahlziele wurden für den
+Prototyp nicht definiert.
+
+% ======================================================================
+\section{Verwandte Arbeiten}
+\label{sec:related}
+
+Gamifizierte Lernplattformen nutzen unterschiedliche Kopplungsgrade zwischen
+Lernleistung und Spielfortschritt. Duolingo setzt Punktesysteme und tägliche
+Lernserien ein; eine Metaanalyse belegt positive Effekte auf kurzfristige
+Motivation \cite{duolingo-gamification}. Kahoot realisiert Lernen als kollektives
+Quiz: Spieler konkurrieren auf einem Leaderboard, Punkte bekommt man für eine richtige
+Antwort, eine falsche Antwort blockiert aber nicht den nächsten Spielzug \cite{kahoot}. Es zeigt
+zudem, dass der Motivationseffekt solcher Systeme bei wiederholtem Einsatz
+nachlässt \cite{kahoot}. VokabelnVersenken unterscheidet sich durch obligatorische
+Kopplung: Die Vokabelfrage ist Voraussetzung für jeden Schuss, sodass Lernleistung
+den Spielverlauf direkt bestimmt -- kein Schuss ohne korrekte Antwort.
+
+% Evtl. TorpedoTactics
+
+% ======================================================================
+\section{Architekturziele}
+\label{sec:goals}
+
+\subsection{Qualitätsziele und Priorisierung}
+\label{sec:quality-goals}
+
+Vier Qualitätsziele wurden zu Projektbeginn definiert und nach Priorität geordnet:
+(1)~\textbf{Korrektheit:} Spielregeln werden serverseitig durchgesetzt, damit kein
+Client sie umgehen kann; Korrektheit hat Vorrang, weil fehlerhafte Regelerzwingung
+den Spielcharakter grundlegend untergräbt.
+(2)~\textbf{Deploybarkeit:} ein einziger \texttt{docker-compose}-Aufruf startet
+das System.
+(3)~\textbf{Testbarkeit:} Domänenlogik ist von \ac{ui}-Code getrennt und ohne
+Browser ausführbar.
+(4)~\textbf{Einfachheit:} minimale Laufzeitabhängigkeiten; Entwicklungswerkzeuge
+wie Vite und Vitest sind akzeptiert. Im Konfliktfall wurde Einfachheit gegenüber
+vollständiger Persistenz priorisiert (In-Memory statt Datenbank).
+
+\subsection{Architekturstil}
+
+VokabelnVersenken folgt einer dreischichtigen Client-Server-Architektur:
+Präsentationsschicht (Svelte-\ac{spa}), Anwendungsschicht (ASP.NET Core) und
+Datenhaltungsschicht (PostgreSQL) (vgl. Tab. \ref{tab:stack}). Kommunikation erfolgt synchron über
+\ac{rest}/HTTP.
+
+% ======================================================================
+\section{Architektur}
+\label{sec:architecture}
+
+\subsection{Technologie-Stack}
+
+\begin{table}[h]
+\centering
+\caption{Technologie-Stack}
+\label{tab:stack}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Schicht} & \textbf{Technologie} & \textbf{Version} \\
+\midrule
+Frontend-Framework  & Svelte \cite{svelte}                       & 5.28.2  \\
+Build-Tool          & Vite \cite{vite}                           & 6.3.5   \\
+Testrunner          & Vitest \cite{vitest}                       & 3.2.3   \\
+Backend-Framework   & ASP.NET Core Minimal API \cite{aspnetcore} & .NET~10 \\
+API-Doku            & OpenAPI/Swagger \cite{openapi}             & nur Dev \\
+Webserver           & NGINX \cite{nginx}                         & 1.27    \\
+Containerisierung   & Docker \cite{docker}                       & 28.5.1  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Svelte wurde gegenüber React und Vue gewählt, weil Komponenten zur Build-Zeit in
+optimiertes JavaScript übersetzt werden und kein Virtual DOM erforderlich ist
+\cite{svelte}. Dies ergibt kleinere Bundles und schnellere Re-Renders, das ist relevant
+für ein Spiel mit häufigen Zustandsänderungen. Der Nachteil liegt im kleineren
+Ökosystem: Vorgefertigte \ac{ui}-Bibliotheken und Svelte-spezifisches Teamwissen
+sind geringer als bei React. Da die gesamte \ac{ui} eigenentwickelt wird,
+überwiegen die Vorteile. OpenAPI/Swagger ist ausschließlich in der
+Entwicklungsumgebung aktiv (\texttt{ASPNETCORE\_ENVIRONMENT=Development});
+im Produktionsbetrieb ist der Endpunkt deaktiviert, da die Schnittstellenexposition
+ein Sicherheitsrisiko darstellt.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[scale=0.45]{Systemarchitektur.png}
+    \caption{Logische Systemarchitektur: Browser-Clients kommunizieren über einen NGINX-Reverse-Proxy mit dem Svelte-Frontend, dem ASP.NET-Core-Backend und der PostgreSQL-Datenbank.}
+    \label{fig:systemarchitektur}
+\end{figure}
+
+\subsection{Frontend}
+\label{sec:frontend}
+
+Das Frontend ist eine Svelte-\ac{spa} mit flacher Komponentenhierarchie (vgl. Abb. \ref{fig:systemarchitektur}, \ref{fig:komponenten}).
+Das Routing zwischen den drei Ansichten (Lobby, Platzierung, Spielphase)
+wird nicht über einen dedizierten Router realisiert, sondern über eine reaktive
+\texttt{activeView}-Variable in \texttt{App.svelte}. Dieser Ansatz ist bei
+drei Ansichten ausreichend; bei URL-basiertem Deep Linking oder mehr als vier
+Ansichten wäre ein dedizierter Router einzuführen, da sonst Prop-Drilling und
+Event-Bubbling die Komponentenkommunikation erschweren.
+
+Die wichtigste architektonische Entscheidung im Frontend ist die Auslagerung
+aller Platzierungsregeln in \texttt{lib/placement-logic.js}, ein reines
+JavaScript-Modul ohne Svelte-Abhängigkeit. Dies ist eine direkte Anwendung
+des Prinzips der Separation of Concerns und ermöglicht Unit-Tests ohne
+Browser-Rendering. Die Zustandsverwaltung basiert ausschließlich auf
+komponentenlokalen reaktiven Variablen; ein globaler Svelte-Store ist bei der
+aktuellen Komponententiefe nicht erforderlich.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{Komponentendiagramm.png}
+    \caption{Komponentenarchitektur: Die wesentlichen Frontend- und Backend-Komponenten sind getrennt und bilden Benutzeroberfläche, Spiellogik und Datenhaltung modular ab.}
+    \label{fig:komponenten}
+\end{figure}
+
+\subsection{Backend}
+\label{sec:backend}
+
+Das Backend ist ein ASP.NET Core Minimal \ac{api}-Projekt; \texttt{Program.cs}
+deklariert alle Endpunkte und hält eine Singleton-Instanz der Klasse
+\texttt{VokabelnVersenken}. Das Domänenmodell umfasst: \texttt{VokabelnVersenken}
+(Spielverwaltung, ID-Zähler), \texttt{Game} (\texttt{GameStatus}-Automat),
+\texttt{Player} (Flotte als Integer-Array), \texttt{Ship}
+(\texttt{CollidesOrTouches()}) sowie \texttt{Response<T>}/\texttt{Error}
+als einheitliche \ac{dto}-Wrapper (vgl. Abb. \ref{fig:systemarchitektur}, \ref{fig:komponenten}). Ein Beispiel des Antwortvertrags:
+\texttt{\{status: 'success', payload: \{user\_id: 0, game\_id: 0, status: '1'\}\}} bzw.\
+\texttt{\{status: 'error', payload: \{errorCode: '...', errorMessage: '...'\}\}}.
+%Stimmt ganz noch
+
+\begin{table}[h]
+\centering
+\caption{REST-Endpunkte. Alle Endpunkte verwenden HTTP GET;
+         Fehlerantworten werden mit \texttt{status=error}
+         im JSON-Body geliefert.}
+\label{tab:endpoints}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Endpunkt} & \textbf{Funktion} & \textbf{Status} \\
+\midrule
+\texttt{GET /PlayGame?name=}           & Join-or-Create (öffentl.)      & Impl. \\
+\texttt{GET /CreateGame?name=}         & Neues privates Spiel           & Impl. \\
+\texttt{GET /JoinGame?gameId=\&name=}  & Spiel beitreten                & Impl. \\
+\texttt{GET /AddShip?...}              & Schiff platzieren              & Impl. \\
+\texttt{GET /ConfirmPlacement?...}     & Platzierung bestätigen         & Impl. \\
+\texttt{GET /GetVocabularyQuestion?...}& Vokabelfrage abrufen           & Impl. \\
+\texttt{GET /Shoot?...}                & Schuss abfeuern                & Impl. \\
+\texttt{GET /GetEnemyShots?...}        & Gegnerisches Spielfeld abrufen & Impl. \\
+\texttt{GET /GetPlayerName?...}        & Spielername abrufen 			& Impl. \\
+\texttt{GET /GetGame?...}   	       & Spielstatus abrufen 		    & Impl. \\
+\texttt{GET /GetTurn?...}        	   & Aktiven Spieler abrufen 		& Impl. \\
+\texttt{GET /EndTurn?...}              & Spielzug beenden       		& Impl. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{GET /PlayGame} (vgl. Tab. \ref{tab:endpoints}) ist ein Join-or-Create-Endpunkt: Er sucht ein offenes
+Spiel mit Status \texttt{WaitingForPlayer}; findet er keines, legt er ein neues
+an. \texttt{GET /CreateGame} erzeugt stets ein neues Spiel mit Status
+\texttt{WaitingForPlayerPrivate}. Beide Endpunkte sind für öffentliche bzw.\
+raumcode-basierte Sessions zuständig und schließen sich semantisch aus.
+HTTP-Methodensemantik (POST/PUT für mutierende Operationen).
+
+\subsection{Deployment}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{Container_Diagramm.png}
+    \caption{Containerarchitektur: Die Docker-Compose-basierte Deployment-Umgebung umfasst Reverse-Proxy-, Frontend-, Backend-, Adminer- und PostgreSQL-Container.}
+    \label{fig:container}
+\end{figure}
+
+Zwei Docker-Container (Version 28.5.1) werden per Compose verwaltet (vgl. Abb. \ref{fig:container}): NGINX
+liefert das Vite-Bundle aus und leitet \texttt{/api/*}-Anfragen an den
+Backend-Container weiter. Eine \ac{ci}/\ac{cd}-Pipeline ist bereits vorhanden, jedoch sind noch nicht alle Build- und Testschritte vollständig integriert beziehungsweise funktionsfähig; die
+empfohlene Minimalpipeline lautet Lint $\rightarrow$ Unit-Tests $\rightarrow$
+\texttt{docker build} $\rightarrow$ Push (GitHub Actions).
+
+% ======================================================================
+\section{Implementierung}
+\label{sec:implementation}
+
+\subsection{Spielzustand und Statuswechsel}
+
+Ein öffentliches Spiel nimmt nach Anlegen den Status \texttt{Initialized} an
+und wechselt zu \texttt{WaitingForPlayer}, sobald der erste Spieler registriert
+ist. Tritt der zweite Spieler bei, wechselt der Status zu \texttt{Running}.
+Private Spiele verwenden analog \texttt{WaitingForPlayerPrivate}.
+
+\subsection{Zweischichtige Platzierungsvalidierung}
+
+Clientseitig prüft \texttt{placement-logic.js} Grenzeinhaltung, Ausrichtung,
+Kollision und Berührungsabstand bereits bei der Eingabe. Serverseitig wiederholt
+\texttt{Ship.CollidesOrTouches()} dieselbe Prüfung vor dem Speichern. Wird die
+clientseitige Validierung umgangen, liefert das Backend eine strukturierte
+Fehlerantwort (\texttt{status=error} mit Fehlerbeschreibung); das
+ungültige Schiff wird nicht übernommen. Diese Doppelprüfung erfüllt das
+priorisierte Qualitätsziel Korrektheit.
+
+\subsection{Polling und Echtzeitalternativen}
+
+Da keine WebSocket-Infrastruktur vorhanden ist, fragt \texttt{game-view.svelte}
+den Spielzustand per periodischem HTTP-Request ab. Polling wurde gewählt,
+weil es ohne zusätzliche Infrastruktur auskommt. Bei maximal zwei gleichzeitigen
+Spielern ist die resultierende Last vertretbar. \ac{sse} wäre die
+leichtgewichtigere Alternative zu WebSockets: \ac{sse} ermöglicht
+unidirektionalen Server-Push über einfaches HTTP/1.1 ohne Upgrade-Handshake und
+könnte das Polling vollständig ersetzen, ohne dass ein separater
+WebSocket-Broker erforderlich wäre.
+
+% ======================================================================
+\section{Teststrategie}
+\label{sec:testing}
+
+Sowohl im Frontend als auch im Backend existieren bereits automatisierte Tests. Während im Frontend \texttt{Vitest}~3.2.3 zur isolierten Überprüfung der Regeln aus \texttt{placement-logic.js} eingesetzt wird, kommen im Backend Unit-Tests auf Basis von \texttt{NUnit} zum Einsatz. Die Testabdeckung ist in beiden Teilsystemen jedoch noch unvollständig. Folgende Tests werden nach Testrendite priorisiert, Backend-Unit-Tests zuerst, weil sie den höchsten Nutzen pro Zeitaufwand liefern:
+
+\begin{enumerate}
+    \item \textbf{Backend-Unit-Tests (nUnit):} \texttt{GameStatus}-Übergänge,
+          \texttt{Ship.CollidesOrTouches()}, Schussmechanik.
+    \item \textbf{Backend-Integrationstests} via \texttt{WebApplicationFactory}:
+          alle Endpunkte inkl.\ Fehlerszenarien.
+    \item \textbf{Frontend-Komponententests} (Svelte Testing Library):
+          Zustandslogik in \texttt{game-view.svelte}.
+    \item \textbf{E2E-Tests} (Playwright): vollständiger Spielfluss.
+\end{enumerate}
+
+Ein Coverage-Ziel von 80\,\% auf Domänenklassen ist für die erste
+produktionsorientierte Iteration angestrebt.
+
+% ======================================================================
+\section{Diskussion}
+\label{sec:discussion}
+
+\subsection{Evaluation der Qualitätsziele}
+
+Die Bewertung basiert auf qualitativen Einschätzungen; Messdaten wurden im
+Prototyprahmen nicht erhoben:
+\textbf{Korrektheit:} teilweise: Platzierungsregeln serverseitig gesichert.
+\textbf{Deploybarkeit:} erreicht: Docker-Compose-Setup ist funktional.
+\textbf{Testbarkeit:} teilweise: \texttt{placement-logic.js} ist getestet, Backend-Tests.
+\textbf{Einfachheit:} erreicht: kompaktes Domänenmodell, flache
+Komponentenstruktur. Die zentrale Lernhypothese bleibt offen und ist erst
+nach vollständiger Implementierung und kontrolliertem Nutzertest evaluierbar.
+
+\subsection{Technische Schulden}
+
+\textit{Thread-Sicherheit:} Die Klasse \texttt{VokabelnVersenken} verwaltet
+ID-Zähler und die Liste aktiver Spiele ohne Synchronisationsmechanismen.
+Da ASP.NET Core mehrere Anfragen parallel bearbeiten kann, sind unter
+gleichzeitiger Last Race Conditions grundsätzlich möglich. Im derzeitigen
+Prototypbetrieb mit wenigen Benutzern ist das Risiko gering, für einen
+produktiven Einsatz sollten jedoch thread-sichere Datenstrukturen oder
+geeignete Synchronisationsmechanismen eingesetzt werden.
+\texttt{Interlocked.Increment} für Zähler und ein
+\texttt{ConcurrentDictionary} für die Spielverwaltung würden das Problem
+ohne grundlegende Architekturänderungen entschärfen. Eine spätere
+Persistierung des Zustands über transaktionale Datenbankoperationen würde
+die Konsistenz zusätzlich gewährleisten.
+
+\textit{Persistenz:} Das Domänenmodell kapselt Spielzustandslogik in
+\texttt{VokabelnVersenken}; Interfaces fehlen, sodass ein Repository-Pattern
+noch einzuführen ist. Als Zieldatenbank eignen sich PostgreSQL (Produktion)
+oder SQLite (Einzelhost) via Entity Framework Core; für die wenigen einfachen
+Abfragen wäre Dapper als leichtgewichtigerer ORM ebenfalls ausreichend.
+
+\textit{Authentifizierung:} Spieleridentität wird nur durch eine Integer-ID
+etabliert; Impersonation und Reconnect sind nicht abgesichert.
+
+% ======================================================================
+\section{Fazit und Ausblick}
+\label{sec:conclusion}
+
+Deploybarkeit und Einfachheit sind als Qualitätsziele vollständig erreicht;
+Korrektheit und Testbarkeit sind für die Platzierungsphase gegeben, für die
+Spielphase ausstehend. Die architektonische Trennung, Logik in
+\texttt{placement-logic.js}, Domänenmodell in C\#-Klassen, einheitliche
+Antworten über \texttt{Response<T>}, bildet ein tragfähiges Fundament.
+Ob der gewählte Ansatz das Projektziel eines motivierenden,
+vokabelgesteuerten Multiplayer-Spiels trägt, ist grundsätzlich zu bejahen;
+die zentrale Lernhypothese bleibt bis zur vollständigen Implementierung
+und Nutzerevaluation offen.
+
+Restarbeiten nach Priorität:
+(1)~Migration mutierender Endpunkte auf POST/PUT sowie HTTP-Fehlercodes;
+(2)~Thread-Sicherheit (\texttt{Interlocked}, \texttt{ConcurrentDictionary});
+(3)~Persistenzschicht (PostgreSQL/SQLite, EF~Core oder Dapper);
+(4)~Session-Reconnect und Identitätsverwaltung.
+
+% ======== Literaturverzeichnis =========
+\sloppy
+\printbibliography[notcategory=selfref]
+
+\end{document}

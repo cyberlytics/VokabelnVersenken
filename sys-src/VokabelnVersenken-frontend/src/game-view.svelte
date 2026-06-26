@@ -6,18 +6,17 @@
     parseShotBoard, parseEnemyShots, isFleetDefeated, sunkShipTypes,
     keyToXY, mapShipNameToType,
   } from './lib/game-logic.js';
+  // Reine Platzierungslogik (Battleship-Regeln) – einzige Quelle der Wahrheit,
+  // separat getestet in tests/placement.test.js. Diese Komponente hält nur den
+  // reaktiven Zustand und reicht ihn (ownCells, placedShips) an die Funktionen durch.
+  import {
+    COLS, ROWS, SHIPS,
+    computeCandidatePositions,
+    getPlacementError as placementErrorPure,
+    isShipPlaced as isShipNamePlaced,
+    nextUnplacedIndex,
+  } from './lib/placement-logic.js';
   export let playerData = null;
-
-  const COLS = ['A','B','C','D','E','F','G','H','I','J'];
-  const ROWS  = [1,2,3,4,5,6,7,8,9,10];
-
-  const SHIPS = [
-  { name: 'Carrier',      size: 5 },
-  { name: 'Battleship',   size: 4 },
-  { name: 'Destroyer',    size: 3 },
-  { name: 'Submarine',    size: 3 },
-  { name: 'Patrol Boat',  size: 2 },
-];
 
   let cells = {};
   let ownCells = {};
@@ -25,11 +24,31 @@
 
   let placementPhase = true;
   let orientation = 'horizontal';
-  let shipIndex = 0;
+  let selectedShipIdx = 0;
   let placedShips = [];
   let hoverKey = null;
   let dragShip = null;
   let activeListIndex = null;
+
+  // Zustandsgebundene Wrapper um die reine lib-Logik: kein eigenes Regelwissen,
+  // sie setzen nur ownCells/placedShips ein und mappen die Komponenten-Indexsemantik
+  // (ignorePlacedIndex bzw. SHIPS-Index) auf die parameterbasierte lib-API.
+  function getPlacementError(positions, ignorePlacedIndex = null) {
+    const ignore = ignorePlacedIndex != null ? placedShips[ignorePlacedIndex].positions : [];
+    return placementErrorPure(positions, ownCells, ignore);
+  }
+
+  function canPlacePositions(positions, ignorePlacedIndex = null) {
+    return getPlacementError(positions, ignorePlacedIndex) === null;
+  }
+
+  function isShipPlaced(index) {
+    return isShipNamePlaced(placedShips, SHIPS[index].name);
+  }
+
+  function nextUnplacedIdx() {
+    return nextUnplacedIndex(placedShips, SHIPS);
+  }
 
   // Aktuelle Vokabelfrage vom Backend (GET /GetVocabularyQuestion via lib/vocab-logic.js).
   let vocab = null;         // geladene Frage {question, options, correct} oder null
@@ -58,6 +77,9 @@
     if (turnPhase === 'myTurn' && timerSeconds > 0) timerSeconds--;
   }, 1000);
 
+  // Handle global key presses while placing ships.
+  // Toggles `orientation` between horizontal/vertical when the user
+  // presses the 'o' key during the placement phase.
   function handleGlobalKeyDown(event) {
     if (!placementPhase) return;
     if (event.key?.toLowerCase() === 'o') {
@@ -116,64 +138,49 @@
     { title: 'Gegnerische Flotte', sunkTypes: enemySunkTypes },
     { title: 'Meine Flotte', sunkTypes: ownSunkTypes },
   ];
-  $: activeListIndex = dragShip?.placedIndex ?? (placementPhase && !allShipsPlaced ? shipIndex : null);
-  $: currentShip = dragShip ? dragShip.ship : SHIPS[shipIndex];
-  $: allShipsPlaced = shipIndex >= SHIPS.length;
+  $: allShipsPlaced = placedShips.length >= SHIPS.length;
+  // Reaktives Set der platzierten Schiffsnamen, damit das Template (class:ship-placed
+  // etc.) bei Änderungen von placedShips zuverlässig aktualisiert wird.
+  $: placedNames = new Set(placedShips.map(p => p.name));
+  $: activeListIndex = dragShip
+    ? SHIPS.findIndex(s => s.name === dragShip.ship.name)
+    : (placementPhase && !allShipsPlaced ? selectedShipIdx : null);
+  // Kein aktives Schiff (und damit keine Hover-Vorschau), wenn alle platziert sind
+  // und nichts zum Verschieben „in der Hand" ist.
+  $: currentShip = dragShip ? dragShip.ship : (allShipsPlaced ? null : SHIPS[selectedShipIdx]);
+  $: gameOverShots = Object.values(cells).filter(value => value === 'miss' || value === 'hit' || value === 'sunk');
+  $: gameOverShotCount = gameOverShots.length;
+  $: gameOverHitCount = gameOverShots.filter(value => value === 'hit' || value === 'sunk').length;
+  $: gameOverMissCount = gameOverShots.filter(value => value === 'miss').length;
+  $: gameOverAccuracy = gameOverShotCount > 0 ? Math.round(gameOverHitCount * 100 / gameOverShotCount) : 0;
+  $: gameOverShipCount = enemySunkTypes.size;
+  $: gameOverTitle = gameResult === 'won' ? 'Du hast gewonnen!' : 'Du hast verloren.';
+  $: gameOverDescription = gameResult === 'won'
+    ? 'Glückwunsch – alle gegnerischen Schiffe wurden versenkt.'
+    : 'Schade, deine Flotte ist untergegangen.';
   $: previewPositions = placementPhase && hoverKey && currentShip
       ? computeCandidatePositions(hoverKey, currentShip.size, orientation)
       : [];
   $: previewValid = placementPhase && previewPositions.length > 0 && canPlacePositions(previewPositions, dragShip?.placedIndex);
 
-  function computeCandidatePositions(startKey, size, orientation) {
-    const col = startKey[0];
-    const row = Number(startKey.slice(1));
-    const startIndex = COLS.indexOf(col);
-    const positions = [];
-
-    for (let i = 0; i < size; i += 1) {
-      const c = orientation === 'horizontal' ? COLS[startIndex + i] : col;
-      const r = orientation === 'vertical' ? row + i : row;
-      if (!c || r < 1 || r > ROWS.length) return [];
-      positions.push(`${c}${r}`);
-    }
-
-    return positions;
-  }
-
-  function getNeighbors(key) {
-    const col = key[0];
-    const row = Number(key.slice(1));
-    const colIndex = COLS.indexOf(col);
-    const result = [];
-
-    for (let dc = -1; dc <= 1; dc += 1) {
-      for (let dr = -1; dr <= 1; dr += 1) {
-        if (dc === 0 && dr === 0) continue;
-        const nc = COLS[colIndex + dc];
-        const nr = row + dr;
-        if (nc && nr >= 1 && nr <= ROWS.length) {
-          result.push(`${nc}${nr}`);
-        }
-      }
-    }
-
-    return result;
-  }
-
   function findPlacedShipIndex(key) {
     return placedShips.findIndex(ship => ship.positions.includes(key));
   }
+
+  // Find the index of the placed ship that occupies `key`, or -1 if none.
 
   function beginDrag(event, key) {
     const placedIndex = findPlacedShipIndex(key);
     if (placedIndex === -1) return;
     dragShip = { placedIndex, ship: placedShips[placedIndex] };
-    activeListIndex = placedIndex;
     event.dataTransfer?.setData('text/plain', key);
     event.dataTransfer?.setData('application/x-ship', String(placedIndex));
     event.dataTransfer.effectAllowed = 'move';
     placementFeedback = `Du hast ${placedShips[placedIndex].name} in der Hand. Ziehe es auf ein neues Feld.`;
   }
+
+  // Begin dragging an already placed ship: set drag state and attach
+  // the ship index to the drag event so it can be moved on drop.
 
   function handleDragOver(event, key) {
     if (!placementPhase || !dragShip) return;
@@ -181,22 +188,30 @@
     hoverKey = key;
   }
 
+  // Handle dragover on a cell during ship dragging and update hover state.
+
   function handleDrop(event, key) {
     event.preventDefault();
     if (!placementPhase || !dragShip) return;
     const positions = computeCandidatePositions(key, dragShip.ship.size, orientation);
-    if (!canPlacePositions(positions, dragShip.placedIndex)) {
-      placementFeedback = 'Ungültige neue Position. Schiffe dürfen sich nicht berühren.';
+    const dropError = getPlacementError(positions, dragShip.placedIndex);
+    if (dropError) {
+      placementFeedback = dropError;
       return;
     }
     movePlacedShip(dragShip.placedIndex, positions);
   }
+
+  // Drop handler for repositioning a dragged ship. Validates the new
+  // placement and updates the ship positions if valid.
 
   function handleDragEnd() {
     if (!placementPhase) return;
     dragShip = null;
     hoverKey = null;
   }
+
+  // Clean up drag state when a drag operation ends.
 
   function movePlacedShip(index, positions) {
     const ship = placedShips[index];
@@ -211,60 +226,85 @@
     placementFeedback = `${ship.name} wurde verschoben.`;
   }
 
-  function selectShipForMove(index) {
+  // Move an already placed ship to `positions`: update `ownCells` and
+  // the `placedShips` array, and reset drag/hover UI state.
+
+  function selectShipForMove(shipsIdx) {
     if (!placementPhase) return;
-    dragShip = { placedIndex: index, ship: placedShips[index] };
-    activeListIndex = index;
-    placementFeedback = `Wähle ein neues Startfeld für ${placedShips[index].name}.`;
+    const placedIndex = placedShips.findIndex(p => p.name === SHIPS[shipsIdx].name);
+    if (placedIndex === -1) return;
+    dragShip = { placedIndex, ship: placedShips[placedIndex] };
+    placementFeedback = `Wähle ein neues Startfeld für ${SHIPS[shipsIdx].name}.`;
   }
 
-  function canPlacePositions(positions, ignorePlacedIndex = null) {
-    if (!positions.length) return false;
-    const candidateSet = new Set(positions);
-    const ignorePositions = new Set(ignorePlacedIndex !== null ? placedShips[ignorePlacedIndex].positions : []);
-
-    for (const key of positions) {
-      if (ownCells[key] !== 'empty' && !ignorePositions.has(key)) return false;
-      for (const neighbor of getNeighbors(key)) {
-        if (!candidateSet.has(neighbor) && !ignorePositions.has(neighbor) && ownCells[neighbor] === 'ship') {
-          return false;
-        }
-      }
-    }
-
-    return true;
+  function selectShipForPlacement(shipsIdx) {
+    if (!placementPhase || allShipsPlaced) return;
+    if (isShipPlaced(shipsIdx)) return;
+    selectedShipIdx = shipsIdx;
+    dragShip = null;
+    placementFeedback = `Platziere ${SHIPS[shipsIdx].name} (${SHIPS[shipsIdx].size}).`;
   }
 
   function placeShip(startKey) {
     if (allShipsPlaced) return;
     const positions = computeCandidatePositions(startKey, currentShip.size, orientation);
-    if (!canPlacePositions(positions)) {
-      placementFeedback = 'Ungültige Platzierung. Schiffe dürfen sich nicht berühren, müssen gerade liegen und dürfen nicht diagonal stehen.';
+    const placementError = getPlacementError(positions);
+    if (placementError) {
+      placementFeedback = placementError;
       return;
     }
 
     positions.forEach(key => { ownCells[key] = 'ship'; });
     ownCells = { ...ownCells };
     placedShips = [...placedShips, { ...currentShip, orientation, positions }];
-    shipIndex += 1;
     hoverKey = null;
 
-    if (shipIndex >= SHIPS.length) {
-      placementFeedback = 'Alle Schiffe sind platziert. Drücke „Spiel starten“.';
+    const next = nextUnplacedIdx();
+    if (next === -1) {
+      placementFeedback = 'Alle Schiffe sind platziert. Drücke „Spiel starten”.';
     } else {
-      placementFeedback = `Platziere ${SHIPS[shipIndex].name} (${SHIPS[shipIndex].size}).`;
+      selectedShipIdx = next;
+      placementFeedback = `Platziere ${SHIPS[next].name} (${SHIPS[next].size}).`;
     }
+  }
+
+  // Place the currently active ship starting at `startKey` if the
+  // computed positions are valid. Updates `ownCells` and advances the
+  // ship index, adjusting the placement feedback message.
+
+  // Klick auf ein Spielfeld: in der Platzierungsphase ein „in der Hand"
+  // gehaltenes Schiff (per Liste oder Drag gewählt) an die neue Position
+  // verschieben, sonst das aktuelle Schiff platzieren; in der Spielphase schießen.
+  function handleCellClick(key) {
+    if (placementPhase) {
+      if (dragShip) {
+        const positions = computeCandidatePositions(key, dragShip.ship.size, orientation);
+        const moveError = getPlacementError(positions, dragShip.placedIndex);
+        if (moveError) {
+          placementFeedback = moveError;
+          return;
+        }
+        movePlacedShip(dragShip.placedIndex, positions);
+        return;
+      }
+      placeShip(key);
+      return;
+    }
+    if (turnPhase === 'myTurn') handleShot(key);
   }
 
   function resetPlacement() {
     ownCells = {};
     COLS.forEach(c => ROWS.forEach(r => { ownCells[c+r] = 'empty'; }));
     placedShips = [];
-    shipIndex = 0;
+    selectedShipIdx = 0;
     orientation = 'horizontal';
     hoverKey = null;
+    dragShip = null;
     placementFeedback = `Platziere ${SHIPS[0].name} (${SHIPS[0].size}) auf deinem Feld.`;
   }
+
+  // Reset placement state to the initial empty board and clear placed ships.
 
   function finishPlacement() {
     if (!allShipsPlaced) return;
@@ -310,6 +350,8 @@
     hoverKey = null;
   }
 
+  // Clear any hover preview state for ship placement.
+
   // Holt die nächste Vokabelfrage vom Backend (lib/vocab-logic.js mischt die Antworten
   // und liefert den Index der richtigen mit), setzt den Antwortzustand zurück und
   // schaltet zwischen den UI-Zuständen vocabLoading / vocab / vocabError um.
@@ -347,6 +389,11 @@
     }
   }
 
+  // Handle the player's answer selection for the current vocab question.
+  // If the answer is correct, allow a shot (`canShoot = true`). If
+  // incorrect, immediately end the turn (no shot) and start polling
+  // for the opponent's move.
+
   async function handleShot(key) {
     if (turnPhase !== 'myTurn' || !canShoot) return;
     if (cells[key] !== 'empty') return;
@@ -373,6 +420,11 @@
       startTurnPolling(); // erst jetzt auf den Gegnerzug warten
     }, 1000);
   }
+
+  // Execute a shot at `key` when allowed. Calls the `shoot` helper,
+  // updates the local view of the enemy board, records sunk ship
+  // types, checks for victory, and then switches to polling for the
+  // opponent after briefly showing the shot result.
 
   // Pollt /GetTurn (wer ist dran) + /GetEnemyShots (eigenes Brett), bis ich wieder
   // am Zug bin oder das Spiel endet. Startet nach jedem eigenen Zugende.
@@ -427,6 +479,10 @@
       : 'Verloren – deine Flotte ist versenkt.';
   }
 
+  // Finalize the game with `result` either 'won' or 'lost'. Stops
+  // polling, sets the game-over state and displays appropriate
+  // feedback to the user.
+
   function optionClass(index) {
     // neutral, solange keine Frage geladen ist oder noch nicht geantwortet wurde
     if (!vocab || selectedAnswer === null) return 'opt';
@@ -435,9 +491,16 @@
     return 'opt';
   }
 
+  // Compute the CSS class for an answer option button based on whether
+  // the question has been answered and whether this option is correct
+  // or was chosen by the player.
+
   function handleBack() {
     dispatch('back');
   }
+
+  // Notify the parent component that the user wants to go back to the
+  // main menu by dispatching a 'back' event.
 </script>
 
 <!-- ── Markup ──────────────────────────────────────────────────────────── -->
@@ -486,7 +549,7 @@
                 on:dragover={(event) => handleDragOver(event, key)}
                 on:drop={(event) => handleDrop(event, key)}
                 on:dragend={handleDragEnd}
-                on:click={() => placementPhase ? placeShip(key) : (turnPhase === 'myTurn' ? handleShot(key) : null)}
+                on:click={() => handleCellClick(key)}
                 aria-label={`Feld ${key}`}>
                 {#if showOwnBoard}
                   {#if ownCells[key] === 'ship'}
@@ -536,21 +599,46 @@
         <div class="card ships-card">
           <h3 class="ships-title">Deine Flotte</h3>
           {#each SHIPS as ship, index}
+            {@const placed = placedNames.has(ship.name)}
             <div
               class="ship-row"
-              class:ship-placed={index < placedShips.length}
+              class:ship-placed={placed}
               class:ship-active={index === activeListIndex}
-              on:click={() => index < placedShips.length ? selectShipForMove(index) : null}
+              on:click={() => placed ? selectShipForMove(index) : selectShipForPlacement(index)}
             >
               <span class="ship-name">{ship.name}</span>
               <div class="ship-visual">
                 {#each { length: ship.size } as _}
-                  <div class="ship-cell" class:placed={index < placedShips.length}></div>
+                  <div class="ship-cell" class:placed={placed}></div>
                 {/each}
               </div>
-              <span class="ship-status">{index < placedShips.length ? 'platziert' : 'offen'}</span>
+              <span class="ship-status">{placed ? 'platziert' : 'offen'}</span>
             </div>
           {/each}
+        </div>
+      {:else if turnPhase === 'gameOver'}
+        <div class="card game-over-card">
+          <div class="game-over-header">
+            <div class="game-over-icon" class:won={gameResult === 'won'} class:lost={gameResult === 'lost'}>
+              {gameResult === 'won' ? '🏆' : '💀'}
+            </div>
+            <div>
+              <h2 class="game-over-title">{gameOverTitle}</h2>
+              <p class="game-over-text">{gameOverDescription}</p>
+            </div>
+          </div>
+
+          <div class="game-over-stats">
+            <div class="stat-row"><span>Runden</span><strong>{turnCounter}</strong></div>
+            <div class="stat-row"><span>Schüsse</span><strong>{gameOverShotCount}</strong></div>
+            <div class="stat-row"><span>Treffer</span><strong>{gameOverHitCount}</strong></div>
+            <div class="stat-row"><span>Trefferquote</span><strong>{gameOverAccuracy}%</strong></div>
+            <div class="stat-row"><span>Versenkte Schiffe</span><strong>{gameOverShipCount}/{SHIPS.length}</strong></div>
+          </div>
+
+          <div class="game-over-actions">
+            <button class="start-btn" on:click={handleBack}>Zurück zum Hauptmenü</button>
+          </div>
         </div>
       {:else}
         <div class="card vocab-card">
@@ -680,7 +768,7 @@
   /* Layout */
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(calc(200px * var(--right-scale)), calc(220px * var(--right-scale)));
+    grid-template-columns: minmax(0, 1fr) minmax(calc(240px * var(--right-scale)), calc(260px * var(--right-scale)));
     gap: 0.6rem;
     min-height: 0;
     flex: 1;
@@ -938,7 +1026,6 @@
     justify-content: center;
     flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
   }
   .ship-cell {
     width: calc(10px * var(--right-scale));
@@ -947,6 +1034,65 @@
     border-radius: calc(2px * var(--right-scale));
     background: #378add;
     transition: background 0.2s;
+  }
+
+  .game-over-card {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.8rem * var(--right-scale));
+    text-align: center;
+  }
+  .game-over-header {
+    display: flex;
+    align-items: center;
+    gap: calc(0.9rem * var(--right-scale));
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .game-over-icon {
+    width: calc(70px * var(--right-scale));
+    height: calc(70px * var(--right-scale));
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.12);
+    font-size: calc(32px * var(--right-scale));
+    background: rgba(255,255,255,0.06);
+  }
+  .game-over-icon.won { background: rgba(46,204,113,0.15); border-color: rgba(46,204,113,0.35); }
+  .game-over-icon.lost { background: rgba(192,57,43,0.15); border-color: rgba(192,57,43,0.35); }
+  .game-over-title {
+    font-size: calc(18px * var(--right-scale));
+    margin: 0;
+    color: #ffffff;
+  }
+  .game-over-text {
+    margin: 0;
+    color: #9db0c5;
+    font-size: calc(13px * var(--right-scale));
+  }
+  .game-over-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(0.7rem * var(--right-scale));
+  }
+  .stat-row {
+    padding: calc(0.75rem * var(--right-scale));
+    border-radius: calc(10px * var(--right-scale));
+    background: rgba(255,255,255,0.04);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: calc(13px * var(--right-scale));
+    color: #c8d8e8;
+  }
+  .stat-row strong {
+    font-size: calc(14px * var(--right-scale));
+    color: #ffffff;
+  }
+  .game-over-actions {
+    display: grid;
+    gap: calc(0.6rem * var(--right-scale));
   }
   .hit-cell { background: #c0392b; }
   .ship-sunk .ship-cell { background: #e74c3c; }

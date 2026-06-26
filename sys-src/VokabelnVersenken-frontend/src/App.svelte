@@ -19,6 +19,10 @@
   let playerName = '';
   let pendingAction = null; // 'create', 'play', or 'join'
 
+  // Call the backend API endpoint and return the payload.
+  // Builds a URL from `API_BASE_URL` and `endpoint`, appends `params` as
+  // query string parameters, performs `fetch`, parses JSON and returns
+  // `data.payload`. On error sets `error` and returns `null`.
   async function callApi(endpoint, params = {}) {
     try {
       // Second arg lets relative bases (e.g. '/api') resolve against the current origin.
@@ -42,10 +46,13 @@
     }
   }
 
+  // Clear any visible error message in the UI state.
   function resetError() {
     error = '';
   }
 
+  // Prepare UI state for starting a quick-play game: open name input
+  // and mark the pending action as 'play'. No network call here.
   async function handlePlayGame() {
     if (isWaiting || showGame || showNameInput) return;
     resetError();
@@ -54,6 +61,8 @@
     playerName = '';
   }
 
+  // Prepare UI state for creating a new game: open name input and
+  // record that the pending action is 'create'.
   async function handleCreateGame() {
     if (isWaiting || showGame || showNameInput) return;
     resetError();
@@ -62,11 +71,16 @@
     playerName = '';
   }
 
+  // Show the UI for joining a game by ID.
   function handleJoinClick() {
     resetError();
     showJoinInput = true;
   }
 
+  // Submit the entered player name to either create a new game or
+  // join a quick-play, depending on `pendingAction`. Updates local
+  // `playerData`, starts polling if waiting for other players, or
+  // opens the game view when ready. Handles errors via `callApi`.
   async function handleNameSubmit() {
     if (!playerName.trim()) {
       error = 'Bitte gib einen Namen ein.';
@@ -86,7 +100,9 @@
     if (result) {
       playerData = result;
       const statusNum = Number(result.status);
-      if (statusNum === 1) {
+      // 1 = WaitingForPlayer (öffentlich), 2 = WaitingForPlayerPrivate (per "Erstellen"):
+      // in beiden Fällen auf der Startseite warten und die Spiel-ID anzeigen.
+      if (statusNum === 1 || statusNum === 2) {
         startPollingGame(result.game_id);
       } else {
         showGame = true;
@@ -99,10 +115,14 @@
     pendingAction = null;
   }
 
+  // Submit a join-by-ID request to the backend. Validates the entered
+  // game ID and player name, calls `/JoinGame`, handles waiting state
+  // and transitions to polling or the game view depending on response.
   async function handleJoinSubmit() {
-    // normalize joinGameId to string for trimming, allow numeric input bindings
-    const gameIdStr = String(joinGameId || '').trim();
-    if (!gameIdStr) {
+    // normalize joinGameId to string for trimming, allow numeric input bindings.
+    // ?? (nicht ||), damit die gültige Spiel-ID 0 nicht als "leer" gilt.
+    const gameIdStr = String(joinGameId ?? '').trim();
+    if (gameIdStr === '') {
       error = 'Bitte gib eine Spiel-ID ein.';
       return;
     }
@@ -135,6 +155,9 @@
     playerName = '';
   }
 
+  // Periodically poll the backend `/GetGame` for the current game
+  // status. If the returned status indicates the game has started,
+  // stop polling, clear waiting state and enter the game view.
   function startPollingGame(gameId) {
     // ensure previous pollers cleared
     if (pollIntervalId) clearInterval(pollIntervalId);
@@ -142,7 +165,9 @@
     pollIntervalId = setInterval(async () => {
       const statusRes = await callApi('/GetGame', { gameId });
       if (statusRes && typeof statusRes.status !== 'undefined') {
-        if (statusRes.status !== 1) {
+        // Weiter warten, solange das Spiel auf einen Mitspieler wartet
+        // (1 = öffentlich, 2 = privat). Erst bei Statuswechsel (z. B. 3 = Running) starten.
+        if (statusRes.status !== 1 && statusRes.status !== 2) {
           // game started or changed
           clearInterval(pollIntervalId);
           pollIntervalId = undefined;
@@ -153,6 +178,8 @@
     }, 1500);
   }
 
+  // Reset UI and local state when the user navigates back to the main
+  // menu: cancel timers/pollers and clear player/game-related state.
   function handleBack() {
     if (waitingTimer) {
       clearTimeout(waitingTimer);
