@@ -18,6 +18,7 @@ job_test:
 docker_cleanup:
   stage: .post
   script:
+    - cd sys-src
     - docker-compose down
     - docker ps -q | xargs -r docker stop
     - docker ps -q | xargs -r docker kill
