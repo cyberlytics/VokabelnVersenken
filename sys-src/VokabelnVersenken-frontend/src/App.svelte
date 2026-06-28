@@ -1,7 +1,7 @@
 <script>
   import GameView from './game-view.svelte';
   import { onDestroy } from 'svelte';
-  import logo from '../assets/logo.png';
+  import logo from '../assets/logo_transparent.png';
 
   // Configurable via VITE_API_BASE_URL (build-time env var).
   // Default: relative '/api' -> proxied by nginx (prod) and Vite dev server (dev).
