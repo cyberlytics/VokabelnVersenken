@@ -70,7 +70,9 @@ VokabelnVersenken vokab = new VokabelnVersenken(); // in-memory game manager
 /*
  * Join an existing game if available, otherwise create a new game
  */
-app.MapGet("/PlayGame", (string name) =>
+app.MapGet("/PlayGame", PlayGame).WithName("PlayGame");
+
+Response PlayGame(string name)
 {
     // find open game
     Game? game = vokab.Games.Find(g => g.Status ==  (int)Game.GameStatus.WaitingForPlayer);
@@ -87,12 +89,14 @@ app.MapGet("/PlayGame", (string name) =>
     }
     
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, status = game.Status.ToString()});
-}).WithName("PlayGame");
+}
 
 /*
  * Join an existing game
  */
-app.MapGet("/JoinGame", (int gameId, string name) =>
+app.MapGet("/JoinGame", JoinGame).WithName("JoinGame");
+
+Response JoinGame(int gameId, string name)
 {
     // check if game exists
     Game? game = vokab.Games.Find(g => g.Id == gameId);
@@ -108,12 +112,14 @@ app.MapGet("/JoinGame", (int gameId, string name) =>
     }
 
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, status = game.Status.ToString()});
-}).WithName("JoinGame");
+}
 
 /*
  * Create a new game
  */
-app.MapGet("/CreateGame", (string name) =>
+app.MapGet("/CreateGame", CreateGame).WithName("CreateGame");
+
+Response CreateGame(string name)
 {
     // create game
     Game game = vokab.AddGame();
@@ -128,7 +134,7 @@ app.MapGet("/CreateGame", (string name) =>
     game.Status = (int)Game.GameStatus.WaitingForPlayerPrivate;
     
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, status = game.Status.ToString()});
-}).WithName("CreateGame");
+}
 
 /*
  * Get a vocabulary question
@@ -168,6 +174,11 @@ app.MapGet("/GetVocabularyQuestion", async (int gameId, int playerId, VokabelnCo
                 "The provided player ID does not exist for this game."
             )
         );
+    }
+
+    if (game.Status == (int)Game.GameStatus.Finished)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_FINISHED", "The game is already finished."));
     }
 
     if (game.CurrentTurnPlayerId != player.Id)
@@ -225,12 +236,19 @@ app.MapGet("/GetVocabularyQuestion", async (int gameId, int playerId, VokabelnCo
 /*
  * Get an error message
  */
-app.MapGet("/GetError", () => new Response(Response.ResponseStatus.Error, new Error("ERROR_TEST", "This is a test error."))).WithName("GetError");
+app.MapGet("/GetError", GetError).WithName("GetError");
+
+Response GetError()
+{
+    return new Response(Response.ResponseStatus.Error, new Error("ERROR_TEST", "This is a test error."));
+}
 
 /*
  * Shoot at the enemy
  */
-app.MapGet("/Shoot", (int gameId, int playerId, /*int turn,*/ int x, int y) =>
+app.MapGet("/Shoot", Shoot).WithName("Shoot");
+
+Response Shoot(int gameId, int playerId, /*int turn,*/ int x, int y)
 {
     // check if game exists
     Game? game = vokab.Games.Find(g => g.Id == gameId);
@@ -248,6 +266,11 @@ app.MapGet("/Shoot", (int gameId, int playerId, /*int turn,*/ int x, int y) =>
         return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
     }
 
+    if (game.Status == (int)Game.GameStatus.Finished)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_FINISHED", "The game is already finished."));
+    }
+    
     var result = game.ProcessShot(playerId, x, y);
 
     if (!result.Success)
@@ -269,12 +292,14 @@ app.MapGet("/Shoot", (int gameId, int playerId, /*int turn,*/ int x, int y) =>
 
     return new Response(Response.ResponseStatus.Success, new { user_id = player.Id, game_id = game.Id, turn = player.Turn, board = result.Board });
     
-}).WithName("Shoot");
+}
 
 /*
  * Get all the shots of the enemy
  */
-app.MapGet("/GetEnemyShots", (int gameId, int playerId, int turn) =>
+app.MapGet("/GetEnemyShots", GetEnemyShots).WithName("GetEnemyShots");
+
+Response GetEnemyShots(int gameId, int playerId, int turn)
 {
     // check if game exists
     Game? game = vokab.Games.Find(g => g.Id == gameId);
@@ -293,12 +318,14 @@ app.MapGet("/GetEnemyShots", (int gameId, int playerId, int turn) =>
     }
     
     return new Response(Response.ResponseStatus.Success, new {user_id = playerId, game_id = gameId, enemy_shots = enemy.Shots});
-}).WithName("GetEnemyShots");
+}
 
 /*
  * Get game result for a player
  */
-app.MapGet("/GetGameResult", (int gameId, int playerId, string name, VokabelnContext db) =>
+app.MapGet("/GetGameResult", GetGameResult).WithName("GetGameResult");
+
+Response GetGameResult(int gameId, int playerId, string name, VokabelnContext db)
 {
     // check if game exists
     Game? game = vokab.Games.Find(g => g.Id == gameId);
@@ -331,13 +358,14 @@ app.MapGet("/GetGameResult", (int gameId, int playerId, string name, VokabelnCon
     }
 
     return new Response(Response.ResponseStatus.Success, gameResult);
-})
-.WithName("GetGameResult");
+}
 
 /*
  * Get scoreboard entry for a player name
  */
-app.MapGet("/GetScoreboardEntry", (string name, VokabelnContext db) =>
+app.MapGet("/GetScoreboardEntry", GetScoreboardEntry).WithName("GetScoreboardEntry");
+
+Response GetScoreboardEntry(string name, VokabelnContext db)
 {
     var entry = db.ScoreboardEntries.FirstOrDefault(s => s.PlayerName == name);
     if (entry == null)
@@ -346,12 +374,14 @@ app.MapGet("/GetScoreboardEntry", (string name, VokabelnContext db) =>
     }
 
     return new Response(Response.ResponseStatus.Success, entry);
-}).WithName("GetScoreboardEntry");
+}
 
 /*
  * Get the name of a specific player
  */
-app.MapGet("/GetPlayerName", (int gameId, int playerId) =>
+app.MapGet("/GetPlayerName", GetPlayerName).WithName("GetPlayerName");
+
+Response GetPlayerName(int gameId, int playerId)
 {
     // check if game exists
     Game? game = vokab.Games.Find(g => g.Id == gameId);
@@ -370,12 +400,14 @@ app.MapGet("/GetPlayerName", (int gameId, int playerId) =>
     }
 
     return new Response(Response.ResponseStatus.Success, new {user_id = player.Id, game_id = game.Id, player_name = player.Name});
-}).WithName("GetPlayerName");
+}
 
 /*
  * Get game info / status
  */
-app.MapGet("/GetGame", (int gameId) =>
+app.MapGet("/GetGame", GetGame).WithName("GetGame");
+
+Response GetGame(int gameId)
 {
     Game? game = vokab.Games.Find(g => g.Id == gameId);
     if (game == null)
@@ -391,12 +423,14 @@ app.MapGet("/GetGame", (int gameId) =>
         playerA = game.PlayerA != null ? new { id = game.PlayerA.Id, name = game.PlayerA.Name } : null,
         playerB = game.PlayerB != null ? new { id = game.PlayerB.Id, name = game.PlayerB.Name } : null
     });
-}).WithName("GetGame");
+}
 
 /*
  * Get current turn info for a game
  */
-app.MapGet("/GetTurn", (int gameId) =>
+app.MapGet("/GetTurn", GetTurn).WithName("GetTurn");
+
+Response GetTurn(int gameId)
 {
     Game? game = vokab.Games.Find(g => g.Id == gameId);
     if (game == null)
@@ -410,12 +444,14 @@ app.MapGet("/GetTurn", (int gameId) =>
         status = game.Status,
         winner = game.WinnerId
     });
-}).WithName("GetTurn");
+}
 
 /*
  * Place a new Ship
  */
-app.MapGet("/AddShip", (int gameId, int playerId, int type, int x, int y, char orientation) =>
+app.MapGet("/AddShip", AddShip).WithName("AddShip");
+
+Response AddShip(int gameId, int playerId, int type, int x, int y, char orientation)
 {
     Ship newShip = new Ship(type, x, y, orientation);
     int retAddShip = vokab.AddShip(gameId, playerId, newShip);
@@ -451,13 +487,14 @@ app.MapGet("/AddShip", (int gameId, int playerId, int type, int x, int y, char o
         default:
             return new Response(Response.ResponseStatus.Error, new Error("ERROR_INVALID_SHIP", "The ship placement is invalid."));
     }
-})
-.WithName("AddShip");
+}
 
 /*
  * Confirm ship placement
  */
-app.MapGet("/ConfirmPlacement", (int gameId, int playerId) =>
+app.MapGet("/ConfirmPlacement", ConfirmPlacement).WithName("ConfirmPlacement");
+
+Response ConfirmPlacement(int gameId, int playerId)
 {
     int result = vokab.ConfirmPlacement(gameId, playerId);
 
@@ -490,13 +527,14 @@ app.MapGet("/ConfirmPlacement", (int gameId, int playerId) =>
         default:
             return new Response(Response.ResponseStatus.Error, new Error("ERROR_CONFIRM_PLACEMENT", "An unknown error occurred while confirming ship placement."));
     }
-})
-.WithName("ConfirmPlacement");
+}
 
 /*
  * End the current player's turn and switch to opponent
  */
-app.MapGet("/EndTurn", (int gameId, int playerId) =>
+app.MapGet("/EndTurn", EndTurn).WithName("EndTurn");
+
+Response EndTurn(int gameId, int playerId)
 {
     Game? game = vokab.Games.Find(g => g.Id == gameId);
     if (game == null)
@@ -511,6 +549,6 @@ app.MapGet("/EndTurn", (int gameId, int playerId) =>
     }
 
     return new Response(Response.ResponseStatus.Success, new { game_id = gameId, current_turn_player = game.CurrentTurnPlayerId });
-}).WithName("EndTurn");
+}
 
 app.Run();
