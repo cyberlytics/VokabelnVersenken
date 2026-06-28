@@ -168,6 +168,72 @@ public class VokabelnVersenkenTest
         // Add player to nonexistent game
         Assert.That(_vokab.AddPlayer(888, "TestPlayerD"), Is.Null);
     }
+
+    [Test]
+    public void VokabelnVersenkenAddShip()
+    {
+        // Add Game
+        _vokab.Games.Add(new Game(888));
+        
+        // Add first player
+        Player? player = _vokab.AddPlayer(888, "TestPlayerA");
+        
+        // Place ship
+        Assert.That(_vokab.AddShip(888, player.Id, new Ship(0, 1, 1, 'v')), Is.EqualTo(1));
+        
+        // Place ship wrong game
+        Assert.That(_vokab.AddShip(889, player.Id, new Ship(1, 3, 3, 'v')), Is.EqualTo(-1));
+        
+        // Place ship wrong player
+        Assert.That(_vokab.AddShip(888, player.Id + 10, new Ship(1, 3, 3, 'v')), Is.EqualTo(-2));
+        
+        // Place ship invalid orientation
+        Assert.That(_vokab.AddShip(888, player.Id, new Ship(1, 3, 3, 'x')), Is.EqualTo(-3));
+        
+        // Place ship invalid type
+        Assert.That(_vokab.AddShip(888, player.Id, new Ship(100, 3, 3, 'v')), Is.EqualTo(-6));
+        
+        // Place Ship duplicated type
+        Assert.That(_vokab.AddShip(888, player.Id, new Ship(0, 3, 3, 'v')), Is.EqualTo(-7));
+        
+        // Place Ship overlapping
+        Assert.That(_vokab.AddShip(888, player.Id, new Ship(1, 1, 1, 'h')), Is.EqualTo(-8));
+        
+        // Place Ship out of bounds
+        Assert.That(_vokab.AddShip(888, player.Id, new Ship(1, 10, 1, 'h')), Is.EqualTo(-4));
+    }
+
+    [Test]
+    public void VokabelnVersenkenConfirmPlacement()
+    {
+        // Add Game
+        _vokab.Games.Add(new Game(777));
+        
+        // Add first player
+        Player? player = _vokab.AddPlayer(777, "TestPlayerA");
+        
+        // Place ships
+        _vokab.AddShip(777, player.Id, new Ship(0, 1, 1, 'v'));
+        _vokab.AddShip(777, player.Id, new Ship(1, 1, 6, 'v'));
+        _vokab.AddShip(777, player.Id, new Ship(2, 4, 7, 'h'));
+        
+        // ConfirmPlacement Not all ships placed
+        Assert.That(_vokab.ConfirmPlacement(777, player.Id), Is.EqualTo(-3));
+        
+        // Place remaining ships
+        _vokab.AddShip(777, player.Id, new Ship(3, 5, 1, 'h'));
+        _vokab.AddShip(777, player.Id, new Ship(4, 1, 4, 'h'));
+        
+        // ConfirmPlacement wrong game
+        Assert.That(_vokab.ConfirmPlacement(776, player.Id), Is.EqualTo(-1));
+        
+        // ConfirmPlacement wrong player
+        Assert.That(_vokab.ConfirmPlacement(777, player.Id + 10), Is.EqualTo(-2));
+        
+        // ConfirmPlacement
+        Assert.That(_vokab.ConfirmPlacement(777, player.Id), Is.EqualTo(1));
+    }
+    
 }
 
 // The server must be running for these tests to work
