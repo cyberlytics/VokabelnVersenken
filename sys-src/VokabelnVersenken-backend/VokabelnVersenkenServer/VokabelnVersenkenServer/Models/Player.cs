@@ -53,6 +53,8 @@ public class Player
      */
     public int[]? UpdateShots(int x, int y, int boardSizeX)
     {
+        if (x < 0 || x >= boardSizeX || y < 0 || y >= boardSizeX) return null;
+
         if (Shots[y * boardSizeX + x] == (int)FieldStatus.Water)
         {
             Shots[y * boardSizeX + x] = (int)FieldStatus.Shot;

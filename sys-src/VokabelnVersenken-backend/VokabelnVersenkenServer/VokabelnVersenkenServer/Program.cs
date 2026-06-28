@@ -176,6 +176,11 @@ app.MapGet("/GetVocabularyQuestion", async (int gameId, int playerId, VokabelnCo
         );
     }
 
+    if (game.Status == (int)Game.GameStatus.Finished)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_FINISHED", "The game is already finished."));
+    }
+
     if (game.CurrentTurnPlayerId != player.Id)
     {
         return new Response(
@@ -261,6 +266,11 @@ Response Shoot(int gameId, int playerId, /*int turn,*/ int x, int y)
         return new Response(Response.ResponseStatus.Error, new Error("ERROR_PLAYER_NOT_FOUND", "The Provided player ID does not exist for this game."));
     }
 
+    if (game.Status == (int)Game.GameStatus.Finished)
+    {
+        return new Response(Response.ResponseStatus.Error, new Error("ERROR_GAME_FINISHED", "The game is already finished."));
+    }
+    
     var result = game.ProcessShot(playerId, x, y);
 
     if (!result.Success)
