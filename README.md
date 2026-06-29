@@ -21,8 +21,11 @@ Dieses Projekt verwendet Docker Compose für Frontend, Backend und Datenbank.
 
    ```powershell
    cd sys-src
-   docker compose up -d
+   docker compose up -d --build
    ```
+
+Sollten die Docker-Container beim ersten mal nicht starten einfach nochmal `docker compose up -d` eingeben.
+
 
 2. Docker baut und startet folgende Services:
    - `frontend`: Svelte-App + nginx auf Port `8080`
