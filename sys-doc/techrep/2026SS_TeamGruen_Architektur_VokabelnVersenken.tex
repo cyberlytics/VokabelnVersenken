@@ -159,14 +159,7 @@ Behaltensleistung \cite{duolingo-gamification}. VokabelnVersenken koppelt Vokabe
 direkt an Spielfortschritt: Wer eine Vokabelfrage richtig beantwortet, darf schießen;
 wer falsch antwortet, gibt den Zug ab. Ob diese Pflichtverknüpfung die langfristige Lern- bzw. Behaltensleistung der Lerninhalte im Vergleich zu isolierten Übungsformen messbar erhöht, ist eine offene Forschungsfrage, die erst nach vollständiger Implementierung und einer Nutzerstudie beantwortet werden kann.
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[scale=0.7]{Systemkontext.png}
-    \caption{Systemkontext: VokabelnVersenken interagiert mit zwei Spielern als externen Akteuren.}
-    \label{fig:systemkontext}
-\end{figure}
-
-\textbf{Funktionale Anforderungen:} Zwei-Spieler-Sessions mit Raumcode (vgl. Abb. \ref{fig:systemkontext});
+\textbf{Funktionale Anforderungen:} Zwei-Spieler-Sessions mit Raumcode;
 Platzierungsphase nach Schiffe-Versenken-Regeln (fünf Schiffstypen, kein Berühren);
 Spielablauf Vokabelfrage $\rightarrow$ Antwort $\rightarrow$ Schuss $\rightarrow$
 Ergebnis; serverseitige Regelerzwingung; Vokabeldatenbank mit falschen Antwortoptionen;
@@ -209,8 +202,7 @@ das System.
 (3)~\textbf{Testbarkeit:} Domänenlogik ist von \ac{ui}-Code getrennt und ohne
 Browser ausführbar.
 (4)~\textbf{Einfachheit:} minimale Laufzeitabhängigkeiten; Entwicklungswerkzeuge
-wie Vite und Vitest sind akzeptiert. Im Konfliktfall wurde Einfachheit gegenüber
-vollständiger Persistenz priorisiert (In-Memory statt Datenbank).
+wie Vite und Vitest sind akzeptiert. Bei Zielkonflikten wurde Einfachheit priorisiert: Nur Vokabeln werden persistent in der Datenbank gespeichert; laufende Spiele verbleiben ausschließlich im In-Memory-Speicher des Servers und werden bei einem Neustart nicht wiederhergestellt.
 
 \subsection{Architekturstil}
 
@@ -225,25 +217,6 @@ Datenhaltungsschicht (PostgreSQL) (vgl. Tab. \ref{tab:stack}). Kommunikation erf
 
 \subsection{Technologie-Stack}
 
-\begin{table}[h]
-\centering
-\caption{Technologie-Stack}
-\label{tab:stack}
-\begin{tabular}{@{}lll@{}}
-\toprule
-\textbf{Schicht} & \textbf{Technologie} & \textbf{Version} \\
-\midrule
-Frontend-Framework  & Svelte \cite{svelte}                       & 5.28.2  \\
-Build-Tool          & Vite \cite{vite}                           & 6.3.5   \\
-Testrunner          & Vitest \cite{vitest}                       & 3.2.3   \\
-Backend-Framework   & ASP.NET Core Minimal API \cite{aspnetcore} & .NET~10 \\
-API-Doku            & OpenAPI/Swagger \cite{openapi}             & nur Dev \\
-Webserver           & NGINX \cite{nginx}                         & 1.27    \\
-Containerisierung   & Docker \cite{docker}                       & 28.5.1  \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 Svelte wurde gegenüber React und Vue gewählt, weil Komponenten zur Build-Zeit in
 optimiertes JavaScript übersetzt werden und kein Virtual DOM erforderlich ist
 \cite{svelte}. Dies ergibt kleinere Bundles und schnellere Re-Renders, das ist relevant
@@ -255,12 +228,24 @@ Entwicklungsumgebung aktiv (\texttt{ASPNETCORE\_ENVIRONMENT=Development});
 im Produktionsbetrieb ist der Endpunkt deaktiviert, da die Schnittstellenexposition
 ein Sicherheitsrisiko darstellt.
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[scale=0.45]{Systemarchitektur.png}
-    \caption{Logische Systemarchitektur: Browser-Clients kommunizieren über einen NGINX-Reverse-Proxy mit dem Svelte-Frontend, dem ASP.NET-Core-Backend und der PostgreSQL-Datenbank.}
-    \label{fig:systemarchitektur}
-\end{figure}
+\begin{table}[h]
+	\centering
+	\caption{Technologie-Stack}
+	\label{tab:stack}
+	\begin{tabular}{@{}lll@{}}
+		\toprule
+		\textbf{Schicht} & \textbf{Technologie} & \textbf{Version} \\
+		\midrule
+		Frontend-Framework  & Svelte \cite{svelte}                       & 5.28.2  \\
+		Build-Tool          & Vite \cite{vite}                           & 6.3.5   \\
+		Testrunner          & Vitest \cite{vitest}                       & 3.2.3   \\
+		Backend-Framework   & ASP.NET Core Minimal API \cite{aspnetcore} & .NET~10 \\
+		API-Doku            & OpenAPI/Swagger \cite{openapi}             & nur Dev \\
+		Webserver           & NGINX \cite{nginx}                         & 1.27    \\
+		Containerisierung   & Docker \cite{docker}                       & 28.5.1  \\
+		\bottomrule
+	\end{tabular}
+\end{table}
 
 \subsection{Frontend}
 \label{sec:frontend}
@@ -282,11 +267,18 @@ komponentenlokalen reaktiven Variablen; ein globaler Svelte-Store ist bei der
 aktuellen Komponententiefe nicht erforderlich.
 
 \begin{figure}[htbp]
+	\centering
+	\includegraphics[scale=0.45]{Systemarchitektur.png}
+	\caption{Logische Systemarchitektur: Browser-Clients kommunizieren über einen NGINX-Reverse-Proxy mit dem Svelte-Frontend, dem ASP.NET-Core-Backend und der PostgreSQL-Datenbank.}
+	\label{fig:systemarchitektur}
+\end{figure}
+
+\begin{figure*}[htbp]
     \centering
-    \includegraphics[width=\columnwidth]{Komponentendiagramm.png}
+    \includegraphics[width=0.6\textwidth]{Komponentendiagramm.png}
     \caption{Komponentenarchitektur: Die wesentlichen Frontend- und Backend-Komponenten sind getrennt und bilden Benutzeroberfläche, Spiellogik und Datenhaltung modular ab.}
     \label{fig:komponenten}
-\end{figure}
+\end{figure*}
 
 \subsection{Backend}
 \label{sec:backend}
@@ -299,31 +291,28 @@ deklariert alle Endpunkte und hält eine Singleton-Instanz der Klasse
 (\texttt{CollidesOrTouches()}) sowie \texttt{Response<T>}/\texttt{Error}
 als einheitliche \ac{dto}-Wrapper (vgl. Abb. \ref{fig:systemarchitektur}, \ref{fig:komponenten}). Ein Beispiel des Antwortvertrags:
 \texttt{\{status: 'success', payload: \{user\_id: 0, game\_id: 0, status: '1'\}\}} bzw.\
-\texttt{\{status: 'error', payload: \{errorCode: '...', errorMessage: '...'\}\}}.
-%Stimmt ganz noch
+\texttt{\{status: 'error', payload: \{errorCode: '...', errorMessage: '...'\}\}}. Alle Endpunkte verwenden HTTP GET; Fehlerantworten werden mit \texttt{status=error} im JSON-Body geliefert.
 
 \begin{table}[h]
 \centering
-\caption{REST-Endpunkte. Alle Endpunkte verwenden HTTP GET;
-         Fehlerantworten werden mit \texttt{status=error}
-         im JSON-Body geliefert.}
+\caption{REST-Endpunkte.}
 \label{tab:endpoints}
 \begin{tabular}{@{}lll@{}}
 \toprule
-\textbf{Endpunkt} & \textbf{Funktion} & \textbf{Status} \\
+\textbf{Endpunkt} & \textbf{Funktion} \\
 \midrule
-\texttt{GET /PlayGame?name=}           & Join-or-Create (öffentl.)      & Impl. \\
-\texttt{GET /CreateGame?name=}         & Neues privates Spiel           & Impl. \\
-\texttt{GET /JoinGame?gameId=\&name=}  & Spiel beitreten                & Impl. \\
-\texttt{GET /AddShip?...}              & Schiff platzieren              & Impl. \\
-\texttt{GET /ConfirmPlacement?...}     & Platzierung bestätigen         & Impl. \\
-\texttt{GET /GetVocabularyQuestion?...}& Vokabelfrage abrufen           & Impl. \\
-\texttt{GET /Shoot?...}                & Schuss abfeuern                & Impl. \\
-\texttt{GET /GetEnemyShots?...}        & Gegnerisches Spielfeld abrufen & Impl. \\
-\texttt{GET /GetPlayerName?...}        & Spielername abrufen 			& Impl. \\
-\texttt{GET /GetGame?...}   	       & Spielstatus abrufen 		    & Impl. \\
-\texttt{GET /GetTurn?...}        	   & Aktiven Spieler abrufen 		& Impl. \\
-\texttt{GET /EndTurn?...}              & Spielzug beenden       		& Impl. \\
+\texttt{GET /PlayGame?name=}           & Join-or-Create (öffentl.)      \\
+\texttt{GET /CreateGame?name=}         & Neues privates Spiel           \\
+\texttt{GET /JoinGame?gameId=\&name=}  & Spiel beitreten                \\
+\texttt{GET /AddShip?...}              & Schiff platzieren              \\
+\texttt{GET /ConfirmPlacement?...}     & Platzierung bestätigen         \\
+\texttt{GET /GetVocabularyQuestion?...}& Vokabelfrage abrufen           \\
+\texttt{GET /Shoot?...}                & Schuss abfeuern                \\
+\texttt{GET /GetEnemyShots?...}        & Gegnerisches Spielfeld abrufen \\
+\texttt{GET /GetPlayerName?...}        & Spielername abrufen 			\\
+\texttt{GET /GetGame?...}   	       & Spielstatus abrufen 		    \\
+\texttt{GET /GetTurn?...}        	   & Aktiven Spieler abrufen 		\\
+\texttt{GET /EndTurn?...}              & Spielzug beenden       		\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -431,17 +420,11 @@ ohne grundlegende Architekturänderungen entschärfen. Eine spätere
 Persistierung des Zustands über transaktionale Datenbankoperationen würde
 die Konsistenz zusätzlich gewährleisten.
 
-\textit{Persistenz:} Das Domänenmodell kapselt Spielzustandslogik in
-\texttt{VokabelnVersenken}; Interfaces fehlen, sodass ein Repository-Pattern
-noch einzuführen ist. Als Zieldatenbank eignen sich PostgreSQL (Produktion)
-oder SQLite (Einzelhost) via Entity Framework Core; für die wenigen einfachen
-Abfragen wäre Dapper als leichtgewichtigerer ORM ebenfalls ausreichend.
-
 \textit{Authentifizierung:} Spieleridentität wird nur durch eine Integer-ID
 etabliert; Impersonation und Reconnect sind nicht abgesichert.
 
 % ======================================================================
-\section{Fazit und Ausblick}
+\section{Fazit}
 \label{sec:conclusion}
 
 Deploybarkeit und Einfachheit sind als Qualitätsziele vollständig erreicht;
@@ -453,12 +436,6 @@ Ob der gewählte Ansatz das Projektziel eines motivierenden,
 vokabelgesteuerten Multiplayer-Spiels trägt, ist grundsätzlich zu bejahen;
 die zentrale Lernhypothese bleibt bis zur vollständigen Implementierung
 und Nutzerevaluation offen.
-
-Restarbeiten nach Priorität:
-(1)~Migration mutierender Endpunkte auf POST/PUT sowie HTTP-Fehlercodes;
-(2)~Thread-Sicherheit (\texttt{Interlocked}, \texttt{ConcurrentDictionary});
-(3)~Persistenzschicht (PostgreSQL/SQLite, EF~Core oder Dapper);
-(4)~Session-Reconnect und Identitätsverwaltung.
 
 % ======== Literaturverzeichnis =========
 \sloppy
